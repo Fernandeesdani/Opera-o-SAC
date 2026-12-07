@@ -1,86 +1,1965 @@
-{
-  "rules": {
-    "sistema": {
-      ".read": true,
-      "instalado": {
-        ".write": "auth != null && !data.exists() && newData.val() === true && newData.parent().parent().child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN'"
-      }
-    },
-    "logins": {
-      ".read": true,
-      "$u": {
-        ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true && root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN') || (auth != null && !root.child('sistema').child('instalado').exists())",
-        ".validate": "newData.isString() && newData.val().length <= 200"
-      }
-    },
-    "usuarios": {
-      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true",
-      "$uid": {
-        ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true && root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN') || (auth != null && auth.uid === $uid && !root.child('sistema').child('instalado').exists() && newData.child('perfil').val() === 'ADMIN' && newData.child('ativo').val() === true)",
-        "trocarSenha": {
-          ".write": "auth != null && auth.uid === $uid && newData.val() === false"
-        },
-        "ultimoAcesso": {
-          ".write": "auth != null && auth.uid === $uid && newData.isString()"
-        }
-      }
-    },
-    "config": {
-      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true",
-      ".write": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true && root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN'"
-    },
-    "meta": {
-      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true",
-      ".write": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true"
-    },
-    "mapaRenach": {
-      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true",
-      "$tipo": {
-        ".write": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true",
-        ".validate": "newData.isString() && newData.val().matches(/^(HAB1|VIA2|RENOV|ADIC|REAB|PREV)$/)"
-      }
-    },
-    "registros": {
-      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true",
-      ".indexOn": [
-        "ATUALIZADO_EM",
-        "NSAC"
-      ],
-      "$id": {
-        ".write": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true && (root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN' || !data.exists() || (newData.exists() && data.child('ABA').val() !== 'LIXEIRA' && (newData.child('ABA').val() === data.child('ABA').val() || (data.child('ABA').val() === 'NC' && newData.child('ABA').val() !== 'LIXEIRA')) && (data.child('SERVIDOR').val() === '' || data.child('SERVIDOR').val() === root.child('usuarios').child(auth.uid).child('nome').val())))",
-        ".validate": "newData.hasChildren(['ABA', 'CHAVE', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'ASSUNTO'])",
-        "ABA": {
-          ".validate": "newData.isString()"
-        },
-        "SERVIDOR": {
-          ".validate": "newData.isString() && (root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN' || newData.val() === data.val() || newData.val() === '' || newData.val() === root.child('usuarios').child(auth.uid).child('nome').val())"
-        },
-        "DATA": {
-          ".validate": "newData.isString() && (root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN' || !data.exists() || newData.val() === data.val() || newData.parent().child('TRATATIVA').val() !== data.parent().child('TRATATIVA').val())"
-        },
-        "NSAC": {
-          ".validate": "newData.isString() && (root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN' || !data.exists() || newData.val() === data.val() || data.parent().child('ORIGEM').val() === 'MANUAL')"
-        },
-        "CPF": {
-          ".validate": "newData.isString() && newData.val().length <= 11 && (root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN' || !data.exists() || newData.val() === data.val() || data.val() === '' || data.parent().child('ORIGEM').val() === 'MANUAL')"
-        },
-        "ORIGEM": {
-          ".validate": "newData.isString() && (root.child('usuarios').child(auth.uid).child('perfil').val() === 'ADMIN' || !data.exists() || newData.val() === data.val())"
-        },
-        "$outro": {
-          ".validate": "newData.isString() && newData.val().length <= 2000"
-        }
-      }
-    },
-    "historico": {
-      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true",
-      ".indexOn": [
-        "ID",
-        "DATAHORA"
-      ],
-      "$h": {
-        ".write": "auth != null && root.child('usuarios').child(auth.uid).child('ativo').val() === true && !data.exists() && newData.child('USUARIO').val() === root.child('usuarios').child(auth.uid).child('nome').val()"
-      }
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Controle de Atendimentos | Habilitação</title>
+<style>
+:root{
+  --az-esc:#1F4E79; --az-cab:#4472C4; --az-med:#2E75B6; --az-claro:#DDEBF7; --az-claro2:#D9E1F2;
+  --grade:#D4D9E2; --sel:#107C41; --fundo:#F3F3F3; --txt:#1B1B1B; --cinza:#6B6B6B;
+  --row:20px; --fonte:Calibri,"Segoe UI",Carlito,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--fonte);font-size:13px;color:var(--txt);background:var(--fundo)}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:inherit}
+[hidden]{display:none!important}
+
+.tela-login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:
+   linear-gradient(#fff0 19px,#d6dce6 20px) 0 0/100% 20px,
+   linear-gradient(90deg,#fff0 99px,#d6dce6 100px) 0 0/100px 100%, #f7f9fc}
+.cartao{width:360px;background:#fff;border:1px solid #b9c3d3;box-shadow:0 10px 30px rgba(31,78,121,.18)}
+.cartao .topo{background:var(--az-esc);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px}
+.cartao .topo .ico{width:28px;height:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.cartao .topo .ico i{background:#fff;opacity:.9}
+.cartao .topo .ico i:nth-child(-n+3){background:#9DC3E6}
+.cartao .topo b{font-size:15px;display:block}
+.cartao .topo small{opacity:.8}
+.cartao form{padding:22px 22px 18px}
+.cartao label{display:block;font-weight:bold;color:var(--az-esc);margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+.cartao input{width:100%;height:32px;border:1px solid #9fb0c8;padding:0 9px;font-size:14px}
+.cartao input:focus{outline:2px solid var(--sel);outline-offset:-1px;border-color:var(--sel)}
+.cartao .btn-pri{width:100%;margin-top:18px;height:34px;font-size:14px}
+.cartao .erro{color:#C00000;min-height:18px;margin-top:10px;font-size:12.5px}
+.cartao .dica{color:var(--cinza);font-size:12px;margin-top:6px}
+
+.btn-pri{background:var(--az-esc);color:#fff;border:1px solid #163a5c;font-weight:bold;letter-spacing:.3px}
+.btn-pri:hover{background:#245d91}
+.btn{background:#fff;border:1px solid #b8c2d0;color:#24364d;height:26px;padding:0 10px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#eef4fb;border-color:#7e9cc4}
+.btn:disabled{opacity:.5;cursor:default}
+
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.titlebar{height:34px;background:var(--az-esc);color:#fff;display:flex;align-items:center;padding:0 12px;gap:10px;flex:none}
+.titlebar .ico{width:18px;height:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
+.titlebar .ico i{background:#fff}.titlebar .ico i:nth-child(-n+3){background:#9DC3E6}
+.titlebar .nome{font-size:14px;font-weight:bold;letter-spacing:.2px}
+.titlebar .sub{opacity:.75;font-size:12px}
+.titlebar .esp{flex:1}
+.titlebar .usr{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.titlebar .av{width:24px;height:24px;border-radius:50%;background:#9DC3E6;color:var(--az-esc);display:grid;place-items:center;font-weight:bold}
+.titlebar .lnk{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;height:22px;padding:0 8px;font-size:12px}
+.titlebar .lnk:hover{background:rgba(255,255,255,.12)}
+
+.topo-op{display:flex;align-items:stretch;gap:10px;padding:6px 10px;background:#F7F9FC;border-bottom:1px solid #d5d5d5;flex:none}
+.btn-colar{background:var(--az-esc);color:#fff;border:1px solid #163a5c;min-width:110px;padding:0 22px;font-weight:bold;font-size:14px;letter-spacing:1px}
+.btn-colar:hover{background:#245d91}
+.btn-colar:disabled{opacity:.6;cursor:wait}
+.nc-aviso{background:#FFF2CC;border:1px solid #BF8F00;color:#7F6000;font-weight:bold;padding:0 12px;font-size:12px}
+.nc-aviso:hover{background:#FFE699}
+.prodbar{display:flex;align-items:stretch;gap:6px;flex:1;min-width:0;overflow-x:auto}
+.prodbar .rot{display:flex;flex-direction:column;justify-content:center;padding-right:8px;border-right:1px solid #dfe3ea;min-width:150px}
+.prodbar .rot b{color:var(--az-esc);font-size:12px;letter-spacing:.4px}
+.prodbar .rot .per{display:flex;gap:2px;margin-top:2px}
+.prodbar .rot .per button{border:1px solid #c9d3e1;background:#fff;font-size:11px;padding:0 5px;height:18px;color:#3a4b61}
+.prodbar .rot .per button.on{background:var(--az-esc);border-color:var(--az-esc);color:#fff}
+.tile{min-width:96px;background:#fff;border:1px solid #dfe3ea;border-top:3px solid var(--c);padding:2px 8px;display:flex;flex-direction:column;justify-content:center}
+.tile span{font-size:10.5px;color:#56657a;white-space:nowrap;text-transform:uppercase;letter-spacing:.2px}
+.tile b{font-size:17px;line-height:19px;color:var(--az-esc)}
+.tile.total{background:var(--az-esc);border-color:var(--az-esc);border-top-color:#9DC3E6}
+.tile.total span{color:#cfe0f2}.tile.total b{color:#fff}
+.prodbar .ver{align-self:center;margin-left:4px}
+
+#views{flex:1;min-height:0;position:relative;background:#fff}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+
+#prevTop{flex:none;padding:6px 10px 6px;border-bottom:1px solid #d5d5d5;background:#fff}
+.prio{display:flex;align-items:center;gap:12px;padding:7px 12px;border:1px solid;margin-bottom:6px}
+.prio.tem{background:linear-gradient(90deg,#C00000,#E0301E);border-color:#8f0000;color:#fff;animation:pulsa 1.6s ease-in-out infinite}
+.prio.ok{background:#EAF5EA;border-color:#9ccf9c;color:#245c24}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(192,0,0,.45)}50%{box-shadow:0 0 0 5px rgba(192,0,0,0)}}
+.prio .num{font-size:24px;font-weight:bold;line-height:1;min-width:36px;text-align:center;background:rgba(255,255,255,.18);padding:3px 8px}
+.prio.ok .num{background:#fff;color:#2f7d2f;font-size:18px}
+.prio .txt b{display:block;font-size:13.5px;letter-spacing:.3px}
+.prio .txt small{opacity:.9}
+.prio .btn{margin-left:auto}
+.prio.tem .btn{background:#fff;color:#a00000;border-color:#fff;font-weight:bold}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #c6d1e0;background:#fff;height:24px;padding:0 8px 0 4px;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#22354d}
+.chip:hover{border-color:#7e9cc4;background:#f3f8fd}
+.chip.on{background:var(--az-esc);border-color:var(--az-esc);color:#fff}
+.chip .cod{background:var(--c);color:#fff;font-weight:bold;font-size:10.5px;min-width:22px;height:16px;display:grid;place-items:center;padding:0 3px}
+.chip .q{font-weight:bold}
+.chip .q small{font-weight:normal;opacity:.7}
+
+#gridWrap{flex:1;overflow:auto;position:relative;background:#fff}
+#grid{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px}
+#grid th,#grid td{height:var(--row);padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--grade);border-bottom:1px solid var(--grade);line-height:calc(var(--row) - 1px)}
+#grid thead th{position:sticky;z-index:3}
+#grid thead tr.letras th{top:0;background:#E6E6E6;color:#444;font-weight:normal;text-align:center;font-size:11.5px;border-color:#c8c8c8;height:20px}
+#grid thead tr.letras th.hsel{background:#D2D2D2;color:var(--sel);border-bottom:2px solid var(--sel)}
+#grid thead tr.cab th{top:20px;background:var(--az-esc);color:#fff;font-weight:bold;text-align:center;border-color:#5d7fa3;height:22px;padding-right:20px;position:sticky}
+#grid thead tr.cab th .fbtn{position:absolute;right:2px;top:3px;width:15px;height:15px;border:1px solid #9aa9bb;background:#fff;color:#444;padding:0;display:grid;place-items:center;border-radius:1px}
+#grid thead tr.cab th .fbtn svg{width:9px;height:9px}
+#grid thead tr.cab th .fbtn.on{background:#E2EFDA;border-color:var(--sel);color:var(--sel)}
+#grid th.rn,#grid td.rn{position:sticky;left:0;z-index:2;background:#E6E6E6;color:#444;text-align:center;font-size:11.5px;padding:0 2px;border-color:#c8c8c8}
+#grid thead th.rn{z-index:4}
+#grid thead tr.cab th.rn{background:#E6E6E6;color:#444;font-weight:normal;padding:0}
+#grid td.rn.rnsel{background:#D2D2D2;color:var(--sel);font-weight:bold;border-right:2px solid var(--sel)}
+#grid td.rn{cursor:context-menu}
+#grid tr.novo td.rn{background:linear-gradient(225deg,#16a34a 0 6px,#E6E6E6 6px)}
+#grid tr.novo td.rn.rnsel{background:linear-gradient(225deg,#16a34a 0 6px,#D2D2D2 6px)}
+#grid tbody tr td.c{background:#fff;text-align:center;cursor:cell}
+#grid tbody tr.alt td.c{background:var(--az-claro)}
+#grid td.c.esq{text-align:left}
+#grid td.c.dis{background:repeating-linear-gradient(135deg,#f4f6f9 0 4px,#eceff4 4px 8px)!important;color:#9aa4b2}
+#grid td.c.sel{box-shadow:inset 0 0 0 2px var(--sel);position:relative;overflow:visible}
+#grid td.c .dd{position:absolute;right:-1px;top:0;bottom:0;width:17px;background:#fff;border:1px solid #9a9a9a;display:grid;place-items:center;cursor:pointer;z-index:1}
+#grid td.c .dd svg{width:8px;height:8px}
+#grid td.c .pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:0}
+#grid td.c.prior{font-weight:bold;color:#9c0006}
+#grid td.c.vaz-l{color:#a0a8b4}
+#grid tr.spc td{border:0;padding:0;height:auto;background:#fff}
+.vazio{padding:40px;text-align:center;color:#7a8799}
+.editor{position:absolute;z-index:6;border:2px solid var(--sel);outline:0;padding:0 4px;font-size:12.5px;font-family:var(--fonte);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+
+.lista{position:fixed;z-index:50;background:#fff;border:1px solid #8f8f8f;box-shadow:0 3px 10px rgba(0,0,0,.25);min-width:160px;max-height:260px;display:flex;flex-direction:column;font-size:12.5px}
+.lista input{margin:4px;height:24px;border:1px solid #b8c2d0;padding:0 6px;outline:0}
+.lista .ops{overflow:auto}
+.lista .op{padding:3px 10px;cursor:pointer;white-space:nowrap}
+.lista .op:hover,.lista .op.hl{background:#CCE8D4}
+.lista .op.vz{color:#888;font-style:italic}
+
+.fmenu{position:fixed;z-index:60;width:250px;background:#fff;border:1px solid #a7a7a7;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:12.5px;padding:4px 0}
+.fmenu .it{padding:5px 12px 5px 30px;cursor:pointer;position:relative}
+.fmenu .it:hover{background:#E5F1FB}
+.fmenu .it.off{color:#aaa;cursor:default;background:none}
+.fmenu .it i{position:absolute;left:10px;top:5px;font-style:normal;color:#666}
+.fmenu hr{border:0;border-top:1px solid #e1e1e1;margin:4px 0}
+.fmenu .pesq{margin:4px 10px;display:flex;border:1px solid #b8c2d0}
+.fmenu .pesq input{flex:1;border:0;outline:0;height:24px;padding:0 6px}
+.fmenu .vals{margin:4px 10px;border:1px solid #cfcfcf;height:190px;overflow:auto;padding:3px 0}
+.fmenu .vals label{display:flex;align-items:center;gap:6px;padding:1px 6px;white-space:nowrap;cursor:pointer}
+.fmenu .vals label:hover{background:#f1f6fb}
+.fmenu .rod{display:flex;justify-content:flex-end;gap:6px;padding:6px 10px 4px}
+.fmenu .rod button{min-width:70px;height:24px}
+
+.tabsbar{height:30px;background:#F0F0F0;border-top:1px solid #cfcfcf;display:flex;align-items:stretch;flex:none;overflow-x:auto;padding-right:10px}
+.tabsbar .nav{display:flex;align-items:center;gap:10px;padding:0 10px;color:#888;font-size:14px}
+.tab{border:0;border-right:1px solid #c9c9c9;background:var(--c);color:#fff;padding:0 14px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;margin-top:3px;position:relative}
+.tab:hover{filter:brightness(1.08)}
+.tab.ativa{background:color-mix(in srgb,var(--c) 45%,#fff);color:color-mix(in srgb,var(--c) 85%,#000);font-weight:bold;margin-top:0}
+.tab.ativa::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:2px;background:var(--sel)}
+.tab .n{background:rgba(255,255,255,.25);font-size:10.5px;padding:0 5px;border-radius:8px;font-weight:bold}
+.tab.ativa .n{background:rgba(0,0,0,.08)}
+.tab svg{width:12px;height:12px}
+
+.statusbar{height:22px;background:var(--az-esc);color:#e7eef6;display:flex;align-items:center;gap:18px;padding:0 12px;font-size:11.5px;flex:none}
+.statusbar #status{display:flex;align-items:center;gap:18px;flex:1;min-width:0}
+.statusbar .esp{flex:1}
+.statusbar .salvo{color:#cfe8cf;font-size:11.5px;white-space:nowrap;margin-left:18px}
+.statusbar .salvo.salvando{color:#FFE699}.statusbar .salvo.erro{color:#ffb3b3}
+
+.retpop{position:fixed;z-index:55;background:#fff;border:1px solid #8f8f8f;box-shadow:0 4px 14px rgba(0,0,0,.25);width:340px;padding:10px}
+.retpop b{display:block;color:var(--az-esc);font-size:12px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.retpop textarea{width:100%;height:64px;border:1px solid #b8c2d0;padding:5px 7px;font-family:var(--fonte);font-size:12.5px;resize:vertical}
+.retpop .rod{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.retpop .rod button{height:26px;padding:0 14px}
+.lista .op.off{color:#b0b0b0;cursor:not-allowed;background:none}
+.prodPage{flex:1;overflow:auto;background:#767171;padding:24px 34px}
+.prodFrame{border:1px solid #fff;padding:26px 36px;min-width:900px;display:flex;flex-direction:column;gap:22px}
+.ptab{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+.ptab th,.ptab td{border:1px solid #9BB0D6;height:20px;padding:0 6px;text-align:center;white-space:nowrap}
+.ptab .ptitle{background:var(--az-esc);color:#fff;font-size:26px;font-weight:normal;height:42px;letter-spacing:.5px;border-color:var(--az-esc)}
+.ptab .ptitle.peq{font-size:16px;height:30px}
+.ptab .phead th{background:var(--az-cab);color:#fff;font-weight:bold;position:relative;padding-right:22px}
+.ptab .phead th .fb{position:absolute;right:3px;top:3px;width:14px;height:14px;border:1px solid #9aa9bb;background:#fff;display:grid;place-items:center}
+.ptab .phead th .fb svg{width:8px;height:8px;color:#444}
+.ptab tbody tr:nth-child(odd) td{background:var(--az-claro2)}
+.ptab tbody tr:nth-child(even) td{background:#fff}
+.ptab td:first-child{border-right:1px dashed #4472C4}
+.ptab td.clk{cursor:pointer}
+.ptab td.clk:hover{outline:2px solid var(--sel);outline-offset:-2px}
+.ptab td.zero-t{background:#808080!important;color:#9a9a9a}
+.ptab tr.ptot td{background:var(--az-esc)!important;color:#fff;font-weight:bold}
+.pdata{display:flex;align-items:center;gap:8px;background:var(--az-cab);color:#fff;font-weight:bold;height:30px;padding:0 6px 0 14px}
+.pdata .lab{flex:1;text-align:center}
+.pdata input{height:22px;border:1px solid #2f5597;padding:0 4px}
+.pdata button{height:22px;border:1px solid #2f5597;background:#fff;color:var(--az-esc);font-size:12px;padding:0 8px}
+.pdata button.on{background:#FFF2CC;border-color:#BF8F00}
+.pdata select{height:22px}
+.duas{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}
+
+.cfgPage{flex:1;overflow:auto;background:#F3F5F8;padding:18px 24px}
+.cfgGrid{display:grid;grid-template-columns:1fr;gap:16px;max-width:1400px}
+.sec{background:#fff;border:1px solid #d5dbe5}
+.sec h3{margin:0;background:var(--az-esc);color:#fff;font-size:13px;padding:7px 12px;letter-spacing:.4px;text-transform:uppercase}
+.sec .cnt{padding:12px}
+.sec p.obs{margin:0 0 8px;color:#5b6b80;font-size:12px}
+.tb{border-collapse:collapse;width:100%;font-size:12.5px}
+.tb th{background:var(--az-cab);color:#fff;text-align:left;padding:4px 6px;font-weight:bold;white-space:nowrap}
+.tb td{border-bottom:1px solid #e3e8ef;padding:3px 6px;vertical-align:middle}
+.tb tr:nth-child(even) td{background:#F4F8FC}
+.tb input[type=text],.tb select{width:100%;height:24px;border:1px solid #c3ccd9;padding:0 4px}
+.tb .acoes{white-space:nowrap}
+.tb .acoes button{height:22px;padding:0 6px;font-size:11.5px}
+.lin{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.lin input[type=text],.lin select,.lin input[type=password]{height:26px;border:1px solid #c3ccd9;padding:0 6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:#EAF1F9;border:1px solid #c3d4ea;padding:2px 4px 2px 8px;font-size:12px}
+.tag button{border:0;background:none;color:#a00;font-weight:bold;padding:0 4px}
+.tag .ord{display:flex;flex-direction:column}
+.tag .ord button{color:#466;font-size:9px;line-height:9px;padding:0 2px}
+.form2{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center}
+.form2 input,.form2 select,.form2 textarea{height:26px;border:1px solid #c3ccd9;padding:0 6px;width:100%}
+.form2 textarea{height:70px;padding:4px 6px;font-family:Consolas,monospace;font-size:12px}
+.form2 label{font-weight:bold;color:#33475f;font-size:12px}
+.rolagem{max-height:320px;overflow:auto}
+.ok-txt{color:#2f7d2f}.err-txt{color:#C00000}
+
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,45,.35);z-index:80;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border:1px solid #8a9bb3;min-width:380px;max-width:720px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.modal h4{margin:0;background:var(--az-esc);color:#fff;padding:8px 14px;font-size:13.5px}
+.modal .corpo{padding:14px;overflow:auto}
+.modal .rod{padding:10px 14px;border-top:1px solid #e3e3e3;display:flex;justify-content:flex-end;gap:8px}
+.resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.resumo div{border:1px solid #dfe3ea;border-top:3px solid var(--az-esc);padding:6px 8px}
+.resumo span{display:block;font-size:11px;color:#5b6b80;text-transform:uppercase}
+.resumo b{font-size:20px;color:var(--az-esc)}
+.toasts{position:fixed;right:16px;bottom:62px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:#253446;color:#fff;padding:9px 14px;max-width:440px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:12.5px;border-left:4px solid #9DC3E6}
+.toast.erro{border-left-color:#ff6b6b}.toast.aviso{border-left-color:#ffc000}.toast.ok{border-left-color:#5fd068}
+.cmenu{position:fixed;z-index:70;background:#fff;border:1px solid #a7a7a7;box-shadow:0 4px 14px rgba(0,0,0,.25);min-width:200px;padding:4px 0;font-size:12.5px}
+.cmenu .it{padding:5px 14px;cursor:pointer;white-space:nowrap}
+.cmenu .it:hover{background:#E5F1FB}
+.cmenu .tit{padding:4px 14px;color:#888;font-size:11px;text-transform:uppercase}
+.opimp{display:flex;align-items:center;gap:8px;margin:10px 0 4px;cursor:pointer}
+.impbox{margin-left:24px}
+.impbox textarea{width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #c3ccd9;padding:6px}
+.con{display:inline-flex;align-items:center;gap:5px}
+.con i{width:8px;height:8px;border-radius:50%;background:#5fd068;display:inline-block}
+.con.off i{background:#ff6b6b}
+.carregando{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:95;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--az-esc);font-weight:bold}
+.spin{width:30px;height:30px;border:3px solid #c9d8ea;border-top-color:var(--az-esc);border-radius:50%;animation:gira .8s linear infinite}
+</style>
+</head>
+<body>
+
+<div class="tela-login" id="telaLogin" hidden>
+  <div class="cartao">
+    <div class="topo"><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div><b>Controle de Atendimentos</b><small>DETRAN-SP · SAC Habilitação</small></div></div>
+    <form id="fLogin" autocomplete="on">
+      <label for="lUsuario">Usuário</label>
+      <input id="lUsuario" name="username" autocomplete="username" autofocus>
+      <label for="lSenha">Senha</label>
+      <input id="lSenha" type="password" name="password" autocomplete="current-password">
+      <button class="btn-pri" type="submit" id="bEntrar">ENTRAR</button>
+      <div class="erro" id="lErro"></div>
+    </form>
+  </div>
+</div>
+
+<div class="tela-login" id="telaPrimeiro" hidden>
+  <div class="cartao">
+    <div class="topo"><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div><b>Primeiro acesso</b><small>Crie o login do administrador</small></div></div>
+    <form id="fPrimeiro" autocomplete="off">
+      <div class="dica" style="margin:0 0 4px">Ainda não há nenhum usuário cadastrado. Quem criar este login será o administrador do sistema e poderá cadastrar as servidoras.</div>
+      <label for="pNome">Seu nome</label><input id="pNome" placeholder="Como aparecerá no sistema">
+      <label for="pUsuario">Usuário</label><input id="pUsuario" autocomplete="username" placeholder="ex.: gustavo">
+      <label for="pSenha">Senha</label><input id="pSenha" type="password" autocomplete="new-password">
+      <label for="pSenha2">Repita a senha</label><input id="pSenha2" type="password" autocomplete="new-password">
+      <div class="dica">Mínimo de 6 caracteres.</div>
+      <button class="btn-pri" type="submit" id="bPrimeiro">CRIAR ADMINISTRADOR</button>
+      <div class="erro" id="pErro"></div>
+    </form>
+  </div>
+</div>
+
+<div class="tela-login" id="telaSenha" hidden>
+  <div class="cartao">
+    <div class="topo"><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div><b>Defina sua senha</b><small id="tsNome"></small></div></div>
+    <form id="fSenha">
+      <label>Senha atual</label><input id="sAtual" type="password" autocomplete="current-password">
+      <label>Nova senha</label><input id="sNova" type="password" autocomplete="new-password">
+      <label>Repita a nova senha</label><input id="sNova2" type="password" autocomplete="new-password">
+      <div class="dica">Mínimo de 6 caracteres.</div>
+      <button class="btn-pri" type="submit">SALVAR SENHA</button>
+      <button class="btn" type="button" id="sCancelar" style="width:100%;margin-top:8px;justify-content:center">Cancelar</button>
+      <div class="erro" id="sErro"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="titlebar">
+    <div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span class="nome">Controle de Atendimentos | Habilitação</span>
+    <span class="sub">DETRAN-SP · SAC</span>
+    <span class="esp"></span>
+    <div class="usr"><span class="av" id="uAv"></span><span id="uNome"></span>
+      <button class="lnk" id="bCfg" hidden>Configurações</button><button class="lnk" id="bSenha">Trocar senha</button><button class="lnk" id="bSair">Sair</button></div>
+  </div>
+
+  <div class="topo-op" id="topoOp">
+    <button class="btn-colar" id="bColar">COLAR</button>
+    <button class="nc-aviso" id="bNC" hidden></button>
+    <div class="prodbar" id="prodbar"></div>
+  </div>
+
+  <div id="views">
+    <div class="view" id="vGrid">
+      <div id="prevTop" hidden></div>
+      <div id="gridWrap"><table id="grid"><colgroup></colgroup><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="view" id="vCfg" hidden></div>
+  </div>
+
+  <div class="tabsbar" id="tabs"></div>
+  <div class="statusbar"><span id="status"></span><span class="salvo" id="salvo">✓ Todas as alterações foram salvas</span></div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>const ROW_H = 20;
+const CORES_ASSUNTO = ['#C00000', '#BF8F00', '#7030A0', '#00808A', '#C55A11', '#595959', '#2F5597', '#548235'];
+const S = {
+  token: null, user: null, abas: [], tratativas: [], assuntos: [], servidoras: [], campos: [],
+  reg: [], porId: {}, ultimoLote: '', agora: '',
+  aba: null, view: 'grid', filtros: {}, ordenacao: {}, busca: '', ordem: [],
+  ativo: null, editando: null, periodoBar: 'hoje', prod: null, pendentesSalvar: 0, admin: null
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isAdmin = () => S.user && S.user.perfil === 'ADMIN';
+const ICO_FILTRO = '<svg viewBox="0 0 10 10"><path d="M1 3h8L5 8z" fill="currentColor"/></svg>';
+const ICO_FUNIL = '<svg viewBox="0 0 10 10"><path d="M0.5 1h9L6 5v4L4 8V5z" fill="currentColor"/></svg>';
+
+const pad = n => ('0' + n).slice(-2);
+const brDe = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+const hojeBR = () => brDe(new Date());
+const chaveBR = br => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ''); return m ? m[3] + m[2] + m[1] : ''; };
+const chaveDt = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+const isoDeChave = k => k ? k.slice(0, 4) + '-' + k.slice(4, 6) + '-' + k.slice(6, 8) : '';
+const chaveDeIso = v => (v || '').replace(/-/g, '');
+const brDeChave = k => k ? k.slice(6, 8) + '/' + k.slice(4, 6) + '/' + k.slice(0, 4) : '';
+function periodo(p) {
+  const h = new Date(); const k = chaveDt(h);
+  if (p === 'hoje') return [k, k];
+  if (p === 'ontem') { const o = new Date(h); o.setDate(o.getDate() - 1); const ko = chaveDt(o); return [ko, ko]; }
+  if (p === '7d') { const o = new Date(h); o.setDate(o.getDate() - 6); return [chaveDt(o), k]; }
+  if (p === 'mes') return [k.slice(0, 6) + '01', k];
+  return ['00000000', '99999999'];
+}
+
+function chamar(acao, dados) {
+  return window.BACK.api(acao, dados || {}).then(r => {
+    if (r.ok) return r.dados;
+    if (r.erro === 'SESSAO') sessaoExpirada();
+    throw new Error(r.msg || 'Erro desconhecido.');
+  });
+}
+function carregando(on, txt) {
+  let el = $('#carregando');
+  if (on) {
+    if (!el) { el = document.createElement('div'); el.id = 'carregando'; el.className = 'carregando'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="spin"></div><div>' + esc(txt || 'Carregando…') + '</div>';
+  } else if (el) el.remove();
+}
+function toast(msg, tipo, ms) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (tipo || '');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), ms || (tipo === 'erro' ? 6500 : 3800));
+}
+function marcarSalvo(est) {
+  const el = $('#salvo');
+  el.className = 'salvo ' + (est || '');
+  el.textContent = est === 'salvando' ? '● Salvando…' : est === 'erro' ? '⚠ Não foi possível salvar a última alteração' : '✓ Todas as alterações foram salvas';
+}
+
+function mostrar(tela) {
+  $('#telaLogin').hidden = tela !== 'login';
+  $('#telaSenha').hidden = tela !== 'senha';
+  $('#telaPrimeiro').hidden = tela !== 'primeiro';
+  $('#app').hidden = tela !== 'app';
+}
+$('#fPrimeiro').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#pErro').textContent = '';
+  if ($('#pSenha').value !== $('#pSenha2').value) { $('#pErro').textContent = 'As senhas não conferem.'; return; }
+  $('#bPrimeiro').disabled = true; $('#bPrimeiro').textContent = 'CRIANDO…';
+  try {
+    const r = await chamar('primeiroAcesso', { nome: $('#pNome').value, usuario: $('#pUsuario').value, senha: $('#pSenha').value });
+    S.token = r.token; S.user = r.usuario;
+    toast('Administrador criado. Cadastre as servidoras em Configurações, no topo da tela.', 'ok', 7000);
+    iniciar();
+  } catch (err) { $('#pErro').textContent = err.message; }
+  $('#bPrimeiro').disabled = false; $('#bPrimeiro').textContent = 'CRIAR ADMINISTRADOR';
+});
+async function telaInicial() {
+  try {
+    const st = await chamar('estado');
+    if (!st.instalado) { mostrar('primeiro'); $('#pNome').focus(); return; }
+  } catch (e) { }
+  mostrar('login');
+  $('#lUsuario').focus();
+}
+$('#fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#lErro').textContent = '';
+  $('#bEntrar').disabled = true; $('#bEntrar').textContent = 'ENTRANDO…';
+  try {
+    const r = await chamar('login', { usuario: $('#lUsuario').value, senha: $('#lSenha').value });
+    S.token = r.token; S.user = r.usuario;
+    $('#lSenha').value = '';
+    if (r.trocarSenha) abrirTrocaSenha(true); else iniciar();
+  } catch (err) { $('#lErro').textContent = err.message; }
+  $('#bEntrar').disabled = false; $('#bEntrar').textContent = 'ENTRAR';
+});
+function abrirTrocaSenha(obrigatoria) {
+  $('#tsNome').textContent = obrigatoria ? 'Primeiro acesso de ' + S.user.nome + ': crie uma senha pessoal.' : S.user.nome;
+  $('#sCancelar').hidden = obrigatoria;
+  ['#sAtual', '#sNova', '#sNova2'].forEach(s => $(s).value = '');
+  $('#sErro').textContent = '';
+  mostrar('senha');
+  $('#sAtual').focus();
+}
+$('#fSenha').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#sErro').textContent = '';
+  if ($('#sNova').value !== $('#sNova2').value) { $('#sErro').textContent = 'As senhas não conferem.'; return; }
+  try {
+    await chamar('trocarSenha', { atual: $('#sAtual').value, nova: $('#sNova').value });
+    toast('Senha alterada com sucesso.', 'ok');
+    if (S.reg.length) mostrar('app'); else iniciar();
+  } catch (err) { $('#sErro').textContent = err.message; }
+});
+$('#sCancelar').onclick = () => mostrar('app');
+$('#bSenha').onclick = () => abrirTrocaSenha(false);
+$('#bCfg').onclick = () => { if (S.view === 'cfg') abrirAba(S.aba); else abrirView('cfg'); };
+$('#bSair').onclick = async () => {
+  try { await chamar('sair'); } catch (e) {}
+  sair();
+};
+function sair() {
+  S.token = null; S.user = null; S.reg = []; S.porId = {};
+  $('#bCfg').hidden = true;
+  mostrar('login');
+  $('#lUsuario').focus();
+}
+function sessaoExpirada() {
+  if (!S.token) return;
+  window.BACK.api('sair');
+  sair();
+  $('#lErro').textContent = 'Sua sessão expirou. Entre novamente.';
+}
+
+function deArr(a) { const o = {}; S.campos.forEach((c, i) => o[c] = a[i] || ''); return o; }
+function mesclar(arr) {
+  const o = deArr(arr);
+  const ex = S.porId[o.ID];
+  const valida = o.ABA === 'NC' || S.abas.some(a => a.id === o.ABA);
+  if (!valida) {
+    if (ex) { S.reg.splice(S.reg.indexOf(ex), 1); delete S.porId[o.ID]; const k = S.ordem.indexOf(ex); if (k >= 0) S.ordem.splice(k, 1); }
+    return null;
+  }
+  if (ex) {
+    const mudouAba = ex.ABA !== o.ABA;
+    Object.assign(ex, o);
+    if (mudouAba) { const k = S.ordem.indexOf(ex); if (k >= 0 && ex.ABA !== S.aba) S.ordem.splice(k, 1); }
+    return ex;
+  }
+  S.reg.push(o); S.porId[o.ID] = o;
+  return o;
+}
+
+async function iniciar() {
+  mostrar('app');
+  carregando(true, 'Carregando planilhas…');
+  try {
+    const d = await chamar('carregar');
+    S.user = d.usuario; S.abas = d.abas; S.tratativas = d.tratativas; S.assuntos = d.assuntos;
+    S.servidoras = d.servidoras; S.campos = d.campos; S.ultimoLote = d.ultimoLote; S.agora = d.agora;
+    S.reg = []; S.porId = {};
+    d.registros.forEach(a => { const o = deArr(a); S.reg.push(o); S.porId[o.ID] = o; });
+    $('#uNome').textContent = S.user.nome + (isAdmin() ? ' · Administrador' : ' · Servidora');
+    $('#uAv').textContent = S.user.nome.charAt(0).toUpperCase();
+    $('#bCfg').hidden = !isAdmin();
+    const hoje = periodo('hoje');
+    S.prod = { de: hoje[0], ate: hoje[1], p: 'hoje', serv: '' };
+    montarAbas();
+    abrirAba(S.aba && S.abas.some(a => a.id === S.aba) ? S.aba : S.abas[0].id);
+    window.BACK.assinar(aplicarRemoto);
+  } catch (e) {
+    toast(e.message, 'erro');
+  }
+  carregando(false);
+}
+
+function aplicarRemoto(lista) {
+  if (!S.user) return;
+  let novosNaAba = 0;
+  lista.forEach(a => {
+    const antes = S.porId[a[0]];
+    const o = mesclar(a);
+    if (o && S.view === 'grid' && o.ABA === S.aba && S.ordem.indexOf(o) < 0 && passa(o, S.aba)) { S.ordem.push(o); if (!antes) novosNaAba++; }
+  });
+  if (S.editando) { S.redesenharDepois = true; return; }
+  atualizarTudo(false);
+  if (novosNaAba && !S.importando) toast(novosNaAba + ' registro(s) novo(s) nesta aba.', 'ok');
+}
+
+function colunasDe(aba) {
+  const c = [
+    { k: 'NSAC', t: 'Nº DO SAC', w: 112 },
+    { k: 'CPF', t: 'CPF', w: 112 },
+    { k: 'SERVIDOR', t: 'SERVIDOR', w: 112, lista: true },
+    { k: 'TRATATIVA', t: 'TRATATIVA', w: 260, lista: true, esq: true },
+    { k: 'DATA', t: 'DATA', w: 96 },
+    { k: 'OBSERVACOES', t: 'OBSERVAÇÕES', w: 0 }
+  ];
+  if (aba === 'PREV') c.splice(2, 0, { k: 'ASSUNTO', t: 'ASSUNTO', w: 270, lista: true, esq: true });
+  return c;
+}
+const letra = i => String.fromCharCode(65 + i);
+function opcoesDe(campo) {
+  if (campo === 'SERVIDOR') return S.servidoras;
+  if (campo === 'TRATATIVA') return S.tratativas;
+  if (campo === 'ASSUNTO') return S.assuntos;
+  return [];
+}
+function corAssunto(a) { const i = S.assuntos.indexOf(a); return i < 0 ? '#999' : CORES_ASSUNTO[i % CORES_ASSUNTO.length]; }
+function prioridade() { return S.assuntos[0] || ''; }
+
+function motivoBloqueio(r, campo, valor) {
+  if (campo === 'RETORNO' && r.TRATATIVA !== 'RETORNO' && valor) return 'O detalhe do retorno só é preenchido quando a tratativa é RETORNO.';
+  if (isAdmin()) return '';
+  if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
+  if (r.SERVIDOR && r.SERVIDOR !== S.user.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
+  if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesma.';
+  if ((campo === 'NSAC' || campo === 'CPF') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC e CPF importados só podem ser corrigidos pelo administrador.';
+  return '';
+}
+
+const linhasAba = aba => S.reg.filter(r => r.ABA === aba);
+const normTxt = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function buscaOk(r) {
+  const b = normTxt(S.busca).trim();
+  if (!b) return true;
+  return normTxt([r.NSAC, r.CPF, r.SERVIDOR, r.TRATATIVA, r.RETORNO, r.OBSERVACOES, r.ASSUNTO].join(' ')).indexOf(b) >= 0;
+}
+function passa(r, aba, exceto) {
+  const f = S.filtros[aba] || {};
+  for (const k in f) { if (k !== exceto && !f[k].has(r[k] || '')) return false; }
+  return buscaOk(r);
+}
+function cmpCampo(a, b, k) {
+  if (k === 'DATA') return chaveBR(a.DATA).localeCompare(chaveBR(b.DATA));
+  return String(a[k] || '').localeCompare(String(b[k] || ''), 'pt-BR', { numeric: true, sensitivity: 'base' });
+}
+function refiltrar() {
+  const aba = S.aba;
+  const rows = linhasAba(aba).filter(r => passa(r, aba));
+  const so = S.ordenacao[aba];
+  if (so) rows.sort((a, b) => cmpCampo(a, b, so.col) * so.dir);
+  else if (aba === 'PREV') {
+    const pr = prioridade();
+    const ia = a => { const i = S.assuntos.indexOf(a.ASSUNTO); return i < 0 ? 99 : i; };
+    rows.sort((a, b) => ((b.ASSUNTO === pr && !b.TRATATIVA) - (a.ASSUNTO === pr && !a.TRATATIVA)) ||
+      ((!!a.TRATATIVA) - (!!b.TRATATIVA)) || (ia(a) - ia(b)) || cmpCampo(a, b, 'NSAC'));
+  } else {
+    rows.sort((a, b) => ((!!a.TRATATIVA) - (!!b.TRATATIVA)) || cmpCampo(a, b, 'NSAC'));
+  }
+  S.ordem = rows;
+}
+
+function montarAbas() {
+  const cont = {};
+  S.reg.forEach(r => { if (!r.TRATATIVA) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
+  let h = '<div class="nav">‹ › &nbsp;☰</div>';
+  S.abas.forEach(a => {
+    const at = S.view === 'grid' && S.aba === a.id;
+    h += '<button class="tab' + (at ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (cont[a.id] || 0) + ' pendente(s)">| ' +
+      esc(a.nome) + ' |' + (cont[a.id] ? ' <span class="n">' + cont[a.id] + '</span>' : '') + '</button>';
+  });
+  $('#tabs').innerHTML = h;
+}
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab');
+  if (!b) return;
+  if (b.dataset.aba) abrirAba(b.dataset.aba);
+});
+function abrirAba(id) {
+  fecharFlutuantes();
+  S.view = 'grid'; S.aba = id;
+  $('#vCfg').hidden = true;
+  $('#vGrid').hidden = false;
+  $('#topoOp').hidden = false;
+  $('#bCfg').textContent = 'Configurações';
+  $('#gridWrap').scrollTop = 0;
+  S.ativo = null;
+  refiltrar();
+  atualizarTudo(true);
+  if (S.ordem.length) selecionar(0, colunasDe(id)[0].k, false);
+}
+function abrirView(v) {
+  fecharFlutuantes();
+  S.view = v;
+  $('#vGrid').hidden = true;
+  $('#vCfg').hidden = false;
+  $('#topoOp').hidden = true;
+  $('#bCfg').textContent = 'Voltar à planilha';
+  montarAbas(); renderStatus();
+  abrirConfig();
+}
+function atualizarTudo(cabecalho) {
+  montarAbas();
+  if (S.view === 'grid') {
+    if (cabecalho) renderCab();
+    $('#prevTop').hidden = S.aba !== 'PREV';
+    if (S.aba === 'PREV') renderPrevTop();
+    renderCorpo();
+    renderProdBar();
+  } else if (S.view === 'cfg' && $('#prodBox')) renderProducao();
+  renderNC();
+  renderStatus();
+}
+
+function renderCab() {
+  const cols = colunasDe(S.aba);
+  const f = S.filtros[S.aba] || {};
+  const so = S.ordenacao[S.aba];
+  const total = 42 + cols.reduce((s, c) => s + (c.w || 320), 0);
+  $('#grid').style.width = 'max(100%, ' + total + 'px)';
+  $('#grid colgroup').innerHTML = '<col style="width:42px">' + cols.map(c => '<col' + (c.w ? ' style="width:' + c.w + 'px"' : '') + '>').join('');
+  $('#grid thead').innerHTML =
+    '<tr class="letras"><th class="rn"></th>' + cols.map((c, j) => '<th data-col="' + c.k + '">' + letra(j) + '</th>').join('') + '</tr>' +
+    '<tr class="cab"><th class="rn">1</th>' + cols.map(c => {
+      const on = f[c.k] || (so && so.col === c.k);
+      return '<th title="' + esc(c.t) + '">' + esc(c.t) + '<button class="fbtn' + (on ? ' on' : '') + '" data-col="' + c.k + '" title="Filtrar / classificar">' + (f[c.k] ? ICO_FUNIL : ICO_FILTRO) + '</button></th>';
+    }).join('') + '</tr>';
+}
+
+function renderCorpo() {
+  const wrap = $('#gridWrap');
+  const cols = colunasDe(S.aba);
+  const total = S.ordem.length;
+  const tb = $('#grid tbody');
+  if (!total) {
+    tb.innerHTML = '<tr><td class="rn"></td><td colspan="' + cols.length + '" class="vazio">' +
+      (linhasAba(S.aba).length ? 'Nenhum registro corresponde aos filtros. Ajuste os filtros nos cabeçalhos.' : 'Nenhum atendimento nesta aba ainda. Copie a extração e clique em COLAR.') + '</td></tr>';
+    return;
+  }
+  const vis = Math.ceil((wrap.clientHeight || 600) / ROW_H) + 20;
+  const ini = Math.max(0, Math.floor(wrap.scrollTop / ROW_H) - 10);
+  const fim = Math.min(total, ini + vis + 10);
+  S.janela = [ini, fim];
+  const pr = prioridade();
+  let h = ini ? '<tr class="spc"><td colspan="' + (cols.length + 1) + '" style="height:' + (ini * ROW_H) + 'px"></td></tr>' : '';
+  for (let i = ini; i < fim; i++) {
+    const r = S.ordem[i];
+    const novo = S.ultimoLote && r.LOTE === S.ultimoLote && !r.TRATATIVA;
+    const linhaAtiva = S.ativo && S.ativo.i === i;
+    h += '<tr data-i="' + i + '" class="' + (i % 2 ? 'alt' : '') + (novo ? ' novo' : '') + '">' +
+      '<td class="rn' + (linhaAtiva ? ' rnsel' : '') + '"' + (novo ? ' title="Novo — importado na última atualização"' : '') + '>' + (i + 2) + '</td>';
+    for (let j = 0; j < cols.length; j++) {
+      const c = cols[j];
+      const v = r[c.k] || '';
+      const sel = linhaAtiva && S.ativo.col === c.k;
+      let cls = 'c';
+      if (c.esq) cls += ' esq';
+      if (sel) cls += ' sel';
+      if (c.k === 'ASSUNTO' && v === pr && !r.TRATATIVA) cls += ' prior';
+      let conteudo = esc(v);
+      if (c.k === 'TRATATIVA' && v === 'RETORNO' && r.RETORNO) conteudo = 'RETORNO · ' + esc(r.RETORNO);
+      if (c.k === 'ASSUNTO' && v) conteudo = '<span class="pt" style="--c:' + corAssunto(v) + '"></span>' + conteudo;
+      if (sel && c.lista) conteudo += '<span class="dd" title="Abrir lista">' + ICO_FILTRO + '</span>';
+      h += '<td class="' + cls + '" data-col="' + c.k + '" title="' + esc(c.k === 'TRATATIVA' && v === 'RETORNO' && r.RETORNO ? 'RETORNO: ' + r.RETORNO : v) + '">' + conteudo + '</td>';
     }
+    h += '</tr>';
+  }
+  if (fim < total) h += '<tr class="spc"><td colspan="' + (cols.length + 1) + '" style="height:' + ((total - fim) * ROW_H) + 'px"></td></tr>';
+  tb.innerHTML = h;
+  document.querySelectorAll('#grid thead tr.letras th').forEach(th => th.classList.toggle('hsel', !!(S.ativo && th.dataset.col === S.ativo.col)));
+}
+let rolagemPend = false;
+$('#gridWrap').addEventListener('scroll', () => {
+  if (rolagemPend) return;
+  rolagemPend = true;
+  requestAnimationFrame(() => {
+    rolagemPend = false;
+    const w = $('#gridWrap');
+    const ini = Math.max(0, Math.floor(w.scrollTop / ROW_H) - 10);
+    if (!S.janela || ini < S.janela[0] + 2 || ini + Math.ceil(w.clientHeight / ROW_H) + 10 > S.janela[1]) renderCorpo();
+    fecharLista();
+  });
+});
+window.addEventListener('resize', () => { if (S.view === 'grid') renderCorpo(); });
+
+function tdDe(i, col) { return document.querySelector('#grid tbody tr[data-i="' + i + '"] td[data-col="' + col + '"]'); }
+function selecionar(i, col, rolar) {
+  if (i < 0 || i >= S.ordem.length) return;
+  S.ativo = { i: i, col: col };
+  if (rolar !== false) garantirVisivel(i);
+  renderCorpo();
+}
+function garantirVisivel(i) {
+  const w = $('#gridWrap');
+  const topo = i * ROW_H, cab = 42;
+  if (topo < w.scrollTop) w.scrollTop = topo;
+  else if (topo + ROW_H + cab > w.scrollTop + w.clientHeight) w.scrollTop = topo + ROW_H + cab - w.clientHeight;
+}
+function ativoReg() { return S.ativo ? S.ordem[S.ativo.i] : null; }
+
+$('#grid').addEventListener('mousedown', e => {
+  const fb = e.target.closest('.fbtn');
+  if (fb) { e.preventDefault(); abrirFiltro(fb.dataset.col, fb); return; }
+  const td = e.target.closest('td.c');
+  if (!td) return;
+  if (Date.now() - (S.abriuEm || 0) < 500) { e.preventDefault(); return; }
+  const i = Number(td.parentNode.dataset.i);
+  if (S.editando) confirmarEdicao();
+  const col = colunasDe(S.aba).find(c => c.k === td.dataset.col);
+  if (col && col.lista) { e.preventDefault(); selecionar(i, td.dataset.col, false); abrirLista(); return; }
+  const agora = Date.now(), chave = i + '|' + td.dataset.col;
+  const duplo = S.ultClique && S.ultClique.k === chave && agora - S.ultClique.t < 450;
+  S.ultClique = { k: chave, t: agora };
+  if (!(S.ativo && S.ativo.i === i && S.ativo.col === td.dataset.col)) selecionar(i, td.dataset.col, false);
+  if (duplo) { e.preventDefault(); S.ultClique = null; iniciarEdicao(); }
+});
+$('#grid').addEventListener('contextmenu', e => {
+  const td = e.target.closest('tbody td');
+  if (!td) return;
+  e.preventDefault();
+  const tr = td.parentNode;
+  if (!tr.dataset.i) return;
+  const i = Number(tr.dataset.i);
+  selecionar(i, td.dataset.col || colunasDe(S.aba)[0].k, false);
+  menuLinha(S.ordem[i], e.clientX, e.clientY);
+});
+
+function iniciarEdicao(textoInicial) {
+  const r = ativoReg();
+  if (!r) return;
+  const col = colunasDe(S.aba).find(c => c.k === S.ativo.col);
+  if (col.lista) { abrirLista(); return; }
+  const m = motivoBloqueio(r, col.k, 'x');
+  if (m) { toast(m, 'aviso'); return; }
+  const td = tdDe(S.ativo.i, col.k);
+  if (!td) return;
+  const w = $('#gridWrap'), wr = w.getBoundingClientRect(), tr = td.getBoundingClientRect();
+  const inp = document.createElement('input');
+  inp.className = 'editor';
+  inp.style.left = (tr.left - wr.left + w.scrollLeft) + 'px';
+  inp.style.top = (tr.top - wr.top + w.scrollTop) + 'px';
+  inp.style.width = Math.max(tr.width, col.k === 'OBSERVACOES' ? 380 : 120) + 'px';
+  inp.style.height = tr.height + 'px';
+  inp.value = textoInicial != null ? textoInicial : (r[col.k] || '');
+  if (col.k === 'DATA') inp.placeholder = 'DD/MM/AAAA';
+  w.appendChild(inp);
+  S.abriuEm = Date.now();
+  S.editando = { inp: inp, r: r, campo: col.k, i: S.ativo.i };
+  inp.focus();
+  if (textoInicial == null) inp.select();
+  inp.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); confirmarEdicao(); mover(1, 0); }
+    else if (ev.key === 'Tab') { ev.preventDefault(); confirmarEdicao(); mover(0, ev.shiftKey ? -1 : 1); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); cancelarEdicao(); }
+    ev.stopPropagation();
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { if (S.editando && S.editando.inp === inp) confirmarEdicao(); }, 0));
+}
+function confirmarEdicao() {
+  const ed = S.editando;
+  if (!ed) return;
+  S.editando = null;
+  if (S.redesenharDepois) { S.redesenharDepois = false; setTimeout(() => atualizarTudo(false), 0); }
+  ed.inp.remove();
+  salvar(ed.r, ed.campo, ed.inp.value);
+}
+function cancelarEdicao() {
+  if (!S.editando) return;
+  S.editando.inp.remove();
+  S.editando = null;
+  $('#gridWrap').focus();
+}
+
+function abrirLista() {
+  fecharLista();
+  const r = ativoReg();
+  if (!r) return;
+  const campo = S.ativo.col;
+  const m = motivoBloqueio(r, campo, campo === 'SERVIDOR' ? S.user.nome : 'x');
+  if (m) { toast(m, 'aviso'); return; }
+  const td = tdDe(S.ativo.i, campo);
+  if (!td) return;
+  const rc = td.getBoundingClientRect();
+  const ops = [''].concat(opcoesDe(campo));
+  const bloqueada = o => campo === 'SERVIDOR' && !isAdmin() && o && o !== S.user.nome;
+  const el = document.createElement('div');
+  el.className = 'lista'; el.id = 'lista'; el.tabIndex = -1;
+  el.style.left = rc.left + 'px';
+  el.style.minWidth = Math.max(rc.width, 170) + 'px';
+  const baixo = window.innerHeight - rc.bottom;
+  if (baixo < 220) el.style.bottom = (window.innerHeight - rc.top) + 'px'; else el.style.top = rc.bottom + 'px';
+  el.innerHTML = '<div class="ops"></div>';
+  document.body.appendChild(el);
+  S.abriuEm = Date.now();
+  let hl = Math.max(0, ops.indexOf(r[campo] || ''));
+  const desenhar = () => {
+    el.querySelector('.ops').innerHTML = ops.map((o, k) => '<div class="op' + (o ? '' : ' vz') + (bloqueada(o) ? ' off' : '') + (k === hl ? ' hl' : '') + '" data-k="' + k + '"' + (bloqueada(o) ? ' title="Somente o administrador atribui a outra servidora"' : '') + '>' + (o ? esc(o) : '(em branco)') + '</div>').join('');
+  };
+  desenhar();
+  el.focus();
+  const passo = d => { let k = hl + d; while (k >= 0 && k < ops.length && bloqueada(ops[k])) k += d; if (k >= 0 && k < ops.length) hl = k; desenhar(); };
+  el.addEventListener('keydown', ev => {
+    ev.stopPropagation();
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); passo(1); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); passo(-1); }
+    else if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); escolher(ops[hl]); if (ev.key === 'Tab') mover(0, ev.shiftKey ? -1 : 1); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); fecharLista(); }
+    else if (ev.key.length === 1) { const k = ops.findIndex(o => o && !bloqueada(o) && normTxt(o).indexOf(normTxt(ev.key)) === 0); if (k >= 0) { hl = k; desenhar(); } }
+  });
+  el.addEventListener('mousedown', ev => {
+    const op = ev.target.closest('.op');
+    if (!op) return;
+    ev.preventDefault();
+    const v = ops[Number(op.dataset.k)];
+    if (bloqueada(v)) { toast('Somente o administrador pode atribuir o atendimento a outra servidora.', 'aviso'); return; }
+    escolher(v);
+  });
+  function escolher(v) {
+    if (bloqueada(v)) return;
+    fecharLista();
+    if (campo === 'TRATATIVA' && v === 'RETORNO') abrirRetorno(r, td);
+    else salvar(r, campo, v);
   }
 }
+function abrirRetorno(r, td) {
+  document.querySelectorAll('.retpop').forEach(x => x.remove());
+  const alvo = td && td.isConnected ? td : (tdDe(S.ativo.i, 'TRATATIVA') || td);
+  const rc = alvo.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'retpop';
+  el.style.left = Math.min(rc.left, window.innerWidth - 360) + 'px';
+  if (window.innerHeight - rc.bottom < 170) el.style.bottom = (window.innerHeight - rc.top) + 'px'; else el.style.top = rc.bottom + 'px';
+  el.innerHTML = '<b>Descrição do retorno</b><textarea placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="rod"><button class="btn" data-a="c">Cancelar</button><button class="btn-pri" data-a="s">Salvar</button></div>';
+  document.body.appendChild(el);
+  S.abriuEm = Date.now();
+  const ta = el.querySelector('textarea');
+  ta.value = r.TRATATIVA === 'RETORNO' ? (r.RETORNO || '') : '';
+  ta.focus();
+  const fechar = () => el.remove();
+  const gravar = () => {
+    const txt = ta.value.trim();
+    fechar();
+    if (r.TRATATIVA === 'RETORNO') salvar(r, 'RETORNO', txt);
+    else salvar(r, 'TRATATIVA', 'RETORNO', txt);
+  };
+  el.addEventListener('keydown', ev => {
+    ev.stopPropagation();
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); gravar(); }
+    if (ev.key === 'Escape') { ev.preventDefault(); fechar(); }
+  });
+  el.addEventListener('click', ev => { const a = (ev.target.closest('[data-a]') || {}).dataset; if (!a || !a.a) return; if (a.a === 's') gravar(); else fechar(); });
+}
+function fecharLista() { const l = $('#lista'); if (l) l.remove(); }
+
+async function salvar(r, campo, valor, retorno) {
+  valor = String(valor == null ? '' : valor).trim();
+  if (campo === 'NSAC') valor = valor.toUpperCase().replace(/\s+/g, '');
+  if (campo === 'CPF') { const d = valor.replace(/\D/g, ''); valor = d ? ('00000000000' + d).slice(-11) : ''; }
+  const anterior = r[campo] || '';
+  if (anterior === valor && retorno === undefined) return;
+  const m = motivoBloqueio(r, campo, valor);
+  if (m) { toast(m, 'aviso'); return; }
+  if (campo === 'DATA' && valor && !/^\d{2}\/\d{2}\/\d{4}$/.test(valor)) { toast('Data inválida. Use DD/MM/AAAA.', 'aviso'); return; }
+  const copia = Object.assign({}, r);
+  r[campo] = valor;
+  if (campo === 'TRATATIVA' && valor) { if (!r.SERVIDOR && !isAdmin()) r.SERVIDOR = S.user.nome; r.DATA = hojeBR(); }
+  if (campo === 'TRATATIVA' && valor === 'RETORNO' && retorno !== undefined) r.RETORNO = retorno;
+  atualizarTudo(false);
+  S.pendentesSalvar++; marcarSalvo('salvando');
+  try {
+    const res = await chamar('salvarCelula', { id: r.ID, campo: campo, valor: valor, anterior: anterior, retorno: retorno });
+    mesclar(res.registro);
+    if (res.conflito) toast(res.msg, 'aviso', 8000);
+    S.pendentesSalvar--;
+    if (!S.pendentesSalvar) marcarSalvo('');
+  } catch (e) {
+    S.pendentesSalvar--;
+    Object.assign(r, copia);
+    toast(e.message, 'erro');
+    marcarSalvo('erro');
+  }
+  atualizarTudo(false);
+}
+
+function mover(di, dj) {
+  if (!S.ativo) return;
+  const cols = colunasDe(S.aba);
+  let j = cols.findIndex(c => c.k === S.ativo.col) + dj;
+  let i = S.ativo.i + di;
+  j = Math.max(0, Math.min(cols.length - 1, j));
+  i = Math.max(0, Math.min(S.ordem.length - 1, i));
+  selecionar(i, cols[j].k);
+}
+document.addEventListener('keydown', e => {
+  if ($('#app').hidden) return;
+  if (S.view !== 'grid' || S.editando || $('#lista') || $('.fmenu') || $('.modal-bg') || $('.retpop')) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (!S.ativo) return;
+  const k = e.key;
+  if (k === 'ArrowDown') { e.preventDefault(); mover(1, 0); }
+  else if (k === 'ArrowUp') { e.preventDefault(); mover(-1, 0); }
+  else if (k === 'ArrowRight' || (k === 'Tab' && !e.shiftKey)) { e.preventDefault(); mover(0, 1); }
+  else if (k === 'ArrowLeft' || (k === 'Tab' && e.shiftKey)) { e.preventDefault(); mover(0, -1); }
+  else if (k === 'PageDown') { e.preventDefault(); mover(Math.floor($('#gridWrap').clientHeight / ROW_H) - 2, 0); }
+  else if (k === 'PageUp') { e.preventDefault(); mover(-(Math.floor($('#gridWrap').clientHeight / ROW_H) - 2), 0); }
+  else if (k === 'Enter' || k === 'F2') { e.preventDefault(); iniciarEdicao(); }
+  else if (e.altKey && k === 'ArrowDown') { e.preventDefault(); abrirLista(); }
+  else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); const r = ativoReg(); if (r) salvar(r, S.ativo.col, ''); }
+  else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'c') {
+    const r = ativoReg(); if (r && navigator.clipboard) navigator.clipboard.writeText(r[S.ativo.col] || '').then(() => toast('Copiado.', 'ok', 1200)).catch(() => {});
+  }
+  else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); iniciarEdicao(k); }
+});
+document.addEventListener('paste', e => {
+  if ($('#app').hidden || S.view !== 'grid' || S.editando || $('.modal-bg') || $('.retpop')) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const txt = e.clipboardData && e.clipboardData.getData('text');
+  if (!txt) return;
+  e.preventDefault();
+  processarColagem(txt);
+});
+
+function abrirFiltro(col, btn) {
+  fecharFlutuantes();
+  const aba = S.aba;
+  const titulo = colunasDe(aba).find(c => c.k === col).t;
+  const base = linhasAba(aba).filter(r => passa(r, aba, col));
+  let vals = Array.from(new Set(base.map(r => r[col] || '')));
+  if (col === 'DATA') vals.sort((a, b) => chaveBR(b).localeCompare(chaveBR(a)));
+  else vals.sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  if (vals.indexOf('') >= 0) { vals = vals.filter(v => v); vals.push(''); }
+  const atual = (S.filtros[aba] || {})[col];
+  const marcado = new Set(atual ? vals.filter(v => atual.has(v)) : vals);
+  const el = document.createElement('div');
+  el.className = 'fmenu';
+  const rc = btn.getBoundingClientRect();
+  el.style.left = Math.min(rc.left, window.innerWidth - 260) + 'px';
+  el.style.top = (rc.bottom + 2) + 'px';
+  el.innerHTML =
+    '<div class="it" data-a="asc"><i>A↓</i>Classificar de A a Z' + (col === 'DATA' ? ' (mais antigas)' : '') + '</div>' +
+    '<div class="it" data-a="desc"><i>Z↓</i>Classificar de Z a A' + (col === 'DATA' ? ' (mais recentes)' : '') + '</div>' +
+    '<hr><div class="it' + (atual ? '' : ' off') + '" data-a="limpar"><i>✕</i>Limpar filtro de "' + esc(titulo) + '"</div>' +
+    '<div class="pesq"><input placeholder="Pesquisar"></div><div class="vals"></div>' +
+    '<div class="rod"><button class="btn-pri" data-a="ok">OK</button><button class="btn" data-a="cancel">Cancelar</button></div>';
+  document.body.appendChild(el);
+  const inp = el.querySelector('input');
+  const lista = el.querySelector('.vals');
+  const vis = () => { const f = normTxt(inp.value); return vals.filter(v => !f || normTxt(v || '(vazias)').indexOf(f) >= 0); };
+  const desenhar = () => {
+    const vv = vis();
+    const todos = vv.every(v => marcado.has(v));
+    lista.innerHTML = '<label><input type="checkbox" data-t="1"' + (todos ? ' checked' : '') + '>' + (inp.value ? '(Selecionar Todos os Resultados)' : '(Selecionar Tudo)') + '</label>' +
+      vv.slice(0, 1500).map(v => '<label><input type="checkbox" data-v="' + esc(v) + '"' + (marcado.has(v) ? ' checked' : '') + '>' + (v ? esc(v) : '(Vazias)') + '</label>').join('') +
+      (vv.length > 1500 ? '<div style="padding:4px 8px;color:#888">… e mais ' + (vv.length - 1500) + '. Use a pesquisa.</div>' : '');
+  };
+  desenhar();
+  inp.addEventListener('input', () => { if (inp.value) { vals.forEach(v => marcado.delete(v)); vis().forEach(v => marcado.add(v)); } else vals.forEach(v => marcado.add(v)); desenhar(); });
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') aplicar(); if (ev.key === 'Escape') el.remove(); });
+  lista.addEventListener('change', ev => {
+    const cb = ev.target;
+    if (cb.dataset.t) { vis().forEach(v => cb.checked ? marcado.add(v) : marcado.delete(v)); desenhar(); }
+    else { cb.checked ? marcado.add(cb.dataset.v) : marcado.delete(cb.dataset.v); }
+  });
+  el.addEventListener('click', ev => {
+    const a = (ev.target.closest('[data-a]') || {}).dataset;
+    if (!a || !a.a) return;
+    if (a.a === 'asc' || a.a === 'desc') { S.ordenacao[aba] = { col: col, dir: a.a === 'asc' ? 1 : -1 }; el.remove(); refiltrar(); atualizarTudo(true); }
+    else if (a.a === 'limpar' && atual) { delete S.filtros[aba][col]; el.remove(); refiltrar(); atualizarTudo(true); }
+    else if (a.a === 'ok') aplicar();
+    else if (a.a === 'cancel') el.remove();
+  });
+  setTimeout(() => inp.focus(), 0);
+  function aplicar() {
+    const escolhidos = inp.value ? vis().filter(v => marcado.has(v)) : vals.filter(v => marcado.has(v));
+    S.filtros[aba] = S.filtros[aba] || {};
+    if (!inp.value && escolhidos.length === vals.length) delete S.filtros[aba][col];
+    else S.filtros[aba][col] = new Set(escolhidos);
+    el.remove();
+    refiltrar(); S.ativo = null; $('#gridWrap').scrollTop = 0;
+    atualizarTudo(true);
+    if (S.ordem.length) selecionar(0, col, false);
+  }
+}
+function fecharFlutuantes() {
+  document.querySelectorAll('.fmenu,.cmenu,.retpop').forEach(x => x.remove());
+  fecharLista();
+}
+document.addEventListener('mousedown', e => {
+  if (!e.target.closest('.fmenu') && !e.target.closest('.fbtn')) document.querySelectorAll('.fmenu').forEach(x => x.remove());
+  if (!e.target.closest('.cmenu')) document.querySelectorAll('.cmenu').forEach(x => x.remove());
+  if (!e.target.closest('#lista') && Date.now() - (S.abriuEm || 0) > 500) fecharLista();
+  if (!e.target.closest('.retpop') && Date.now() - (S.abriuEm || 0) > 500) document.querySelectorAll('.retpop').forEach(x => x.remove());
+});
+
+$('#bColar').onclick = async () => {
+  let txt = null;
+  try { txt = await navigator.clipboard.readText(); } catch (e) { txt = null; }
+  if (txt === null) { abrirColagemManual(); return; }
+  processarColagem(txt);
+};
+function abrirColagemManual() {
+  const m = modal('Colar', '<p class="obs" style="margin-top:0">O navegador não liberou a leitura automática. Clique na caixa abaixo e pressione <b>Ctrl+V</b>.</p><textarea id="colTxt" rows="6" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #c3ccd9;padding:6px"></textarea>', [{ t: 'Cancelar' }]);
+  const ta = m.querySelector('#colTxt');
+  ta.focus();
+  ta.addEventListener('paste', ev => { const t = ev.clipboardData.getData('text'); ev.preventDefault(); m.remove(); processarColagem(t); });
+}
+async function processarColagem(txt) {
+  const itens = window.BACK.lerColagem(txt || '');
+  if (!itens.length) { toast('Nenhum registro encontrado. Copie as linhas com Protocolo, CPF e Tipo Renach e clique em COLAR.', 'aviso', 6000); return; }
+  const b = $('#bColar');
+  b.disabled = true;
+  carregando(true, 'Inserindo ' + itens.length + ' registro(s)…');
+  S.importando = true;
+  try {
+    const r = await chamar('colar', { itens: itens });
+    S.ultimoLote = r.lote;
+    await new Promise(ok => setTimeout(ok, 250));
+    if (S.view === 'grid') refiltrar();
+    atualizarTudo(true);
+    setTimeout(() => mostrarResumoColagem(r), 0);
+  } catch (e) { toast(e.message, 'erro', 8000); }
+  S.importando = false;
+  carregando(false);
+  b.disabled = false;
+}
+function mostrarResumoColagem(r) {
+  let h = '<div class="resumo">' +
+    '<div style="border-top-color:#16a34a"><span>Inseridos</span><b>' + r.inseridos + '</b></div>' +
+    '<div style="border-top-color:' + (r.duplicados ? '#BF8F00' : '#9aa') + '"><span>Já cadastrados</span><b>' + r.duplicados + '</b></div>' +
+    '<div><span>Repetidos na colagem</span><b>' + r.repetidos + '</b></div>' +
+    '<div style="border-top-color:' + (r.naoClassificados ? '#C00000' : '#9aa') + '"><span>Não classificados</span><b>' + r.naoClassificados + '</b></div></div>';
+  h += '<table class="tb"><tr><th>Aba</th><th style="text-align:right">Inseridos</th></tr>' +
+    S.abas.map(a => '<tr><td><span style="display:inline-block;width:10px;height:10px;background:' + a.cor + ';margin-right:6px"></span>' + esc(a.nome) + '</td><td style="text-align:right"><b>' + (r.porAba[a.id] || 0) + '</b></td></tr>').join('') + '</table>';
+  if (r.duplicados) h += '<p class="obs" style="margin-top:8px">Protocolos já cadastrados não foram duplicados nem alterados' + (r.amostraDup.length ? ': ' + r.amostraDup.slice(0, 12).map(esc).join(', ') + (r.duplicados > 12 ? '…' : '') : '') + '.</p>';
+  const botoes = [{ t: 'OK', pri: !r.naoClassificados }];
+  if (r.naoClassificados) {
+    h += '<p class="err-txt" style="margin:8px 0 0"><b>' + r.naoClassificados + ' registro(s) com Tipo Renach não reconhecido</b> ficaram guardados como não classificados. Defina a aba de cada tipo para enviá-los à planilha.</p>';
+    botoes.push({ t: 'Classificar agora', pri: true, f: async () => { setTimeout(abrirNaoClassificados, 0); } });
+  }
+  modal('Colagem concluída', h, botoes);
+}
+function renderNC() {
+  const n = S.reg.filter(r => r.ABA === 'NC').length;
+  const b = $('#bNC');
+  b.hidden = !n;
+  b.textContent = n + (n === 1 ? ' não classificado' : ' não classificados');
+}
+$('#bNC').onclick = () => abrirNaoClassificados();
+function abrirNaoClassificados() {
+  const nc = S.reg.filter(r => r.ABA === 'NC');
+  if (!nc.length) { toast('Não há registros não classificados.', 'ok'); return; }
+  const grupos = {};
+  nc.forEach(r => { const t = r.TEXTO_ORIGEM || ''; (grupos[t] = grupos[t] || []).push(r); });
+  const tipos = Object.keys(grupos).sort((a, b) => grupos[b].length - grupos[a].length);
+  const h = '<p class="obs" style="margin-top:0">Escolha a aba de cada Tipo Renach. Com "Lembrar" marcado, as próximas colagens desse tipo já vão direto para a aba escolhida.</p>' +
+    '<table class="tb"><tr><th>Tipo Renach</th><th style="text-align:right">Qtd.</th><th>Enviar para</th><th style="text-align:center">Lembrar</th></tr>' +
+    tipos.map((t, i) => '<tr><td>' + (t ? esc(t) : '<i>(vazio)</i>') + '<div class="obs" style="font-size:11px;margin:0">' + grupos[t].slice(0, 3).map(r => esc(r.NSAC || r.CPF)).join(', ') + (grupos[t].length > 3 ? '…' : '') + '</div></td><td style="text-align:right"><b>' + grupos[t].length + '</b></td>' +
+      '<td><select data-i="' + i + '"><option value="">— manter não classificado —</option>' + S.abas.map(a => '<option value="' + a.id + '">' + esc(a.nome) + '</option>').join('') + '</select></td>' +
+      '<td style="text-align:center"><input type="checkbox" data-l="' + i + '"' + (t ? ' checked' : ' disabled') + '></td></tr>').join('') + '</table>';
+  const m = modal('Registros não classificados', h, [{ t: 'Cancelar' }, { t: 'Aplicar', pri: true, f: async () => {
+    const gs = tipos.map((t, i) => ({ tipo: t, aba: m.querySelector('select[data-i="' + i + '"]').value, lembrar: m.querySelector('input[data-l="' + i + '"]').checked })).filter(g => g.aba);
+    if (!gs.length) throw new Error('Escolha a aba de pelo menos um Tipo Renach.');
+    const res = await chamar('classificar', { grupos: gs });
+    res.registros.forEach(a => { const o = mesclar(a); if (o && o.ABA === S.aba && S.ordem.indexOf(o) < 0 && passa(o, S.aba)) S.ordem.push(o); });
+    atualizarTudo(false);
+    toast(res.movidos + ' registro(s) enviados para as abas.', 'ok');
+  } }]);
+}
+
+function renderPrevTop() {
+  const prev = linhasAba('PREV');
+  const pr = prioridade();
+  const pend = {}, tot = {};
+  prev.forEach(r => { const a = r.ASSUNTO || ''; tot[a] = (tot[a] || 0) + 1; if (!r.TRATATIVA) pend[a] = (pend[a] || 0) + 1; });
+  const np = pend[pr] || 0;
+  const f = (S.filtros.PREV || {}).ASSUNTO;
+  const so = a => f && f.size === 1 && f.has(a);
+  let h = np
+    ? '<div class="prio tem"><div class="num">' + np + '</div><div class="txt"><b>PRIORIDADE: ' + esc(pr) + '</b><small>' + (np === 1 ? '1 caso pendente' : np + ' casos pendentes') + ' — tratar antes dos demais assuntos.</small></div><button class="btn" data-assunto="' + esc(pr) + '">' + (so(pr) ? 'Mostrar todos' : 'Ver só a prioridade') + '</button></div>'
+    : '<div class="prio ok"><div class="num">✓</div><div class="txt"><b>Sem pendências prioritárias</b><small>' + esc(pr) + ': nenhum caso aguardando tratativa.</small></div></div>';
+  h += '<div class="chips"><button class="chip' + (!f ? ' on' : '') + '" data-assunto="*"><span class="cod" style="--c:#1F4E79">≡</span>Todos <span class="q">' + (prev.filter(r => !r.TRATATIVA).length) + '<small>/' + prev.length + '</small></span></button>';
+  S.assuntos.forEach((a, i) => {
+    h += '<button class="chip' + (so(a) ? ' on' : '') + '" data-assunto="' + esc(a) + '" title="Pendentes / total"><span class="cod" style="--c:' + corAssunto(a) + '">P' + (i + 1) + '</span>' + esc(a) + ' <span class="q">' + (pend[a] || 0) + '<small>/' + (tot[a] || 0) + '</small></span></button>';
+  });
+  if (tot['']) h += '<button class="chip' + (so('') ? ' on' : '') + '" data-assunto=""><span class="cod" style="--c:#999">?</span>Sem assunto <span class="q">' + (pend[''] || 0) + '<small>/' + tot[''] + '</small></span></button>';
+  h += '</div>';
+  $('#prevTop').innerHTML = h;
+}
+$('#prevTop').addEventListener('click', e => {
+  const b = e.target.closest('[data-assunto]');
+  if (!b) return;
+  const a = b.dataset.assunto;
+  S.filtros.PREV = S.filtros.PREV || {};
+  const f = S.filtros.PREV.ASSUNTO;
+  if (a === '*' || (f && f.size === 1 && f.has(a))) delete S.filtros.PREV.ASSUNTO;
+  else S.filtros.PREV.ASSUNTO = new Set([a]);
+  S.ativo = null; $('#gridWrap').scrollTop = 0;
+  refiltrar(); atualizarTudo(true);
+  if (S.ordem.length) selecionar(0, 'NSAC', false);
+});
+
+function contar(de, ate, nome) {
+  const c = {}; S.abas.forEach(a => c[a.id] = 0);
+  S.reg.forEach(r => {
+    if (!r.TRATATIVA || !r.SERVIDOR) return;
+    if (nome && r.SERVIDOR !== nome) return;
+    const k = chaveBR(r.DATA);
+    if (k < de || k > ate) return;
+    if (c[r.ABA] != null) c[r.ABA]++;
+  });
+  return c;
+}
+function renderProdBar() {
+  const el = $('#prodbar');
+  const p = S.periodoBar;
+  const [de, ate] = periodo(p);
+  const c = contar(de, ate, S.user.nome);
+  const total = Object.values(c).reduce((s, n) => s + n, 0);
+  const pers = [['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Mês'], ['tudo', 'Tudo']];
+  el.innerHTML = '<div class="rot"><b>MINHA PRODUÇÃO · ' + esc(S.user.nome.toUpperCase()) + '</b><div class="per">' +
+    pers.map(x => '<button data-p="' + x[0] + '" class="' + (p === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div>' +
+    S.abas.map(a => '<div class="tile" style="--c:' + a.cor + '"><span>' + esc(a.nome) + '</span><b>' + c[a.id] + '</b></div>').join('') +
+    '<div class="tile total"><span>Total</span><b>' + total + '</b></div>';
+}
+$('#prodbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]');
+  if (b) { S.periodoBar = b.dataset.p; renderProdBar(); }
+});
+
+function renderProducao() {
+  const P = S.prod;
+  const nomes = S.servidoras.slice();
+  S.reg.forEach(r => { if (r.SERVIDOR && r.TRATATIVA && nomes.indexOf(r.SERVIDOR) < 0) { const k = chaveBR(r.DATA); if (k >= P.de && k <= P.ate) nomes.push(r.SERVIDOR); } });
+  const linhas = nomes.map(n => ({ n: n, c: contar(P.de, P.ate, n) }));
+  const tot = contar(P.de, P.ate, null);
+  const soma = c => Object.values(c).reduce((s, n) => s + n, 0);
+  const th = t => '<th>' + esc(t) + '<span class="fb">' + ICO_FILTRO + '</span></th>';
+  let h = '<table class="ptab"><thead><tr><th class="ptitle" colspan="' + (S.abas.length + 2) + '">PRODUTIVIDADE</th></tr>' +
+    '<tr class="phead">' + th('NOME COMPLETO') + S.abas.map(a => th(a.curto)).join('') + th('Total p/ pessoa') + '</tr></thead><tbody>' +
+    linhas.map(l => {
+      const t = soma(l.c);
+      return '<tr><td>' + esc(l.n) + '</td>' + S.abas.map(a => '<td class="clk" data-n="' + esc(l.n) + '" data-a="' + a.id + '" title="Ver registros">' + l.c[a.id] + '</td>').join('') +
+        '<td class="' + (t ? 'clk' : 'zero-t') + '" data-n="' + esc(l.n) + '"><b>' + t + '</b></td></tr>';
+    }).join('') +
+    '<tr class="ptot"><td>TOTAL EQUIPE</td>' + S.abas.map(a => '<td>' + tot[a.id] + '</td>').join('') + '<td>' + soma(tot) + '</td></tr></tbody></table>';
+
+  const pers = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', '7 dias'], ['mes', 'Mês atual'], ['tudo', 'Todo o histórico']];
+  h += '<div class="pdata" style="margin-top:12px"><span class="lab">Data</span>' +
+    pers.map(x => '<button data-p="' + x[0] + '" class="' + (P.p === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') +
+    '<span style="margin-left:8px">De</span><input type="date" id="pDe" value="' + (P.de === '00000000' ? '' : isoDeChave(P.de)) + '">' +
+    '<span>até</span><input type="date" id="pAte" value="' + (P.ate === '99999999' ? '' : isoDeChave(P.ate)) + '"></div>';
+
+  const porDia = {};
+  S.reg.forEach(r => {
+    if (!r.TRATATIVA || !r.SERVIDOR) return;
+    if (P.serv && r.SERVIDOR !== P.serv) return;
+    const k = chaveBR(r.DATA);
+    if (!k || k < P.de || k > P.ate) return;
+    porDia[k] = porDia[k] || {}; porDia[k][r.ABA] = (porDia[k][r.ABA] || 0) + 1;
+  });
+  const dias = Object.keys(porDia).sort().reverse();
+  h += '<div style="margin-top:18px"><table class="ptab"><thead><tr><th class="ptitle peq" colspan="' + (S.abas.length + 2) + '">PRODUÇÃO POR DIA ' +
+    '<select id="pServ" style="margin-left:10px;font-size:12px"><option value="">Equipe toda</option>' + S.servidoras.map(n => '<option' + (P.serv === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></th></tr>' +
+    '<tr class="phead"><th>DATA</th>' + S.abas.map(a => '<th>' + esc(a.curto) + '</th>').join('') + '<th>Total</th></tr></thead><tbody>' +
+    (dias.length ? dias.slice(0, 120).map(k => {
+      const c = porDia[k]; let t = 0;
+      return '<tr><td>' + brDeChave(k) + '</td>' + S.abas.map(a => { t += c[a.id] || 0; return '<td>' + (c[a.id] || 0) + '</td>'; }).join('') + '<td><b>' + t + '</b></td></tr>';
+    }).join('') : '<tr><td colspan="' + (S.abas.length + 2) + '" style="color:#888;height:30px">Sem produção no período.</td></tr>') +
+    '</tbody></table></div>';
+  $('#prodBox').innerHTML = h;
+}
+$('#vCfg').addEventListener('click', e => {
+  if (!e.target.closest('#prodBox')) return;
+  const b = e.target.closest('[data-p]');
+  if (b) { const [de, ate] = periodo(b.dataset.p); S.prod.de = de; S.prod.ate = ate; S.prod.p = b.dataset.p; renderProducao(); return; }
+  const td = e.target.closest('td.clk');
+  if (!td) return;
+  irPara(td.dataset.a || null, td.dataset.n, S.prod);
+});
+$('#vCfg').addEventListener('change', e => {
+  if (e.target.id === 'pDe' || e.target.id === 'pAte') {
+    S.prod.de = chaveDeIso($('#pDe').value) || '00000000';
+    S.prod.ate = chaveDeIso($('#pAte').value) || '99999999';
+    S.prod.p = '';
+    renderProducao();
+  }
+  if (e.target.id === 'pServ') { S.prod.serv = e.target.value; renderProducao(); }
+});
+
+function irPara(aba, nome, per) {
+  if (!aba) {
+    const c = contar(per.de, per.ate, nome);
+    aba = (S.abas.find(a => c[a.id] > 0) || S.abas[0]).id;
+  }
+  const f = {};
+  const rows = linhasAba(aba);
+  if (nome) f.SERVIDOR = new Set([nome]);
+  f.TRATATIVA = new Set(rows.map(r => r.TRATATIVA).filter(Boolean));
+  f.DATA = new Set(rows.filter(r => { const k = chaveBR(r.DATA); return k >= per.de && k <= per.ate; }).map(r => r.DATA));
+  S.filtros[aba] = f;
+  delete S.ordenacao[aba];
+  abrirAba(aba);
+  toast('Filtros aplicados a partir da Produção. Para ver tudo, limpe os filtros pelos cabeçalhos.', '', 4000);
+}
+
+function renderStatus() {
+  let h = '<span>Pronto</span>';
+  if (S.view === 'grid') {
+    const todas = linhasAba(S.aba);
+    const pend = todas.filter(r => !r.TRATATIVA).length;
+    h += '<span>Pendentes nesta aba: <b>' + pend + '</b></span><span>Exibindo: ' + S.ordem.length + ' de ' + todas.length + ' registros</span>';
+  }
+  h += '<span class="esp"></span><span class="con' + (S.conectado === false ? ' off' : '') + '"><i></i>' + (S.conectado === false ? 'Sem conexão — as alterações serão enviadas quando voltar' : 'Conectado') + '</span><span>' + esc(S.user ? S.user.nome : '') + (isAdmin() ? ' · Administrador' : '') + '</span>';
+  $('#status').innerHTML = h;
+}
+
+function menuLinha(r, x, y) {
+  fecharFlutuantes();
+  const el = document.createElement('div');
+  el.className = 'cmenu';
+  let h = '<div class="tit">' + esc(r.NSAC || '(sem nº de SAC)') + '</div><div class="it" data-a="hist">🕘 Histórico de alterações</div>';
+  if (isAdmin()) {
+    h += '<div class="tit">Mover para</div>' + S.abas.filter(a => a.id !== r.ABA).map(a => '<div class="it" data-mover="' + a.id + '"><span style="display:inline-block;width:9px;height:9px;background:' + a.cor + ';margin-right:7px"></span>' + esc(a.nome) + '</div>').join('');
+    h += '<div class="tit"></div><div class="it" data-a="excluir" style="color:#C00000">✕ Excluir linha</div>';
+  }
+  el.innerHTML = h;
+  el.style.left = Math.min(x, window.innerWidth - 220) + 'px';
+  el.style.top = Math.min(y, window.innerHeight - 300) + 'px';
+  document.body.appendChild(el);
+  el.addEventListener('click', async e => {
+    const it = e.target.closest('.it');
+    if (!it) return;
+    el.remove();
+    try {
+      if (it.dataset.a === 'hist') {
+        const hs = await chamar('historicoLinha', { id: r.ID });
+        modal('Histórico — ' + (r.NSAC || 'linha'), hs.length
+          ? '<table class="tb"><tr><th>Quando</th><th>Quem</th><th>Campo</th><th>Antes</th><th>Depois</th></tr>' + hs.map(x => '<tr>' + x.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table>'
+          : '<p class="obs">Sem alterações registradas. Importado em lote ' + esc(r.LOTE || '—') + '.</p>', [{ t: 'Fechar' }]);
+      } else if (it.dataset.mover) {
+        const res = await chamar('moverLinha', { id: r.ID, aba: it.dataset.mover });
+        mesclar(res.registro); refiltrar(); atualizarTudo(false);
+        toast('Movido para ' + S.abas.find(a => a.id === it.dataset.mover).nome + '.', 'ok');
+      } else if (it.dataset.a === 'excluir') {
+        modal('Excluir linha', '<p>Excluir o atendimento <b>' + esc(r.NSAC || '(sem nº)') + '</b>? Ele sai das planilhas e da produtividade, mas fica guardado no banco (lixeira) e no histórico.</p>',
+          [{ t: 'Cancelar' }, { t: 'Excluir', pri: true, f: async () => { const res = await chamar('excluirLinha', { id: r.ID }); mesclar(res.registro); atualizarTudo(false); toast('Linha excluída.', 'ok'); } }]);
+      }
+    } catch (err) { toast(err.message, 'erro'); }
+  });
+}
+
+function modal(titulo, html, botoes) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal"><h4>' + esc(titulo) + '</h4><div class="corpo">' + html + '</div><div class="rod"></div></div>';
+  const rod = bg.querySelector('.rod');
+  (botoes || [{ t: 'OK', pri: true }]).forEach(b => {
+    const el = document.createElement('button');
+    el.className = b.pri ? 'btn-pri' : 'btn';
+    el.style.height = '28px'; el.style.padding = '0 16px';
+    el.textContent = b.t;
+    el.onclick = async () => { if (b.f) { try { await b.f(); } catch (e) { toast(e.message, 'erro'); return; } } bg.remove(); };
+    rod.appendChild(el);
+  });
+  document.body.appendChild(bg);
+  return bg;
+}
+
+async function abrirConfig() {
+  $('#vCfg').innerHTML = '<div class="cfgPage"><div class="vazio">Carregando configurações…</div></div>';
+  try { S.admin = await chamar('adminDados'); renderConfig(); } catch (e) { toast(e.message, 'erro'); }
+}
+function renderConfig() {
+  const A = S.admin;
+  let h = '<div class="cfgPage"><div class="cfgGrid">';
+
+  h += '<div class="sec"><h3>Usuários e permissões</h3><div class="cnt"><p class="obs">O nome aparece na coluna SERVIDOR e na produtividade. Ao criar um usuário ou redefinir a senha, você define uma senha provisória, que a pessoa troca no primeiro acesso.</p>' +
+    '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
+    A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <small style="color:#BF8F00">(senha provisória)</small>' : '') + '</td><td>' + esc(u[1]) + '</td>' +
+      '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidora</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
+      '<td><select data-k="ativo"><option value="SIM"' + (u[3] === 'SIM' ? ' selected' : '') + '>Sim</option><option value="NAO"' + (u[3] !== 'SIM' ? ' selected' : '') + '>Não</option></select></td>' +
+      '<td>' + esc(u[5] || '—') + '</td><td class="acoes"><button class="btn" data-acao="salvarU">Salvar</button> <button class="btn" data-acao="resetU">Redefinir senha</button></td></tr>').join('') +
+    '</table><div class="lin"><b>Novo:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:150px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:160px">' +
+    '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:140px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidora</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" style="height:26px;padding:0 12px" data-acao="novoU">Adicionar</button></div></div></div>';
+
+  h += '<div class="sec"><h3>Produção geral da equipe</h3><div class="cnt" id="prodBox"></div></div>';
+  h += '</div></div>';
+  $('#vCfg').innerHTML = h;
+  renderProducao();
+}
+$('#vCfg').addEventListener('click', async e => {
+  const b = e.target.closest('[data-acao]');
+  if (!b) return;
+  const ac = b.dataset.acao;
+  try {
+    if (ac === 'salvarU' || ac === 'resetU') {
+      const tr = b.closest('tr'), u = tr.dataset.u;
+      if (ac === 'salvarU') {
+        S.admin = await chamar('salvarUsuario', { usuario: u, perfil: tr.querySelector('[data-k=perfil]').value, ativo: tr.querySelector('[data-k=ativo]').value });
+        toast('Usuário ' + u + ' atualizado.', 'ok');
+      } else {
+        modal('Redefinir senha', '<p>Defina uma senha provisória para <b>' + esc(u) + '</b>. Ela deverá ser trocada no próximo acesso.</p><input type="password" id="rsSenha" placeholder="nova senha provisória (mín. 6)" autocomplete="new-password" style="width:100%;height:28px;border:1px solid #c3ccd9;padding:0 8px">',
+          [{ t: 'Cancelar' }, { t: 'Redefinir', pri: true, f: async () => { S.admin = await chamar('resetarSenha', { usuario: u, senha: $('#rsSenha').value }); renderConfig(); toast('Senha redefinida. Informe a senha provisória à pessoa.', 'ok', 6000); } }]);
+        return;
+      }
+      refrescarServidoras(); renderConfig();
+    } else if (ac === 'novoU') {
+      S.admin = await chamar('salvarUsuario', { novo: true, usuario: $('#nuUsuario').value, nome: $('#nuNome').value, senha: $('#nuSenha').value, perfil: $('#nuPerfil').value });
+      toast('Usuário criado. Informe a senha provisória à pessoa.', 'ok', 6000);
+      refrescarServidoras(); renderConfig();
+    }
+  } catch (err) { toast(err.message, 'erro'); }
+});
+function refrescarServidoras() {
+  S.servidoras = S.admin.usuarios.filter(u => u[2] === 'SERVIDORA' && u[3] === 'SIM').map(u => u[1]);
+}
+
+window.__iniciarUI = async function () {
+  window.BACK.aoConexao(on => { S.conectado = on; if (S.user) renderStatus(); });
+  const r = await window.BACK.aoIniciar();
+  if (r) {
+    S.token = 'firebase'; S.user = r.usuario;
+    if (r.trocarSenha) abrirTrocaSenha(true); else iniciar();
+    return;
+  }
+  telaInicial();
+};
+window.__sessaoEncerrada = function () {
+  if (!S.user) return;
+  document.querySelectorAll('.modal-bg,.retpop,#lista,.fmenu,.cmenu').forEach(x => x.remove());
+  sair();
+  $('#lErro').textContent = 'Seu acesso foi encerrado pelo administrador. Entre novamente.';
+};
+window.__erroInicio = function (msg) {
+  mostrar('login');
+  $('#lErro').textContent = msg;
+  $('#bEntrar').disabled = true;
+};
+</script>
+<script type="module">import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import * as AU from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import * as DB from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBFbqBai5Yv3Fr6FhsXeFYB0De7vU1P6gM",
+  authDomain: "tratamento-sac.firebaseapp.com",
+  databaseURL: "https://tratamento-sac-default-rtdb.firebaseio.com",
+  projectId: "tratamento-sac",
+  appId: "1:1046999808615:web:138e3ac73556e4a325b2c2"
+};
+const DOMINIO_LOGIN = "tratamento-sac.app";
+
+const ABAS = [
+  { id: 'HAB1',  nome: '1ª Habilitação',                  curto: '1ª HAB',       cor: '#843C0C' },
+  { id: 'VIA2',  nome: '2ª Via | Definitiva',             curto: '2ª Via e Def', cor: '#1F4E79' },
+  { id: 'RENOV', nome: 'Renovação',                       curto: 'Renovação',    cor: '#ED7D31' },
+  { id: 'ADIC',  nome: 'Adição',                          curto: 'Adição',       cor: '#375623' },
+  { id: 'REAB',  nome: 'Nova Habilitação | Reabilitação', curto: 'Nova',         cor: '#00B050' },
+  { id: 'PREV',  nome: 'Preventivo',                      curto: 'Preventivo',   cor: '#00B0F0' }
+];
+const LIXEIRA = 'LIXEIRA';
+const A164_COM = 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)';
+const A164_SEM = 'A164 + MBCA + TEVE (SEM NÚMERO DE SAC)';
+const TRATATIVAS_PADRAO = ['EMITIDA - FÍSICA', 'EMITIDA - DIGITAL', 'EMISSÃO PID', 'DESBLOQUEADO', 'RETORNO'];
+const ASSUNTOS_PADRAO = [A164_COM, A164_SEM, 'DESBLOQUEIO VIA SIM', 'DESBLOQUEIO OUTRO ESTADO', 'CCAB + A164 + MBCA + TEVE', 'TRRC,S + A164'];
+const REGRAS_PADRAO = [
+  ['CCAB + A164 + MBCA + TEVE', 'Preventivo', 'CCAB + A164 + MBCA + TEVE', true],
+  ['TRRC + A164', 'Preventivo', 'TRRC,S + A164', true],
+  ['A164 + MBCA + TEVE', 'Preventivo', A164_COM, true],
+  ['DESBLOQUEIO + VIA SIM', 'Preventivo', 'DESBLOQUEIO VIA SIM', true],
+  ['DESBLOQUEIO + OUTRO ESTADO', 'Preventivo', 'DESBLOQUEIO OUTRO ESTADO', true],
+  ['REABILITACAO | NOVA HABILITACAO', 'Nova Habilitação | Reabilitação', '', true],
+  ['1A HABILITACAO | PRIMEIRA HABILITACAO | 1A HAB', '1ª Habilitação', '', true],
+  ['2A VIA | SEGUNDA VIA | DEFINITIVA', '2ª Via | Definitiva', '', true],
+  ['RENOVACAO', 'Renovação', '', true],
+  ['ADICAO | MUDANCA DE CATEGORIA', 'Adição', '', true],
+  ['CASSACAO | CRIME DE TRANSITO | SUSPENSAO', 'Nova Habilitação | Reabilitação', '', true],
+  ['PREVENTIVO', 'Preventivo', '', true]
+];
+const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE', 'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM'];
+const CAMPOS_DB = ['ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
+  'IMPORTADO_EM', 'CRIADO_EM', 'ATUALIZADO_EM', 'ATUALIZADO_POR', 'CHAVE', 'TEXTO_ORIGEM'];
+const EDITAVEIS = ['NSAC', 'CPF', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES'];
+
+const pad = n => ('0' + n).slice(-2);
+function partesSP(d) {
+  const p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+    .formatToParts(d || new Date()).forEach(x => { p[x.type] = x.value; });
+  if (p.hour === '24') p.hour = '00';
+  return p;
+}
+const agora = () => { const p = partesSP(); return p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute + ':' + p.second; };
+const hoje = () => { const p = partesSP(); return p.day + '/' + p.month + '/' + p.year; };
+const norm = s => String(s == null ? '' : s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const normSac = v => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, '').trim();
+function normCpf(v) {
+  let d = String(v == null ? '' : v).replace(/\D/g, '');
+  if (d.length > 11) d = d.replace(/^0+/, '');
+  if (!d || d.length > 11) return d.length > 11 ? '' : (d ? d : (/\d/.test(String(v || '')) ? '00000000000' : ''));
+  return ('00000000000' + d).slice(-11);
+}
+const chaveDe = (nsac, cpf, assunto) => nsac ? nsac : 'CPF:' + cpf + '|' + (assunto || '');
+const chaveParaId = c => String(c).replace(/[.$#[\]/\s]/g, '_').slice(0, 700);
+const abaId = x => { const n = norm(x); if (!n) return ''; const a = ABAS.find(a => norm(a.id) === n || norm(a.nome) === n || norm(a.curto) === n); return a ? a.id : ''; };
+const nomeAba = id => { const a = ABAS.find(a => a.id === id); return a ? a.nome : ''; };
+const lote = () => { const p = partesSP(); return 'L' + p.year + p.month + p.day + '-' + p.hour + p.minute + p.second; };
+
+function compilarRegras(regras) {
+  return (regras || [])
+    .filter(r => r && r[3] !== false && String(r[0] || '').trim() && abaId(r[1]))
+    .map(r => ({ termos: String(r[0]).split('+').map(t => t.split('|').map(norm).filter(Boolean)).filter(t => t.length), aba: abaId(r[1]), assunto: r[2] || '' }));
+}
+function classificar(l, regras, nsac) {
+  const texto = norm(l.texto);
+  const direta = l.aba ? abaId(l.aba) : '';
+  for (const rg of regras) {
+    if (direta && rg.aba !== direta) continue;
+    if (rg.termos.every(alts => alts.some(a => texto.indexOf(a) >= 0))) {
+      let assunto = rg.aba === 'PREV' ? rg.assunto : '';
+      if (assunto === A164_COM || assunto === A164_SEM) assunto = nsac ? A164_COM : A164_SEM;
+      return { aba: rg.aba, assunto };
+    }
+  }
+  return direta ? { aba: direta, assunto: '' } : null;
+}
+
+function lerTabelaTexto(txt) {
+  txt = String(txt || '').replace(/^﻿/, '');
+  const primeira = txt.split(/\r?\n/)[0] || '';
+  const sep = [';', '\t', ','].map(s => [s, primeira.split(s).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const linhas = []; let lin = [], campo = '', aspas = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (aspas) {
+      if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else aspas = false; } else campo += c;
+    } else if (c === '"' && campo === '') aspas = true;
+    else if (c === sep) { lin.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; lin.push(campo); linhas.push(lin); lin = []; campo = ''; }
+    else campo += c;
+  }
+  if (campo !== '' || lin.length) { lin.push(campo); linhas.push(lin); }
+  const uteis = linhas.filter(l => l.some(v => String(v).trim() !== ''));
+  return { cab: (uteis[0] || []).map(s => String(s).trim()), linhas: uteis.slice(1) };
+}
+
+function lerColagem(txt) {
+  const t = lerTabelaTexto(txt);
+  if (!t.cab.length) return [];
+  const nc = t.cab.map(norm);
+  const ip = nc.findIndex(c => /PROTOCOLO|^N.? ?DO SAC$|^SAC$|^NSAC$/.test(c));
+  const ic = nc.findIndex(c => /^CPF/.test(c));
+  const it = nc.findIndex(c => /TIPO|RENACH|CATEGORIA|ASSUNTO/.test(c));
+  const ehSac = v => /^[A-Z]{2,6}\d+$/i.test(String(v || '').replace(/\s+/g, ''));
+  const ehCpf = v => { const x = String(v || '').trim(); return /^[\d.\-\s]+$/.test(x) && x.replace(/\D/g, '').length >= 1 && x.replace(/\D/g, '').length <= 15; };
+  let linhas, mapa;
+  if (ip >= 0 && (ic >= 0 || it >= 0)) { linhas = t.linhas; mapa = l => ({ nsac: l[ip], cpf: ic >= 0 ? l[ic] : '', tipo: it >= 0 ? l[it] : '' }); }
+  else {
+    linhas = [t.cab].concat(t.linhas);
+    mapa = l => {
+      const cel = l.map(v => String(v == null ? '' : v).trim());
+      const a = cel.findIndex(ehSac);
+      const b = cel.findIndex((v, i) => i !== a && ehCpf(v));
+      const c = cel.findIndex((v, i) => i !== a && i !== b && v !== '');
+      return { nsac: a >= 0 ? cel[a] : '', cpf: b >= 0 ? cel[b] : '', tipo: c >= 0 ? cel[c] : '' };
+    };
+  }
+  return linhas.map(mapa).map(x => ({ nsac: String(x.nsac || '').trim(), cpf: String(x.cpf || '').trim(), tipo: String(x.tipo || '').trim() }))
+    .filter(x => x.nsac || x.cpf);
+}
+
+function criarBackend(fb, op) {
+  const { auth, db } = fb;
+  const dominio = op.dominio;
+  const R = p => (p ? fb.ref(db, p) : fb.ref(db));
+  let eu = null;
+  let cache = {};
+  let usuarios = {};
+  let config = {};
+  let ultimoLote = '';
+  let desligar = [];
+  let assinante = null, fila = [], tFila = null;
+
+  const pub = () => ({ usuario: eu.usuario, nome: eu.nome, perfil: eu.perfil });
+  const isAdmin = () => eu && eu.perfil === 'ADMIN';
+  const arr = (id, r) => CAMPOS.map(c => c === 'ID' ? id : (r && r[c] != null ? String(r[c]) : ''));
+  const vigentes = () => Object.keys(usuarios).filter(k => !usuarios[k].substituidoPor);
+  const uidDe = u => vigentes().find(k => usuarios[k].usuario === u);
+  const servidoras = () => vigentes().map(k => usuarios[k]).filter(u => u.perfil === 'SERVIDORA' && u.ativo === true).map(u => u.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const tratativas = () => (config.tratativas && config.tratativas.length ? config.tratativas : TRATATIVAS_PADRAO);
+  const assuntos = () => (config.assuntos && config.assuntos.length ? config.assuntos : ASSUNTOS_PADRAO);
+
+  function erroFirebase(e) {
+    const c = (e && e.code) || '';
+    const m = String((e && e.message) || e);
+    if (/PERMISSION_DENIED|permission_denied|permission-denied/i.test(c + m)) return new Error('Sem permissão para esta alteração.');
+    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-email') return new Error('Usuário ou senha inválidos.');
+    if (c === 'auth/too-many-requests') return new Error('Muitas tentativas. Aguarde alguns minutos e tente de novo.');
+    if (c === 'auth/user-disabled') return new Error('Usuário desativado. Fale com o administrador.');
+    if (c === 'auth/network-request-failed') return new Error('Sem conexão com a internet.');
+    if (c === 'auth/weak-password') return new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+    if (c === 'auth/email-already-in-use') return new Error('Já existe um login com esse usuário.');
+    if (c === 'auth/operation-not-allowed') return new Error('Ative o login por E-mail/senha no Firebase Authentication.');
+    if (c === 'auth/requires-recent-login') return new Error('Por segurança, entre novamente e repita a troca de senha.');
+    return e instanceof Error ? e : new Error(m);
+  }
+
+  async function carregarPerfil(user) {
+    const s = await fb.get(R('usuarios/' + user.uid));
+    const u = s.val();
+    if (!u) { await fb.signOut(auth); throw new Error('Este login não está cadastrado no sistema.'); }
+    if (u.ativo !== true) { await fb.signOut(auth); throw new Error('Usuário desativado. Fale com o administrador.'); }
+    eu = { uid: user.uid, usuario: u.usuario, nome: u.nome, perfil: u.perfil, trocarSenha: !!u.trocarSenha };
+    fb.set(R('usuarios/' + user.uid + '/ultimoAcesso'), agora()).catch(() => {});
+  }
+
+  function notificar(id) {
+    fila.push(id);
+    if (tFila) return;
+    tFila = setTimeout(() => {
+      const ids = Array.from(new Set(fila)); fila = []; tFila = null;
+      if (assinante) assinante(ids.map(i => arr(i, cache[i] || { ABA: LIXEIRA })));
+    }, 60);
+  }
+
+  function pararOuvintes() { desligar.forEach(f => { try { f(); } catch (e) {} }); desligar = []; }
+  function ouvir() {
+    pararOuvintes();
+    const reg = R('registros');
+    desligar.push(fb.onChildAdded(reg, s => {
+      const v = s.val(), ant = cache[s.key];
+      if (ant && ant.ATUALIZADO_EM === v.ATUALIZADO_EM && ant.ABA === v.ABA) return;
+      cache[s.key] = v; notificar(s.key);
+    }));
+    desligar.push(fb.onChildChanged(reg, s => { cache[s.key] = s.val(); notificar(s.key); }));
+    desligar.push(fb.onChildRemoved(reg, s => { delete cache[s.key]; notificar(s.key); }));
+    const encerrar = () => {
+      if (!eu) return;
+      pararOuvintes(); assinante = null; cache = {}; eu = null;
+      fb.signOut(auth).catch(() => {});
+      if (op.aoEncerrar) op.aoEncerrar();
+    };
+    desligar.push(fb.onValue(R('usuarios'), s => {
+      usuarios = s.val() || {};
+      const meu = eu && usuarios[eu.uid];
+      if (eu && (!meu || meu.ativo !== true || meu.substituidoPor)) encerrar();
+    }, () => encerrar()));
+    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; }));
+    desligar.push(fb.onValue(R('meta/ultimoLote'), s => { ultimoLote = s.val() || ''; }));
+  }
+
+  function exigirLogin(admin) {
+    if (!eu) { const e = new Error('Sessão expirada. Entre novamente.'); e.sessao = true; throw e; }
+    if (eu.trocarSenha) throw new Error('Troque sua senha para continuar.');
+    if (admin && !isAdmin()) throw new Error('Acesso restrito ao administrador.');
+  }
+
+  function motivoBloqueio(r, campo, valor) {
+    if (campo === 'RETORNO' && valor && r.TRATATIVA !== 'RETORNO') return 'O detalhe do retorno só pode ser preenchido quando a tratativa for RETORNO.';
+    if (isAdmin()) return '';
+    if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
+    if (r.SERVIDOR && r.SERVIDOR !== eu.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
+    if (campo === 'SERVIDOR' && valor && valor !== eu.nome) return 'Você só pode atribuir atendimentos a você mesma.';
+    if ((campo === 'NSAC' || campo === 'CPF') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC e CPF importados só podem ser corrigidos pelo administrador.';
+    return '';
+  }
+
+  function validar(campo, v) {
+    v = v == null ? '' : String(v).trim();
+    switch (campo) {
+      case 'NSAC': return normSac(v);
+      case 'CPF': { const c = normCpf(v); if (v && !c) throw new Error('CPF inválido: use até 11 dígitos.'); return c; }
+      case 'SERVIDOR': if (v && servidoras().indexOf(v) < 0) throw new Error('Servidora não cadastrada ou inativa: ' + v); return v;
+      case 'TRATATIVA': if (v && tratativas().indexOf(v) < 0) throw new Error('Tratativa inválida: ' + v); return v;
+      case 'ASSUNTO': if (v && assuntos().indexOf(v) < 0) throw new Error('Assunto inválido: ' + v); return v;
+      case 'DATA': {
+        if (!v) return '';
+        const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) throw new Error('Data inválida. Use o formato DD/MM/AAAA.');
+        const dt = new Date(+m[3], +m[2] - 1, +m[1]);
+        if (dt.getDate() !== +m[1] || dt.getMonth() !== +m[2] - 1) throw new Error('Data inexistente: ' + v);
+        return pad(m[1]) + '/' + pad(m[2]) + '/' + m[3];
+      }
+      default: return v.slice(0, 2000);
+    }
+  }
+
+  async function registrarHistorico(id, r, mud, antes) {
+    const quando = agora();
+    const ps = Object.keys(mud).filter(c => c !== 'CHAVE' && c !== 'ATUALIZADO_EM' && c !== 'ATUALIZADO_POR' && String(antes[c] || '') !== String(mud[c] || ''))
+      .map(c => fb.push(R('historico'), { DATAHORA: quando, USUARIO: eu.nome, ID: id, NSAC: r.NSAC || '', ABA: r.ABA || '', CAMPO: c, ANTES: String(antes[c] || ''), DEPOIS: String(mud[c] || '') }));
+    try { await Promise.all(ps); } catch (e) { console.warn('histórico', e); }
+  }
+
+  function validarNovoUsuario(usuario, nome, senha) {
+    if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) throw new Error('Usuário inválido: use 3 a 30 letras minúsculas, números, ponto ou hífen.');
+    if (!nome) throw new Error('Informe o nome que aparecerá na coluna SERVIDOR.');
+    if (String(senha || '').length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
+  }
+  async function criarContaUnica(usuario, senha, comSufixo) {
+    const tentativas = comSufixo ? [] : [usuario + '@' + dominio];
+    for (let i = 0; i < 3; i++) tentativas.push(usuario + '.' + Date.now().toString(36) + i + '@' + dominio);
+    for (const email of tentativas) {
+      try { const uid = await op.criarConta(email, senha); return { uid: uid, email: email }; }
+      catch (e) { if (e.code !== 'auth/email-already-in-use') throw erroFirebase(e); }
+    }
+    throw new Error('Não foi possível criar o login. Tente de novo.');
+  }
+
+  async function adminDados() {
+    return {
+      usuarios: vigentes().map(k => usuarios[k]).sort((a, b) => (a.perfil === 'ADMIN' ? -1 : 0) - (b.perfil === 'ADMIN' ? -1 : 0) || a.usuario.localeCompare(b.usuario))
+        .map(u => [u.usuario, u.nome, u.perfil, u.ativo ? 'SIM' : 'NAO', u.trocarSenha ? 'SIM' : 'NAO', u.ultimoAcesso || ''])
+    };
+  }
+
+  const A = {
+    async estado() {
+      const s = await fb.get(R('sistema/instalado'));
+      return { instalado: s.val() === true };
+    },
+    async primeiroAcesso(d) {
+      const usuario = String(d.usuario || '').trim().toLowerCase();
+      const nome = String(d.nome || '').trim();
+      validarNovoUsuario(usuario, nome, d.senha);
+      if ((await fb.get(R('sistema/instalado'))).val() === true) throw new Error('O sistema já tem administrador. Entre com seu usuário e senha.');
+      const email = usuario + '@' + dominio;
+      let cred;
+      try { cred = await fb.createUserWithEmailAndPassword(auth, email, d.senha); }
+      catch (e) {
+        if (e.code !== 'auth/email-already-in-use') throw erroFirebase(e);
+        cred = await fb.signInWithEmailAndPassword(auth, email, d.senha);
+      }
+      const uid = cred.user.uid, q = agora();
+      const upd = {};
+      upd['usuarios/' + uid] = { usuario: usuario, nome: nome, perfil: 'ADMIN', ativo: true, trocarSenha: false, criadoEm: q, ultimoAcesso: q };
+      upd['logins/' + usuario] = email;
+      upd['sistema/instalado'] = true;
+      try { await fb.update(R(''), upd); } catch (e) { await fb.signOut(auth); throw new Error('O sistema já tem administrador. Entre com seu usuário e senha.'); }
+      await fb.update(R('config'), { tratativas: TRATATIVAS_PADRAO, assuntos: ASSUNTOS_PADRAO });
+      await carregarPerfil(cred.user);
+      return { token: 'firebase', usuario: pub(), trocarSenha: false };
+    },
+    async login(d) {
+      let u = String(d.usuario || '').trim().toLowerCase();
+      if (!u || !d.senha) throw new Error('Informe usuário e senha.');
+      let email = u.indexOf('@') >= 0 ? u : '';
+      if (!email) { try { email = (await fb.get(R('logins/' + u))).val() || ''; } catch (e) { email = ''; } }
+      if (!email) email = u + '@' + dominio;
+      const cred = await fb.signInWithEmailAndPassword(auth, email, d.senha);
+      await carregarPerfil(cred.user);
+      return { token: 'firebase', usuario: pub(), trocarSenha: eu.trocarSenha };
+    },
+    async sessao() { if (!eu) { const e = new Error('Sessão expirada.'); e.sessao = true; throw e; } return { usuario: pub(), trocarSenha: eu.trocarSenha }; },
+    async sair() { pararOuvintes(); assinante = null; cache = {}; eu = null; await fb.signOut(auth); return true; },
+    async trocarSenha(d) {
+      if (!eu) throw new Error('Sessão expirada. Entre novamente.');
+      const nova = String(d.nova || '');
+      if (nova.length < 6) throw new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+      if (nova === d.atual) throw new Error('Escolha uma senha diferente da atual.');
+      const user = auth.currentUser;
+      try { await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, String(d.atual || ''))); }
+      catch (e) { const er = erroFirebase(e); throw /inválidos/.test(er.message) ? new Error('Senha atual incorreta.') : er; }
+      await fb.updatePassword(user, nova);
+      if (eu.trocarSenha) await fb.set(R('usuarios/' + eu.uid + '/trocarSenha'), false);
+      eu.trocarSenha = false;
+      return true;
+    },
+    async carregar() {
+      exigirLogin();
+      const [c, u, rg, ul] = await Promise.all([fb.get(R('config')), fb.get(R('usuarios')), fb.get(R('registros')), fb.get(R('meta/ultimoLote'))]);
+      config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; ultimoLote = ul.val() || '';
+      ouvir();
+      return {
+        usuario: pub(), abas: ABAS, tratativas: tratativas(), assuntos: assuntos(), servidoras: servidoras(), campos: CAMPOS,
+        registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
+        ultimoLote: ultimoLote, agora: agora()
+      };
+    },
+    async sincronizar() { exigirLogin(); return { registros: [], servidoras: servidoras(), ultimoLote: ultimoLote, agora: agora() }; },
+
+    async salvarCelula(d) {
+      exigirLogin();
+      const campo = String(d.campo || '');
+      if (EDITAVEIS.indexOf(campo) < 0) throw new Error('Campo não editável.');
+      const valor = validar(campo, d.valor);
+      const base = cache[d.id];
+      if (!base || base.ABA === LIXEIRA) throw new Error('Registro não encontrado (pode ter sido excluído).');
+      const m0 = motivoBloqueio(base, campo, valor);
+      if (m0) throw new Error(m0);
+      let novaChave = null;
+      if (campo === 'NSAC' || campo === 'CPF' || campo === 'ASSUNTO') {
+        const nsac = campo === 'NSAC' ? valor : base.NSAC, cpf = campo === 'CPF' ? valor : base.CPF, as = campo === 'ASSUNTO' ? valor : base.ASSUNTO;
+        novaChave = (nsac || cpf) ? chaveDe(nsac, cpf, as) : 'MANUAL:' + d.id;
+        const dupId = Object.keys(cache).find(k => k !== d.id && cache[k].ABA !== LIXEIRA && (cache[k].CHAVE === novaChave || (campo === 'NSAC' && valor && (cache[k].NSAC === valor || k === chaveParaId(valor)))));
+        if (dupId) throw new Error('Este protocolo já está cadastrado na aba ' + nomeAba(cache[dupId].ABA) + '.');
+      }
+      let resultado = null, antes = null, mud = null;
+      try {
+        const tx = await fb.runTransaction(R('registros/' + d.id), cur => {
+          if (cur === null) return null;
+          const atual = String(cur[campo] || '');
+          if (atual === valor) { resultado = { igual: true }; return undefined; }
+          if (d.anterior !== undefined && d.anterior !== null && atual !== String(d.anterior)) {
+            resultado = { conflito: true, por: cur.ATUALIZADO_POR, atual: atual }; return undefined;
+          }
+          if (motivoBloqueio(cur, campo, valor)) { resultado = { bloqueio: motivoBloqueio(cur, campo, valor) }; return undefined; }
+          resultado = null;
+          antes = Object.assign({}, cur);
+          mud = {}; mud[campo] = valor;
+          if (campo === 'TRATATIVA' && valor) { if (!cur.SERVIDOR && eu.perfil === 'SERVIDORA') mud.SERVIDOR = eu.nome; mud.DATA = hoje(); }
+          if (campo === 'TRATATIVA' && valor === 'RETORNO' && d.retorno != null) mud.RETORNO = String(d.retorno).trim().slice(0, 2000);
+          if (novaChave) mud.CHAVE = novaChave;
+          mud.ATUALIZADO_EM = agora(); mud.ATUALIZADO_POR = eu.nome;
+          return Object.assign({}, cur, mud);
+        });
+        if (resultado && resultado.bloqueio) throw new Error(resultado.bloqueio);
+        const atualReg = tx.snapshot.val();
+        if (!atualReg) throw new Error('Registro não encontrado (pode ter sido excluído).');
+        if (atualReg) cache[d.id] = atualReg;
+        if (resultado && resultado.conflito) {
+          return { conflito: true, registro: arr(d.id, atualReg), msg: 'Esta célula foi alterada por ' + (resultado.por || 'outra pessoa') + ' enquanto você editava. Valor atual: "' + resultado.atual + '".' };
+        }
+        if (!tx.committed && !(resultado && resultado.igual)) throw new Error('Registro não encontrado (pode ter sido excluído).');
+        if (tx.committed && mud) registrarHistorico(d.id, atualReg, mud, antes);
+        return { registro: arr(d.id, atualReg) };
+      } catch (e) { throw erroFirebase(e); }
+    },
+
+    async moverLinha(d) {
+      exigirLogin(true);
+      const aba = abaId(d.aba), r = cache[d.id];
+      if (!aba || !r) throw new Error('Registro ou aba inválida.');
+      const mud = { ABA: aba, ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
+      if (aba !== 'PREV') mud.ASSUNTO = '';
+      try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
+      const antes = Object.assign({}, r);
+      cache[d.id] = Object.assign({}, r, mud);
+      registrarHistorico(d.id, cache[d.id], mud, antes);
+      return { registro: arr(d.id, cache[d.id]) };
+    },
+
+    async excluirLinha(d) {
+      exigirLogin(true);
+      const r = cache[d.id];
+      if (!r) throw new Error('Registro não encontrado.');
+      const mud = { ABA: LIXEIRA, ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
+      try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
+      const antes = Object.assign({}, r);
+      cache[d.id] = Object.assign({}, r, mud);
+      registrarHistorico(d.id, cache[d.id], mud, antes);
+      return { registro: arr(d.id, cache[d.id]) };
+    },
+
+    async historicoLinha(d) {
+      exigirLogin();
+      const s = await fb.get(fb.query(R('historico'), fb.orderByChild('ID'), fb.equalTo(d.id)));
+      const o = s.val() || {};
+      return Object.keys(o).sort().reverse().slice(0, 200).map(k => [o[k].DATAHORA, o[k].USUARIO, o[k].CAMPO, o[k].ANTES, o[k].DEPOIS]);
+    },
+
+    async colar(d) {
+      exigirLogin();
+      const itens = (d.itens || []).slice(0, 20000);
+      if (!itens.length) throw new Error('Nenhum registro encontrado na área de transferência.');
+      const regras = compilarRegras(REGRAS_PADRAO);
+      const mapa = (await fb.get(R('mapaRenach'))).val() || {};
+      const porChave = {}, porSac = {};
+      Object.keys(cache).forEach(id => { const r = cache[id]; if (r.CHAVE) porChave[r.CHAVE] = id; if (r.NSAC) porSac[r.NSAC] = id; });
+      const q = agora(), L = lote(), dia = hoje();
+      const novos = {}, vistos = {}, porAba = { NC: 0 }, complementar = {}, duplicados = [];
+      let repetidos = 0;
+      ABAS.forEach(a => porAba[a.id] = 0);
+      itens.forEach(it => {
+        const nsac = normSac(it.nsac), cpf = normCpf(it.cpf), tipo = String(it.tipo || '').trim().slice(0, 300);
+        if (!nsac && !cpf) return;
+        const aprendida = tipo ? mapa[chaveParaId(norm(tipo))] : '';
+        let cls = aprendida && ABAS.some(a => a.id === aprendida) ? { aba: aprendida, assunto: '' } : classificar({ texto: tipo }, regras, nsac);
+        if (cls && cls.aba === 'PREV' && !cls.assunto) { const c2 = classificar({ texto: tipo, aba: 'PREV' }, regras, nsac); if (c2) cls = c2; }
+        const aba = cls ? cls.aba : 'NC', assunto = cls ? cls.assunto : '';
+        const chave = chaveDe(nsac, cpf, assunto);
+        const id = chaveParaId(chave);
+        if (vistos[id]) { repetidos++; return; }
+        vistos[id] = 1;
+        const exId = cache[id] ? id : (porChave[chave] || (nsac && porSac[nsac]));
+        if (exId) {
+          duplicados.push(nsac || cpf);
+          const ex = cache[exId];
+          if (!ex.CPF && cpf && ex.ABA !== LIXEIRA) complementar[exId] = cpf;
+          return;
+        }
+        novos[id] = {
+          ABA: aba, ASSUNTO: assunto, NSAC: nsac, CPF: cpf, SERVIDOR: '', TRATATIVA: '', RETORNO: '', DATA: dia, OBSERVACOES: '',
+          ORIGEM: 'IMPORTADO', LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome, CHAVE: chave, TEXTO_ORIGEM: tipo
+        };
+        porAba[aba]++;
+      });
+      const ids = Object.keys(novos);
+      let gravados = 0;
+      for (let i = 0; i < ids.length; i += 400) {
+        const bloco = ids.slice(i, i + 400), upd = {};
+        bloco.forEach(id => { upd['registros/' + id] = novos[id]; });
+        try { await fb.update(R(''), upd); gravados += bloco.length; bloco.forEach(id => { cache[id] = novos[id]; }); }
+        catch (e) {
+          for (const id of bloco) {
+            try { await fb.set(R('registros/' + id), novos[id]); cache[id] = novos[id]; gravados++; }
+            catch (e2) { porAba[novos[id].ABA]--; duplicados.push(novos[id].NSAC || novos[id].CPF); }
+          }
+        }
+      }
+      for (const id of Object.keys(complementar)) {
+        try { await fb.update(R('registros/' + id), { CPF: complementar[id], ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome }); } catch (e) { }
+      }
+      if (gravados) { await fb.set(R('meta/ultimoLote'), L).catch(() => {}); ultimoLote = L; }
+      return {
+        lidos: itens.length, inseridos: gravados, duplicados: duplicados.length, repetidos: repetidos,
+        naoClassificados: porAba.NC, porAba: porAba, amostraDup: duplicados.slice(0, 30), lote: ultimoLote
+      };
+    },
+
+    async classificar(d) {
+      exigirLogin();
+      const grupos = d.grupos || [];
+      const q = agora();
+      let movidos = 0;
+      const regras = compilarRegras(REGRAS_PADRAO);
+      for (const g of grupos) {
+        const aba = abaId(g.aba);
+        if (!aba) continue;
+        const alvo = norm(g.tipo);
+        const ids = Object.keys(cache).filter(id => cache[id].ABA === 'NC' && norm(cache[id].TEXTO_ORIGEM) === alvo);
+        for (const id of ids) {
+          const r = cache[id];
+          let assunto = '';
+          if (aba === 'PREV') { const c = classificar({ texto: r.TEXTO_ORIGEM, aba: 'PREV' }, regras, r.NSAC); assunto = c ? c.assunto : ''; }
+          const chave = chaveDe(r.NSAC, r.CPF, assunto);
+          const mud = { ABA: aba, ASSUNTO: assunto, CHAVE: chave, ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome };
+          try { await fb.update(R('registros/' + id), mud); cache[id] = Object.assign({}, r, mud); movidos++; } catch (e) { throw erroFirebase(e); }
+        }
+        if (g.lembrar && alvo) { try { await fb.set(R('mapaRenach/' + chaveParaId(alvo)), aba); } catch (e) { } }
+      }
+      return { movidos: movidos, registros: Object.keys(cache).filter(id => cache[id].ATUALIZADO_EM === q).map(id => arr(id, cache[id])) };
+    },
+
+    async adminDados() { exigirLogin(true); return adminDados(); },
+    async salvarUsuario(d) {
+      exigirLogin(true);
+      if (d.novo) {
+        const usuario = String(d.usuario || '').trim().toLowerCase();
+        const nome = String(d.nome || '').trim();
+        validarNovoUsuario(usuario, nome, d.senha);
+        if (uidDe(usuario)) throw new Error('Já existe o usuário ' + usuario + '.');
+        if (vigentes().some(k => norm(usuarios[k].nome) === norm(nome))) throw new Error('Já existe alguém com o nome ' + nome + '.');
+        const conta = await criarContaUnica(usuario, d.senha, false);
+        const upd = {};
+        upd['usuarios/' + conta.uid] = { usuario: usuario, nome: nome, perfil: d.perfil === 'ADMIN' ? 'ADMIN' : 'SERVIDORA', ativo: true, trocarSenha: true, criadoEm: agora(), ultimoAcesso: '' };
+        upd['logins/' + usuario] = conta.email;
+        try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+      } else {
+        const uid = uidDe(d.usuario);
+        if (!uid) throw new Error('Usuário não encontrado.');
+        const perfil = d.perfil === 'ADMIN' ? 'ADMIN' : 'SERVIDORA';
+        const ativo = d.ativo !== 'NAO' && d.ativo !== false;
+        if (uid === eu.uid && (perfil !== 'ADMIN' || !ativo)) throw new Error('Você não pode remover o seu próprio acesso de administrador.');
+        try { await fb.update(R('usuarios/' + uid), { perfil: perfil, ativo: ativo }); } catch (e) { throw erroFirebase(e); }
+      }
+      usuarios = (await fb.get(R('usuarios'))).val() || {};
+      return adminDados();
+    },
+    async resetarSenha(d) {
+      exigirLogin(true);
+      const antigo = uidDe(d.usuario);
+      if (!antigo) throw new Error('Usuário não encontrado.');
+      if (antigo === eu.uid) throw new Error('Para mudar a sua própria senha, use "Trocar senha" no topo.');
+      if (String(d.senha || '').length < 6) throw new Error('A senha provisória precisa ter pelo menos 6 caracteres.');
+      const u = usuarios[antigo];
+      const conta = await criarContaUnica(u.usuario, d.senha, true);
+      const upd = {};
+      upd['usuarios/' + conta.uid] = Object.assign({}, u, { trocarSenha: true, criadoEm: agora(), ultimoAcesso: '' });
+      upd['usuarios/' + antigo + '/ativo'] = false;
+      upd['usuarios/' + antigo + '/substituidoPor'] = conta.uid;
+      upd['logins/' + u.usuario] = conta.email;
+      try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+      usuarios = (await fb.get(R('usuarios'))).val() || {};
+      return adminDados();
+    },
+  };
+
+  return {
+    async api(acao, dados) {
+      try {
+        const f = A[acao];
+        if (!f) throw new Error('Ação desconhecida: ' + acao);
+        return { ok: true, dados: await f(dados || {}) };
+      } catch (e) {
+        const er = erroFirebase(e);
+        return { ok: false, erro: e && e.sessao ? 'SESSAO' : undefined, msg: er.message };
+      }
+    },
+
+    aoIniciar() {
+      return new Promise(res => {
+        const off = fb.onAuthStateChanged(auth, async user => {
+          off();
+          if (!user) return res(null);
+          try { await carregarPerfil(user); res({ usuario: pub(), trocarSenha: eu.trocarSenha }); } catch (e) { res(null); }
+        });
+      });
+    },
+
+    assinar(cb) { assinante = cb; },
+
+    aoConexao(cb) { fb.onValue(R('.info/connected'), s => cb(s.val() === true)); },
+    lerColagem: lerColagem
+  };
+}
+
+if (!firebaseConfig.apiKey || /COLE_AQUI/.test(firebaseConfig.apiKey)) {
+  window.__erroInicio('Configuração pendente: preencha apiKey e appId no firebaseConfig do index.html.');
+} else {
+  const app = initializeApp(firebaseConfig);
+  const auth = AU.getAuth(app);
+  const db = DB.getDatabase(app);
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (local && new URLSearchParams(location.search).has('emulador')) {
+    AU.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    DB.connectDatabaseEmulator(db, '127.0.0.1', 9000);
+  }
+  await AU.setPersistence(auth, AU.browserSessionPersistence);
+  const app2 = initializeApp(firebaseConfig, 'cadastro');
+  const auth2 = AU.getAuth(app2);
+  if (local && new URLSearchParams(location.search).has('emulador')) AU.connectAuthEmulator(auth2, 'http://127.0.0.1:9099', { disableWarnings: true });
+  await AU.setPersistence(auth2, AU.inMemoryPersistence);
+  const criarConta = async (email, senha) => {
+    const c = await AU.createUserWithEmailAndPassword(auth2, email, senha);
+    const uid = c.user.uid;
+    await AU.signOut(auth2);
+    return uid;
+  };
+  window.BACK = criarBackend(Object.assign({ auth, db }, AU, DB), { dominio: DOMINIO_LOGIN, criarConta: criarConta, aoEncerrar: () => window.__sessaoEncerrada() });
+  window.__iniciarUI();
+}
+</script>
+</body>
+</html>
