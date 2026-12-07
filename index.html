@@ -1232,7 +1232,7 @@ function renderStatus() {
     const pend = todas.filter(r => !r.TRATATIVA).length;
     h += '<span>Pendentes nesta aba: <b>' + pend + '</b></span><span>Exibindo: ' + S.ordem.length + ' de ' + todas.length + ' registros</span>';
   }
-  h += '<span class="esp"></span><span class="con' + (S.conectado === false ? ' off' : '') + '"><i></i>' + (S.conectado === false ? 'Sem conexão — as alterações serão enviadas quando voltar' : 'Conectado') + '</span><span>' + esc(S.user ? S.user.nome : '') + (isAdmin() ? ' · Administrador' : '') + '</span>';
+  h += '<span class="esp"></span><span class="con' + (S.conectado === false ? ' off' : '') + '"><i></i>' + (S.conectado === false ? 'Sem conexão — as alterações serão enviadas quando voltar' : 'Conectado') + '</span><span>' + esc(S.user ? S.user.nome : '') + (isAdmin() ? ' · Administrador' : '') + '</span><span style="opacity:.7">versão 1.4</span>';
   $('#status').innerHTML = h;
 }
 
@@ -1381,6 +1381,7 @@ const ABAS = [
   { id: 'PREV',  nome: 'Preventivo',                      curto: 'Preventivo',   cor: '#00B0F0' }
 ];
 const LIXEIRA = 'LIXEIRA';
+const SERVIDORAS_PADRAO = ['Clarita', 'Sabrina', 'Claudia'];
 const A164_COM = 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)';
 const A164_SEM = 'A164 + MBCA + TEVE (SEM NÚMERO DE SAC)';
 const TRATATIVAS_PADRAO = ['EMITIDA - FÍSICA', 'EMITIDA - DIGITAL', 'EMISSÃO PID', 'DESBLOQUEADO', 'RETORNO'];
@@ -1508,7 +1509,12 @@ function criarBackend(fb, op) {
   const arr = (id, r) => CAMPOS.map(c => c === 'ID' ? id : (r && r[c] != null ? String(r[c]) : ''));
   const vigentes = () => Object.keys(usuarios).filter(k => !usuarios[k].substituidoPor);
   const uidDe = u => vigentes().find(k => usuarios[k].usuario === u);
-  const servidoras = () => vigentes().map(k => usuarios[k]).filter(u => u.perfil === 'SERVIDORA' && u.ativo === true).map(u => u.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const servidoras = () => {
+    const cad = vigentes().map(k => usuarios[k]).filter(u => u.perfil === 'SERVIDORA' && u.ativo === true).map(u => u.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const lista = SERVIDORAS_PADRAO.slice();
+    cad.forEach(n => { if (!lista.some(x => norm(x) === norm(n))) lista.push(n); });
+    return lista;
+  };
   const tratativas = () => (config.tratativas && config.tratativas.length ? config.tratativas : TRATATIVAS_PADRAO);
   const assuntos = () => (config.assuntos && config.assuntos.length ? config.assuntos : ASSUNTOS_PADRAO);
 
