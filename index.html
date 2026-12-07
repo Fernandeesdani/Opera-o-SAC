@@ -945,8 +945,10 @@ function abrirFiltro(col, btn) {
   const aba = S.aba;
   const titulo = colunasDe(aba).find(c => c.k === col).t;
   const base = linhasAba(aba).filter(r => passa(r, aba, col));
-  let vals = Array.from(new Set(base.map(r => r[col] || '')));
+  const fixos = col === 'SERVIDOR' ? S.servidoras : col === 'TRATATIVA' ? S.tratativas : col === 'ASSUNTO' ? S.assuntos : [];
+  let vals = Array.from(new Set(base.map(r => r[col] || '').concat(fixos, fixos.length ? [''] : [])));
   if (col === 'DATA') vals.sort((a, b) => chaveBR(b).localeCompare(chaveBR(a)));
+  else if (fixos.length) vals.sort((a, b) => { const ia = fixos.indexOf(a), ib = fixos.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b, 'pt-BR'); });
   else vals.sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
   if (vals.indexOf('') >= 0) { vals = vals.filter(v => v); vals.push(''); }
   const atual = (S.filtros[aba] || {})[col];
