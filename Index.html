@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<base target="_top">
 <meta charset="utf-8">
 <title>Controle de Atendimentos | Habilitação</title>
 <style>
@@ -16,7 +15,6 @@ button{font-family:inherit;font-size:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:inherit}
 [hidden]{display:none!important}
 
-/* ---------- LOGIN ---------- */
 .tela-login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
   background:
    linear-gradient(#fff0 19px,#d6dce6 20px) 0 0/100% 20px,
@@ -42,7 +40,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .btn:hover{background:#eef4fb;border-color:#7e9cc4}
 .btn:disabled{opacity:.5;cursor:default}
 
-/* ---------- APP ---------- */
 #app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .titlebar{height:34px;background:var(--az-esc);color:#fff;display:flex;align-items:center;padding:0 12px;gap:10px;flex:none}
 .titlebar .ico{width:18px;height:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
@@ -69,7 +66,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .salvo{margin-left:auto;font-size:12px;color:#3c7a3c;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .salvo.salvando{color:#8a6d00}.salvo.erro{color:#C00000}
 
-/* barra de produtividade */
 .prodbar{display:flex;align-items:stretch;gap:6px;padding:5px 10px;background:#F7F9FC;border-bottom:1px solid #dfe3ea;flex:none;overflow-x:auto}
 .prodbar .rot{display:flex;flex-direction:column;justify-content:center;padding-right:8px;border-right:1px solid #dfe3ea;min-width:150px}
 .prodbar .rot b{color:var(--az-esc);font-size:12px;letter-spacing:.4px}
@@ -83,18 +79,15 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .tile.total span{color:#cfe0f2}.tile.total b{color:#fff}
 .prodbar .ver{align-self:center;margin-left:4px}
 
-/* barra de fórmulas */
 .fxbar{display:flex;align-items:center;height:26px;background:#fff;border-bottom:1px solid #d5d5d5;flex:none}
 #namebox{width:90px;height:100%;border-right:1px solid #d5d5d5;display:flex;align-items:center;padding:0 8px;font-size:12px;color:#333}
 .fxbar .fx{width:34px;text-align:center;color:#666;font-style:italic;font-family:Georgia,serif;border-right:1px solid #e3e3e3}
 #fx{flex:1;border:0;outline:0;height:100%;padding:0 8px;background:#fff}
 #fx[readonly]{color:#555}
 
-/* área */
 #views{flex:1;min-height:0;position:relative;background:#fff}
 .view{position:absolute;inset:0;display:flex;flex-direction:column}
 
-/* preventivo */
 #prevTop{flex:none;padding:6px 10px 6px;border-bottom:1px solid #d5d5d5;background:#fff}
 .prio{display:flex;align-items:center;gap:12px;padding:7px 12px;border:1px solid;margin-bottom:6px}
 .prio.tem{background:linear-gradient(90deg,#C00000,#E0301E);border-color:#8f0000;color:#fff;animation:pulsa 1.6s ease-in-out infinite}
@@ -114,7 +107,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .chip .q{font-weight:bold}
 .chip .q small{font-weight:normal;opacity:.7}
 
-/* grade */
 #gridWrap{flex:1;overflow:auto;position:relative;background:#fff}
 #grid{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px}
 #grid th,#grid td{height:var(--row);padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--grade);border-bottom:1px solid var(--grade);line-height:calc(var(--row) - 1px)}
@@ -146,7 +138,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .vazio{padding:40px;text-align:center;color:#7a8799}
 .editor{position:absolute;z-index:6;border:2px solid var(--sel);outline:0;padding:0 4px;font-size:12.5px;font-family:var(--fonte);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 
-/* lista suspensa (validação) */
 .lista{position:fixed;z-index:50;background:#fff;border:1px solid #8f8f8f;box-shadow:0 3px 10px rgba(0,0,0,.25);min-width:160px;max-height:260px;display:flex;flex-direction:column;font-size:12.5px}
 .lista input{margin:4px;height:24px;border:1px solid #b8c2d0;padding:0 6px;outline:0}
 .lista .ops{overflow:auto}
@@ -154,7 +145,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .lista .op:hover,.lista .op.hl{background:#CCE8D4}
 .lista .op.vz{color:#888;font-style:italic}
 
-/* menu de filtro estilo Excel */
 .fmenu{position:fixed;z-index:60;width:250px;background:#fff;border:1px solid #a7a7a7;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:12.5px;padding:4px 0}
 .fmenu .it{padding:5px 12px 5px 30px;cursor:pointer;position:relative}
 .fmenu .it:hover{background:#E5F1FB}
@@ -169,7 +159,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .fmenu .rod{display:flex;justify-content:flex-end;gap:6px;padding:6px 10px 4px}
 .fmenu .rod button{min-width:70px;height:24px}
 
-/* abas inferiores */
 .tabsbar{height:30px;background:#F0F0F0;border-top:1px solid #cfcfcf;display:flex;align-items:stretch;flex:none;overflow-x:auto;padding-right:10px}
 .tabsbar .nav{display:flex;align-items:center;gap:10px;padding:0 10px;color:#888;font-size:14px}
 .tab{border:0;border-right:1px solid #c9c9c9;background:var(--c);color:#fff;padding:0 14px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;margin-top:3px;position:relative}
@@ -183,7 +172,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .statusbar{height:22px;background:var(--az-esc);color:#e7eef6;display:flex;align-items:center;gap:18px;padding:0 12px;font-size:11.5px;flex:none}
 .statusbar .esp{flex:1}
 
-/* PRODUÇÃO (admin) */
 .prodPage{flex:1;overflow:auto;background:#767171;padding:24px 34px}
 .prodFrame{border:1px solid #fff;padding:26px 36px;min-width:900px;display:flex;flex-direction:column;gap:22px}
 .ptab{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
@@ -208,7 +196,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .pdata select{height:22px}
 .duas{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}
 
-/* CONFIGURAÇÕES (admin) */
 .cfgPage{flex:1;overflow:auto;background:#F3F5F8;padding:18px 24px}
 .cfgGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:16px;max-width:1500px}
 .sec{background:#fff;border:1px solid #d5dbe5}
@@ -236,7 +223,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .rolagem{max-height:320px;overflow:auto}
 .ok-txt{color:#2f7d2f}.err-txt{color:#C00000}
 
-/* modal, toast, menu */
 .modal-bg{position:fixed;inset:0;background:rgba(20,30,45,.35);z-index:80;display:flex;align-items:center;justify-content:center}
 .modal{background:#fff;border:1px solid #8a9bb3;min-width:380px;max-width:720px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .modal h4{margin:0;background:var(--az-esc);color:#fff;padding:8px 14px;font-size:13.5px}
@@ -253,13 +239,18 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 .cmenu .it{padding:5px 14px;cursor:pointer;white-space:nowrap}
 .cmenu .it:hover{background:#E5F1FB}
 .cmenu .tit{padding:4px 14px;color:#888;font-size:11px;text-transform:uppercase}
+.opimp{display:flex;align-items:center;gap:8px;margin:10px 0 4px;cursor:pointer}
+.impbox{margin-left:24px}
+.impbox textarea{width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #c3ccd9;padding:6px}
+.con{display:inline-flex;align-items:center;gap:5px}
+.con i{width:8px;height:8px;border-radius:50%;background:#5fd068;display:inline-block}
+.con.off i{background:#ff6b6b}
 .carregando{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:95;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--az-esc);font-weight:bold}
 .spin{width:30px;height:30px;border:3px solid #c9d8ea;border-top-color:var(--az-esc);border-radius:50%;animation:gira .8s linear infinite}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <div class="tela-login" id="telaLogin" hidden>
   <div class="cartao">
     <div class="topo"><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -275,7 +266,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
   </div>
 </div>
 
-<!-- TROCA DE SENHA -->
 <div class="tela-login" id="telaSenha" hidden>
   <div class="cartao">
     <div class="topo"><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -292,7 +282,6 @@ input,select,textarea{font-family:inherit;font-size:inherit}
   </div>
 </div>
 
-<!-- APLICATIVO -->
 <div id="app" hidden>
   <div class="titlebar">
     <div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -335,9 +324,7 @@ input,select,textarea{font-family:inherit;font-size:inherit}
 
 <div class="toasts" id="toasts"></div>
 
-<script>
-/* =============================== ESTADO =============================== */
-const ROW_H = 20;
+<script>const ROW_H = 20;
 const CORES_ASSUNTO = ['#C00000', '#BF8F00', '#7030A0', '#00808A', '#C55A11', '#595959', '#2F5597', '#548235'];
 const S = {
   token: null, user: null, abas: [], tratativas: [], assuntos: [], servidoras: [], campos: [],
@@ -352,7 +339,6 @@ const ICO_FILTRO = '<svg viewBox="0 0 10 10"><path d="M1 3h8L5 8z" fill="current
 const ICO_FUNIL = '<svg viewBox="0 0 10 10"><path d="M0.5 1h9L6 5v4L4 8V5z" fill="currentColor"/></svg>';
 const ICO_CAD = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
 
-/* =============================== DATAS =============================== */
 const pad = n => ('0' + n).slice(-2);
 const brDe = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
 const hojeBR = () => brDe(new Date());
@@ -370,18 +356,11 @@ function periodo(p) {
   return ['00000000', '99999999'];
 }
 
-/* =============================== SERVIDOR =============================== */
 function chamar(acao, dados) {
-  return new Promise((res, rej) => {
-    google.script.run
-      .withSuccessHandler(r => {
-        if (!r) return rej(new Error('Resposta vazia do servidor.'));
-        if (r.ok) return res(r.dados);
-        if (r.erro === 'SESSAO') { sessaoExpirada(); return rej(new Error(r.msg)); }
-        rej(new Error(r.msg || 'Erro desconhecido.'));
-      })
-      .withFailureHandler(e => rej(new Error((e && e.message) || 'Falha de comunicação com o servidor.')))
-      .api(S.token, acao, dados || {});
+  return window.BACK.api(acao, dados || {}).then(r => {
+    if (r.ok) return r.dados;
+    if (r.erro === 'SESSAO') sessaoExpirada();
+    throw new Error(r.msg || 'Erro desconhecido.');
   });
 }
 function carregando(on, txt) {
@@ -404,7 +383,6 @@ function marcarSalvo(est) {
   el.textContent = est === 'salvando' ? '● Salvando…' : est === 'erro' ? '⚠ Não foi possível salvar a última alteração' : '✓ Todas as alterações foram salvas';
 }
 
-/* =============================== LOGIN =============================== */
 function mostrar(tela) {
   $('#telaLogin').hidden = tela !== 'login';
   $('#telaSenha').hidden = tela !== 'senha';
@@ -417,7 +395,6 @@ $('#fLogin').addEventListener('submit', async e => {
   try {
     const r = await chamar('login', { usuario: $('#lUsuario').value, senha: $('#lSenha').value });
     S.token = r.token; S.user = r.usuario;
-    try { sessionStorage.setItem('ctl_token', r.token); } catch (x) {}
     $('#lSenha').value = '';
     if (r.trocarSenha) abrirTrocaSenha(true); else iniciar();
   } catch (err) { $('#lErro').textContent = err.message; }
@@ -448,19 +425,17 @@ $('#bSair').onclick = async () => {
   sair();
 };
 function sair() {
-  try { sessionStorage.removeItem('ctl_token'); } catch (x) {}
   S.token = null; S.user = null; S.reg = []; S.porId = {};
-  clearInterval(S.timer);
   mostrar('login');
   $('#lUsuario').focus();
 }
 function sessaoExpirada() {
   if (!S.token) return;
+  window.BACK.api('sair');
   sair();
   $('#lErro').textContent = 'Sua sessão expirou. Entre novamente.';
 }
 
-/* =============================== DADOS =============================== */
 function deArr(a) { const o = {}; S.campos.forEach((c, i) => o[c] = a[i] || ''); return o; }
 function mesclar(arr) {
   const o = deArr(arr);
@@ -495,14 +470,25 @@ async function iniciar() {
     S.prod = { de: hoje[0], ate: hoje[1], p: 'hoje', serv: '' };
     montarAbas();
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba) ? S.aba : S.abas[0].id);
-    clearInterval(S.timer);
-    S.timer = setInterval(sincronizar, 45000);
+    window.BACK.assinar(aplicarRemoto);
   } catch (e) {
     toast(e.message, 'erro');
   }
   carregando(false);
 }
 
+function aplicarRemoto(lista) {
+  if (!S.user) return;
+  let novosNaAba = 0;
+  lista.forEach(a => {
+    const antes = S.porId[a[0]];
+    const o = mesclar(a);
+    if (o && S.view === 'grid' && o.ABA === S.aba && S.ordem.indexOf(o) < 0 && passa(o, S.aba)) { S.ordem.push(o); if (!antes) novosNaAba++; }
+  });
+  if (S.editando) { S.redesenharDepois = true; return; }
+  atualizarTudo(false);
+  if (novosNaAba && !S.importando) toast(novosNaAba + ' registro(s) novo(s) nesta aba.', 'ok');
+}
 async function sincronizar() {
   if (!S.token || S.editando || document.hidden) return;
   try {
@@ -517,10 +503,9 @@ async function sincronizar() {
     });
     if (d.registros.length) atualizarTudo(false);
     if (novosNaAba) toast(novosNaAba + ' registro(s) novo(s) nesta aba.', 'ok');
-  } catch (e) { /* silencioso */ }
+  } catch (e) {  }
 }
 
-/* =============================== COLUNAS =============================== */
 function colunasDe(aba) {
   const c = [
     { k: 'NSAC', t: 'Nº DO SAC', w: 112 },
@@ -544,7 +529,6 @@ function opcoesDe(campo) {
 function corAssunto(a) { const i = S.assuntos.indexOf(a); return i < 0 ? '#999' : CORES_ASSUNTO[i % CORES_ASSUNTO.length]; }
 function prioridade() { return S.assuntos[0] || ''; }
 
-/** Mesma regra do servidor: devolve '' se pode editar, senão o motivo. */
 function motivoBloqueio(r, campo, valor) {
   if (campo === 'RETORNO' && r.TRATATIVA !== 'RETORNO' && valor) return 'O detalhe do retorno só é preenchido quando a tratativa é RETORNO.';
   if (isAdmin()) return '';
@@ -555,7 +539,6 @@ function motivoBloqueio(r, campo, valor) {
   return '';
 }
 
-/* =============================== FILTRO / ORDEM =============================== */
 const linhasAba = aba => S.reg.filter(r => r.ABA === aba);
 const normTxt = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function buscaOk(r) {
@@ -588,7 +571,6 @@ function refiltrar() {
   S.ordem = rows;
 }
 
-/* =============================== ABAS =============================== */
 function montarAbas() {
   const cont = {};
   S.reg.forEach(r => { if (!r.TRATATIVA) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
@@ -644,7 +626,6 @@ function atualizarTudo(cabecalho) {
   renderStatus();
 }
 
-/* =============================== GRADE =============================== */
 function renderCab() {
   const cols = colunasDe(S.aba);
   const f = S.filtros[S.aba] || {};
@@ -741,17 +722,16 @@ function renderFx() {
   $('#fx').readOnly = !!cols[j].lista || !!motivoBloqueio(r, S.ativo.col, 'x');
 }
 
-/* eventos da grade */
 $('#grid').addEventListener('mousedown', e => {
   const fb = e.target.closest('.fbtn');
   if (fb) { e.preventDefault(); abrirFiltro(fb.dataset.col, fb); return; }
   const td = e.target.closest('td.c');
   if (!td) return;
-  if (Date.now() - (S.abriuEm || 0) < 500) { e.preventDefault(); return; } // 2º clique de um duplo clique
+  if (Date.now() - (S.abriuEm || 0) < 500) { e.preventDefault(); return; }
   const i = Number(td.parentNode.dataset.i);
   if (S.editando) confirmarEdicao();
   if (e.target.closest('.dd')) { e.preventDefault(); abrirLista(); return; }
-  // duplo clique detectado manualmente (a linha é redesenhada no 1º clique)
+
   const agora = Date.now(), chave = i + '|' + td.dataset.col;
   const duplo = S.ultClique && S.ultClique.k === chave && agora - S.ultClique.t < 450;
   S.ultClique = { k: chave, t: agora };
@@ -769,7 +749,6 @@ $('#grid').addEventListener('contextmenu', e => {
   menuLinha(S.ordem[i], e.clientX, e.clientY);
 });
 
-/* edição de texto */
 function iniciarEdicao(textoInicial) {
   const r = ativoReg();
   if (!r) return;
@@ -805,6 +784,7 @@ function confirmarEdicao() {
   const ed = S.editando;
   if (!ed) return;
   S.editando = null;
+  if (S.redesenharDepois) { S.redesenharDepois = false; setTimeout(() => atualizarTudo(false), 0); }
   ed.inp.remove();
   salvar(ed.r, ed.campo, ed.inp.value);
 }
@@ -815,7 +795,6 @@ function cancelarEdicao() {
   $('#gridWrap').focus();
 }
 
-/* lista suspensa */
 function abrirLista(filtroInicial) {
   fecharLista();
   const r = ativoReg();
@@ -866,7 +845,6 @@ function abrirLista(filtroInicial) {
 }
 function fecharLista() { const l = $('#lista'); if (l) l.remove(); }
 
-/* gravação */
 async function salvar(r, campo, valor) {
   valor = String(valor == null ? '' : valor).trim();
   if (campo === 'NSAC') valor = valor.toUpperCase().replace(/\s+/g, '');
@@ -896,7 +874,6 @@ async function salvar(r, campo, valor) {
   atualizarTudo(false);
 }
 
-/* teclado estilo Excel */
 function mover(di, dj) {
   if (!S.ativo) return;
   const cols = colunasDe(S.aba);
@@ -933,7 +910,6 @@ $('#fx').addEventListener('keydown', e => {
   if (e.key === 'Escape') { renderFx(); $('#fx').blur(); }
 });
 
-/* =============================== MENU DE FILTRO =============================== */
 function abrirFiltro(col, btn) {
   fecharFlutuantes();
   const aba = S.aba;
@@ -1005,7 +981,6 @@ document.addEventListener('mousedown', e => {
   if (!e.target.closest('#lista') && !e.target.closest('.dd') && Date.now() - (S.abriuEm || 0) > 500) fecharLista();
 });
 
-/* ribbon */
 $('#bLimpar').onclick = () => {
   S.filtros[S.aba] = {}; delete S.ordenacao[S.aba]; S.busca = ''; $('#iBusca').value = '';
   refiltrar(); atualizarTudo(true);
@@ -1032,21 +1007,63 @@ $('#bInserir').onclick = async () => {
   } catch (e) { toast(e.message, 'erro'); }
 };
 
-$('#bAtualizar').onclick = async () => {
+$('#bAtualizar').onclick = abrirImportacao;
+async function abrirImportacao() {
+  let info = { n: 0, quando: '', colunas: {} };
+  try { info = await chamar('fonteInfo'); } catch (e) { toast(e.message, 'erro'); return; }
+  const c = info.colunas || {};
+  const h = '<p class="obs" style="margin-top:0">Escolha de onde vêm os protocolos. Só entram os <b>novos</b>: nada do que a equipe já preencheu é alterado, e nenhum protocolo é duplicado.</p>' +
+    (info.n ? '<label class="opimp"><input type="radio" name="impo" value="fonte" checked> <b>Dados enviados pelo Databricks</b> — ' + info.n + ' linha(s)' + (info.quando ? ', atualizados em ' + esc(info.quando) : '') + '</label>' : '') +
+    '<label class="opimp"><input type="radio" name="impo" value="arquivo"' + (info.n ? '' : ' checked') + '> <b>Arquivo da extração</b> (.xlsx, .xls ou .csv)</label>' +
+    '<div class="impbox"><input type="file" id="impArq" accept=".xlsx,.xls,.csv,.txt"></div>' +
+    '<label class="opimp"><input type="radio" name="impo" value="colar"> <b>Colar do Excel</b> (copie as linhas <u>com o cabeçalho</u> e cole abaixo)</label>' +
+    '<div class="impbox"><textarea id="impTxt" rows="6" placeholder="numero_protocolo\tcpf\tcategoria\nSAC3482508\t47177413820\t1ª Habilitação"></textarea></div>' +
+    '<p class="obs">Colunas lidas: protocolo = <b>' + esc(c.COL_PROTOCOLO || '') + '</b>, CPF = <b>' + esc(c.COL_CPF || '') + '</b>, categoria = <b>' + esc(c.COL_CATEGORIA || '') + '</b>' + (isAdmin() ? ' (ajuste em ⚙ Configurações › Fonte de dados).' : '.') + '</p>';
+  const m = modal('Atualizar informações', h, [{ t: 'Cancelar' }, { t: 'Importar', pri: true, f: executarImportacao }]);
+  m.querySelector('#impArq').addEventListener('change', () => { m.querySelector('input[value=arquivo]').checked = true; });
+  m.querySelector('#impTxt').addEventListener('input', () => { m.querySelector('input[value=colar]').checked = true; });
+}
+async function lerArquivoImportacao(arq) {
+  if (/\.(csv|txt)$/i.test(arq.name)) return window.BACK.lerTabelaTexto(await arq.text());
+  if (!window.XLSX) {
+    await new Promise((ok, falha) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = ok; sc.onerror = () => falha(new Error('Não foi possível carregar o leitor de Excel. Salve a extração como .csv e tente de novo.')); document.head.appendChild(sc); });
+  }
+  const wb = XLSX.read(await arq.arrayBuffer(), { type: 'array' });
+  const linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+  const uteis = linhas.filter(l => l.some(v => String(v).trim() !== ''));
+  return { cab: (uteis[0] || []).map(v => String(v).trim()), linhas: uteis.slice(1).map(l => l.map(v => String(v))) };
+}
+async function executarImportacao() {
+  const modo = (document.querySelector('input[name=impo]:checked') || {}).value;
+  let dados;
+  if (modo === 'fonte') dados = { usarFonte: true };
+  else if (modo === 'arquivo') {
+    const arq = $('#impArq').files[0];
+    if (!arq) throw new Error('Escolha o arquivo da extração.');
+    dados = await lerArquivoImportacao(arq);
+  } else {
+    const txt = $('#impTxt').value;
+    if (!txt.trim()) throw new Error('Cole as linhas copiadas do Excel, com o cabeçalho.');
+    dados = window.BACK.lerTabelaTexto(txt);
+  }
+  if (!dados.usarFonte && !dados.linhas.length) throw new Error('Nenhuma linha encontrada abaixo do cabeçalho.');
   const b = $('#bAtualizar');
   b.disabled = true; b.classList.add('girando');
+  carregando(true, 'Importando protocolos…');
+  S.importando = true;
   try {
-    const r = await chamar('atualizar');
+    const r = await chamar('atualizar', dados);
     S.ultimoLote = r.lote;
-    const d = await chamar('sincronizar', { desde: S.agora });
-    S.agora = d.agora; S.servidoras = d.servidoras;
-    d.registros.forEach(mesclar);
+    await new Promise(ok => setTimeout(ok, 300));
     if (S.view === 'grid') refiltrar();
     atualizarTudo(true);
-    mostrarResumoImportacao(r);
-  } catch (e) { toast(e.message, 'erro', 9000); }
-  b.disabled = false; b.classList.remove('girando');
-};
+    setTimeout(() => mostrarResumoImportacao(r), 0);
+  } finally {
+    S.importando = false;
+    carregando(false);
+    b.disabled = false; b.classList.remove('girando');
+  }
+}
 function mostrarResumoImportacao(r) {
   let h = '<div class="resumo">' +
     '<div><span>Lidos na fonte</span><b>' + r.lidos + '</b></div>' +
@@ -1061,12 +1078,11 @@ function mostrarResumoImportacao(r) {
     h += '<p class="err-txt" style="margin:10px 0 4px"><b>Protocolos sem categoria identificada (não importados):</b></p>' +
       '<table class="tb"><tr><th>Nº SAC</th><th>CPF</th><th>Texto da categoria</th></tr>' +
       r.amostraNC.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td></tr>').join('') + '</table>' +
-      (isAdmin() ? '<p class="obs" style="margin-top:6px">Crie uma regra em ⚙ Configurações › Regras de classificação e clique em ATUALIZAR de novo.</p>' : '<p class="obs">Avise o administrador para cadastrar a regra de classificação.</p>');
+      (isAdmin() ? '<p class="obs" style="margin-top:6px">Crie uma regra em ⚙ Configurações › Regras de classificação e importe de novo (os já importados não duplicam).</p>' : '<p class="obs">Avise o administrador para cadastrar a regra de classificação.</p>');
   }
   modal('Atualização concluída', h, [{ t: 'OK', pri: true }]);
 }
 
-/* =============================== PREVENTIVO =============================== */
 function renderPrevTop() {
   const prev = linhasAba('PREV');
   const pr = prioridade();
@@ -1099,7 +1115,6 @@ $('#prevTop').addEventListener('click', e => {
   if (S.ordem.length) selecionar(0, 'NSAC', false);
 });
 
-/* =============================== PRODUTIVIDADE =============================== */
 function contar(de, ate, nome) {
   const c = {}; S.abas.forEach(a => c[a.id] = 0);
   S.reg.forEach(r => {
@@ -1157,7 +1172,6 @@ function renderProducao() {
     '<span style="margin-left:8px">De</span><input type="date" id="pDe" value="' + (P.de === '00000000' ? '' : isoDeChave(P.de)) + '">' +
     '<span>até</span><input type="date" id="pAte" value="' + (P.ate === '99999999' ? '' : isoDeChave(P.ate)) + '"></div>';
 
-  // por dia
   const porDia = {};
   S.reg.forEach(r => {
     if (!r.TRATATIVA || !r.SERVIDOR) return;
@@ -1201,7 +1215,7 @@ $('#vProd').addEventListener('change', e => {
   }
   if (e.target.id === 'pServ') { S.prod.serv = e.target.value; renderProducao(); }
 });
-/** Abre a aba com os filtros que reproduzem o número clicado. */
+
 function irPara(aba, nome, per, soPendentes) {
   if (!aba) {
     const c = contar(per.de, per.ate, nome);
@@ -1221,7 +1235,6 @@ function irPara(aba, nome, per, soPendentes) {
   toast('Filtros aplicados a partir da Produção. Use "Limpar filtros" para ver tudo.', '', 3500);
 }
 
-/* =============================== STATUS =============================== */
 function renderStatus() {
   let h = '<span>Pronto</span>';
   if (S.view === 'grid') {
@@ -1231,7 +1244,7 @@ function renderStatus() {
     const outros = S.busca ? S.abas.filter(a => a.id !== S.aba).map(a => [a, linhasAba(a.id).filter(buscaOk).length]).filter(x => x[1]) : [];
     if (outros.length) h += '<span>Busca também em: ' + outros.map(x => '<a href="#" data-aba="' + x[0].id + '" style="color:#FFE699">' + esc(x[0].nome) + ' (' + x[1] + ')</a>').join(', ') + '</span>';
   }
-  h += '<span class="esp"></span><span>' + esc(S.user ? S.user.nome : '') + (isAdmin() ? ' · Administrador' : '') + '</span>';
+  h += '<span class="esp"></span><span class="con' + (S.conectado === false ? ' off' : '') + '"><i></i>' + (S.conectado === false ? 'Sem conexão — as alterações serão enviadas quando voltar' : 'Conectado') + '</span><span>' + esc(S.user ? S.user.nome : '') + (isAdmin() ? ' · Administrador' : '') + '</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1239,7 +1252,6 @@ $('#status').addEventListener('click', e => {
   if (a) { e.preventDefault(); abrirAba(a.dataset.aba); }
 });
 
-/* =============================== MENU DA LINHA =============================== */
 function menuLinha(r, x, y) {
   fecharFlutuantes();
   const el = document.createElement('div');
@@ -1275,7 +1287,6 @@ function menuLinha(r, x, y) {
   });
 }
 
-/* =============================== MODAL =============================== */
 function modal(titulo, html, botoes) {
   const bg = document.createElement('div');
   bg.className = 'modal-bg';
@@ -1293,7 +1304,6 @@ function modal(titulo, html, botoes) {
   return bg;
 }
 
-/* =============================== CONFIGURAÇÕES (ADMIN) =============================== */
 async function abrirConfig() {
   $('#vCfg').innerHTML = '<div class="cfgPage"><div class="vazio">Carregando configurações…</div></div>';
   try { S.admin = await chamar('adminDados'); renderConfig(); } catch (e) { toast(e.message, 'erro'); }
@@ -1303,7 +1313,6 @@ function renderConfig() {
   const A = S.admin;
   let h = '<div class="cfgPage"><div class="cfgGrid">';
 
-  // Usuários
   h += '<div class="sec"><h3>Usuários e permissões</h3><div class="cnt"><p class="obs">O nome aparece na coluna SERVIDOR e na produtividade. Novos usuários e senhas redefinidas usam a senha inicial <b>' + esc(A.senhaInicial) + '</b>, que deve ser trocada no primeiro acesso.</p>' +
     '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
     A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <small style="color:#BF8F00">(senha inicial)</small>' : '') + '</td><td>' + esc(u[1]) + '</td>' +
@@ -1313,7 +1322,6 @@ function renderConfig() {
     '</table><div class="lin"><b>Novo:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:150px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:160px">' +
     '<select id="nuPerfil"><option value="SERVIDORA">Servidora</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" style="height:26px;padding:0 12px" data-acao="novoU">Adicionar</button></div></div></div>';
 
-  // Listas
   const tags = (lista, chave) => '<div class="tags">' + lista.map((v, i) => '<span class="tag">' + (chave === 'ASSUNTOS' ? '<b style="color:' + CORES_ASSUNTO[i % CORES_ASSUNTO.length] + '">P' + (i + 1) + '</b> ' : '') + esc(v) +
     (chave === 'ASSUNTOS' ? '<span class="ord"><button data-acao="subir" data-l="' + chave + '" data-i="' + i + '">▲</button><button data-acao="descer" data-l="' + chave + '" data-i="' + i + '">▼</button></span>' : '') +
     '<button title="Remover" data-acao="remover" data-l="' + chave + '" data-i="' + i + '">×</button></span>').join('') + '</div>' +
@@ -1321,7 +1329,6 @@ function renderConfig() {
   h += '<div class="sec"><h3>Listas suspensas</h3><div class="cnt"><p class="obs"><b>Tratativas</b> (coluna TRATATIVA). A opção RETORNO libera o campo "Detalhe do retorno".</p>' + tags(A.tratativas, 'TRATATIVAS') +
     '<p class="obs" style="margin-top:14px"><b>Assuntos do Preventivo.</b> O primeiro da lista (P1) é tratado como <b>prioridade</b>: fica em destaque e aparece antes dos demais.</p>' + tags(A.assuntos, 'ASSUNTOS') + '</div></div>';
 
-  // Regras
   h += '<div class="sec" style="grid-column:1/-1"><h3>Regras de classificação (ATUALIZAR INFORMAÇÕES)</h3><div class="cnt">' +
     '<p class="obs">Cada protocolo da fonte é enviado para a aba da <b>primeira regra</b> cujos termos aparecem no texto da categoria. Use <b>+</b> para exigir vários termos e <b>|</b> para alternativas (ex.: <code>2A VIA | SEGUNDA VIA</code>). Acentos e maiúsculas são ignorados. Para A164 + MBCA + TEVE, o sistema decide sozinho entre COM e SEM número de SAC.</p>' +
     '<div class="rolagem"><table class="tb" id="tbMapa"><tr><th style="width:40px">#</th><th>Contém</th><th style="width:230px">Aba</th><th style="width:300px">Assunto (Preventivo)</th><th style="width:50px">Ativa</th><th style="width:90px"></th></tr>' +
@@ -1329,29 +1336,21 @@ function renderConfig() {
     '<div class="lin"><button class="btn" data-acao="novaRegra">＋ Regra</button><button class="btn-pri" style="height:26px;padding:0 14px" data-acao="salvarMapa">Salvar regras</button>' +
     '<span style="margin-left:20px">Testar texto:</span><input type="text" id="tstTexto" placeholder="cole aqui um texto de categoria da extração" style="width:340px"><span id="tstRes" class="obs"></span></div></div></div>';
 
-  // Fonte
   const F = A.fonte;
-  h += '<div class="sec"><h3>Fonte de dados</h3><div class="cnt"><div class="form2">' +
-    '<label>Tipo</label><select id="fTipo"><option value="PLANILHA"' + (F.FONTE_TIPO !== 'DATABRICKS' ? ' selected' : '') + '>Planilha Google (extração colada)</option><option value="DATABRICKS"' + (F.FONTE_TIPO === 'DATABRICKS' ? ' selected' : '') + '>Databricks (consulta direta)</option></select>' +
-    '<label>ID da planilha</label><input id="fId" value="' + esc(F.FONTE_ID) + '" placeholder="vazio = esta mesma planilha">' +
-    '<label>Aba de origem</label><input id="fAba" value="' + esc(F.FONTE_ABA) + '">' +
+  h += '<div class="sec"><h3>Fonte de dados</h3><div class="cnt"><p class="obs">Nomes das colunas na extração (arquivo, colagem ou nó <code>/fonte</code>). Acentos e maiúsculas são ignorados.</p><div class="form2">' +
     '<label>Coluna do protocolo</label><input id="fCP" value="' + esc(F.COL_PROTOCOLO) + '">' +
     '<label>Coluna do CPF</label><input id="fCC" value="' + esc(F.COL_CPF) + '">' +
     '<label>Coluna(s) da categoria</label><input id="fCT" value="' + esc(F.COL_CATEGORIA) + '" placeholder="separe várias por vírgula">' +
     '<label>Coluna da aba (opcional)</label><input id="fCA" value="' + esc(F.COL_ABA) + '" placeholder="se a fonte já trouxer a aba pronta">' +
-    '<label>Databricks host</label><input id="fDH" value="' + esc(F.DBX_HOST) + '" placeholder="adb-xxxx.azuredatabricks.net">' +
-    '<label>SQL Warehouse ID</label><input id="fDW" value="' + esc(F.DBX_WAREHOUSE) + '">' +
-    '<label>Consulta SQL</label><textarea id="fDQ">' + esc(F.DBX_QUERY) + '</textarea>' +
-    '<label>Token</label><input id="fDT" type="password" placeholder="' + (F.DBX_TOKEN_OK ? '•••••• (salvo — preencha só para trocar)' : 'token de acesso pessoal') + '">' +
-    '</div><div class="lin"><button class="btn-pri" style="height:26px;padding:0 14px" data-acao="salvarFonte">Salvar fonte</button></div></div></div>';
+    '</div><div class="lin"><button class="btn-pri" style="height:26px;padding:0 14px" data-acao="salvarFonte">Salvar fonte</button></div>' +
+    '<p class="obs" style="margin-top:12px"><b>Envio automático pelo Databricks:</b> ' + (F.META_N ? F.META_N + ' linha(s) no nó /fonte, atualizado em ' + esc(F.META_QUANDO) + '.' : 'nenhum dado no nó /fonte ainda.') +
+    ' Um job pode gravar <code>/fonte/linhas</code> (lista de objetos com as colunas acima) e <code>/fonte/meta</code> = {n, quando}; o botão ATUALIZAR passa a oferecer essa opção.</p></div></div>';
 
-  // Importações + não classificados
   h += '<div class="sec"><h3>Últimas importações</h3><div class="cnt rolagem"><table class="tb"><tr><th>Quando</th><th>Quem</th><th>Lidos</th><th>Novos</th><th>Já existiam</th><th>CPF compl.</th><th>Sem categ.</th></tr>' +
     (A.importacoes.length ? A.importacoes.map(r => '<tr>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="7" class="obs">Nenhuma importação ainda.</td></tr>') + '</table>' +
     (A.naoClassificados.length ? '<p class="err-txt" style="margin:12px 0 4px"><b>Últimos sem categoria</b></p><table class="tb"><tr><th>Quando</th><th>Nº SAC</th><th>CPF</th><th>Texto</th></tr>' + A.naoClassificados.map(r => '<tr>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table>' : '') +
     '</div></div>';
 
-  // Histórico
   h += '<div class="sec" style="grid-column:1/-1"><h3>Histórico de alterações</h3><div class="cnt"><div class="lin" style="margin:0 0 8px"><input type="text" id="hBusca" placeholder="Filtrar por Nº SAC, servidora, campo ou valor" style="width:360px"><button class="btn" data-acao="hist">Buscar</button></div><div class="rolagem" id="hRes"><p class="obs">Clique em Buscar para ver as últimas 300 alterações.</p></div></div></div>';
 
   h += '</div></div>';
@@ -1435,11 +1434,7 @@ $('#vCfg').addEventListener('click', async e => {
       S.admin = await chamar('salvarMapa', { regras: lerMapa() });
       renderConfig(); toast('Regras salvas. Elas valem na próxima ATUALIZAÇÃO.', 'ok');
     } else if (ac === 'salvarFonte') {
-      S.admin = await chamar('salvarFonte', {
-        FONTE_TIPO: $('#fTipo').value, FONTE_ID: $('#fId').value, FONTE_ABA: $('#fAba').value, COL_PROTOCOLO: $('#fCP').value,
-        COL_CPF: $('#fCC').value, COL_CATEGORIA: $('#fCT').value, COL_ABA: $('#fCA').value, DBX_HOST: $('#fDH').value,
-        DBX_WAREHOUSE: $('#fDW').value, DBX_QUERY: $('#fDQ').value, DBX_TOKEN: $('#fDT').value
-      });
+      S.admin = await chamar('salvarFonte', { COL_PROTOCOLO: $('#fCP').value, COL_CPF: $('#fCC').value, COL_CATEGORIA: $('#fCT').value, COL_ABA: $('#fCA').value });
       renderConfig(); toast('Fonte de dados salva.', 'ok');
     } else if (ac === 'hist') {
       const hs = await chamar('historico', { texto: $('#hBusca').value });
@@ -1452,22 +1447,579 @@ function refrescarServidoras() {
   S.servidoras = S.admin.usuarios.filter(u => u[2] === 'SERVIDORA' && u[3] === 'SIM').map(u => u[1]);
 }
 
-/* =============================== INÍCIO =============================== */
-(async function () {
-  let t = null;
-  try { t = sessionStorage.getItem('ctl_token'); } catch (x) {}
-  if (t) {
-    S.token = t;
-    try {
-      const r = await chamar('sessao');
-      S.user = r.usuario;
-      if (r.trocarSenha) abrirTrocaSenha(true); else iniciar();
-      return;
-    } catch (e) { S.token = null; }
+window.__iniciarUI = async function () {
+  window.BACK.aoConexao(on => { S.conectado = on; if (S.user) renderStatus(); });
+  const r = await window.BACK.aoIniciar();
+  if (r) {
+    S.token = 'firebase'; S.user = r.usuario;
+    if (r.trocarSenha) abrirTrocaSenha(true); else iniciar();
+    return;
   }
   mostrar('login');
   $('#lUsuario').focus();
-})();
+};
+window.__erroInicio = function (msg) {
+  mostrar('login');
+  $('#lErro').textContent = msg;
+  $('#bEntrar').disabled = true;
+};
+</script>
+<script type="module">import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import * as AU from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import * as DB from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+const firebaseConfig = {
+  apiKey: "COLE_AQUI_A_API_KEY",
+  authDomain: "tratamento-sac.firebaseapp.com",
+  databaseURL: "https://tratamento-sac-default-rtdb.firebaseio.com",
+  projectId: "tratamento-sac",
+  appId: "COLE_AQUI_O_APP_ID"
+};
+const DOMINIO_LOGIN = "tratamento-sac.app";
+
+const ABAS = [
+  { id: 'HAB1',  nome: '1ª Habilitação',                  curto: '1ª HAB',       cor: '#843C0C' },
+  { id: 'VIA2',  nome: '2ª Via | Definitiva',             curto: '2ª Via e Def', cor: '#1F4E79' },
+  { id: 'RENOV', nome: 'Renovação',                       curto: 'Renovação',    cor: '#ED7D31' },
+  { id: 'ADIC',  nome: 'Adição',                          curto: 'Adição',       cor: '#375623' },
+  { id: 'REAB',  nome: 'Nova Habilitação | Reabilitação', curto: 'Nova',         cor: '#00B050' },
+  { id: 'PREV',  nome: 'Preventivo',                      curto: 'Preventivo',   cor: '#00B0F0' }
+];
+const LIXEIRA = 'LIXEIRA';
+const A164_COM = 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)';
+const A164_SEM = 'A164 + MBCA + TEVE (SEM NÚMERO DE SAC)';
+const TRATATIVAS_PADRAO = ['EMITIDA - FÍSICA', 'EMITIDA - DIGITAL', 'EMISSÃO PID', 'DESBLOQUEADO', 'RETORNO'];
+const ASSUNTOS_PADRAO = [A164_COM, A164_SEM, 'DESBLOQUEIO VIA SIM', 'DESBLOQUEIO OUTRO ESTADO', 'CCAB + A164 + MBCA + TEVE', 'TRRC,S + A164'];
+const FONTE_PADRAO = { COL_PROTOCOLO: 'numero_protocolo', COL_CPF: 'cpf', COL_CATEGORIA: 'categoria', COL_ABA: 'aba' };
+const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE', 'ATUALIZADO_EM', 'ATUALIZADO_POR'];
+const CAMPOS_DB = ['ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
+  'IMPORTADO_EM', 'CRIADO_EM', 'ATUALIZADO_EM', 'ATUALIZADO_POR', 'CHAVE', 'TEXTO_ORIGEM'];
+const EDITAVEIS = ['NSAC', 'CPF', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES'];
+
+const pad = n => ('0' + n).slice(-2);
+function partesSP(d) {
+  const p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+    .formatToParts(d || new Date()).forEach(x => { p[x.type] = x.value; });
+  if (p.hour === '24') p.hour = '00';
+  return p;
+}
+const agora = () => { const p = partesSP(); return p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute + ':' + p.second; };
+const hoje = () => { const p = partesSP(); return p.day + '/' + p.month + '/' + p.year; };
+const norm = s => String(s == null ? '' : s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const normSac = v => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, '').trim();
+function normCpf(v) {
+  const d = String(v == null ? '' : v).replace(/\D/g, '');
+  if (!d || d.length > 11) return '';
+  return ('00000000000' + d).slice(-11);
+}
+const chaveDe = (nsac, cpf, assunto) => nsac ? nsac : 'CPF:' + cpf + '|' + (assunto || '');
+const chaveParaId = c => String(c).replace(/[.$#[\]/\s]/g, '_').slice(0, 700);
+const abaId = x => { const n = norm(x); if (!n) return ''; const a = ABAS.find(a => norm(a.id) === n || norm(a.nome) === n || norm(a.curto) === n); return a ? a.id : ''; };
+const nomeAba = id => { const a = ABAS.find(a => a.id === id); return a ? a.nome : ''; };
+const lote = () => { const p = partesSP(); return 'L' + p.year + p.month + p.day + '-' + p.hour + p.minute + p.second; };
+
+function compilarRegras(regras) {
+  return (regras || [])
+    .filter(r => r && r[3] !== false && String(r[0] || '').trim() && abaId(r[1]))
+    .map(r => ({ termos: String(r[0]).split('+').map(t => t.split('|').map(norm).filter(Boolean)).filter(t => t.length), aba: abaId(r[1]), assunto: r[2] || '' }));
+}
+function classificar(l, regras, nsac) {
+  const texto = norm(l.texto);
+  const direta = l.aba ? abaId(l.aba) : '';
+  for (const rg of regras) {
+    if (direta && rg.aba !== direta) continue;
+    if (rg.termos.every(alts => alts.some(a => texto.indexOf(a) >= 0))) {
+      let assunto = rg.aba === 'PREV' ? rg.assunto : '';
+      if (assunto === A164_COM || assunto === A164_SEM) assunto = nsac ? A164_COM : A164_SEM;
+      return { aba: rg.aba, assunto };
+    }
+  }
+  return direta ? { aba: direta, assunto: '' } : null;
+}
+
+function lerTabelaTexto(txt) {
+  txt = String(txt || '').replace(/^﻿/, '');
+  const primeira = txt.split(/\r?\n/)[0] || '';
+  const sep = [';', '\t', ','].map(s => [s, primeira.split(s).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const linhas = []; let lin = [], campo = '', aspas = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (aspas) {
+      if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else aspas = false; } else campo += c;
+    } else if (c === '"' && campo === '') aspas = true;
+    else if (c === sep) { lin.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; lin.push(campo); linhas.push(lin); lin = []; campo = ''; }
+    else campo += c;
+  }
+  if (campo !== '' || lin.length) { lin.push(campo); linhas.push(lin); }
+  const uteis = linhas.filter(l => l.some(v => String(v).trim() !== ''));
+  return { cab: (uteis[0] || []).map(s => String(s).trim()), linhas: uteis.slice(1) };
+}
+
+function criarBackend(fb, op) {
+  const { auth, db } = fb;
+  const dominio = op.dominio;
+  const R = p => (p ? fb.ref(db, p) : fb.ref(db));
+  let eu = null;
+  let cache = {};
+  let usuarios = {};
+  let config = {};
+  let ultimoLote = '';
+  let desligar = [];
+  let assinante = null, fila = [], tFila = null;
+
+  const pub = () => ({ usuario: eu.usuario, nome: eu.nome, perfil: eu.perfil });
+  const isAdmin = () => eu && eu.perfil === 'ADMIN';
+  const arr = (id, r) => CAMPOS.map(c => c === 'ID' ? id : (r && r[c] != null ? String(r[c]) : ''));
+  const servidoras = () => Object.values(usuarios).filter(u => u.perfil === 'SERVIDORA' && u.ativo === true).map(u => u.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const tratativas = () => (config.tratativas && config.tratativas.length ? config.tratativas : TRATATIVAS_PADRAO);
+  const assuntos = () => (config.assuntos && config.assuntos.length ? config.assuntos : ASSUNTOS_PADRAO);
+  const fonteCfg = () => Object.assign({}, FONTE_PADRAO, config.fonte || {});
+
+  function erroFirebase(e) {
+    const c = (e && e.code) || '';
+    const m = String((e && e.message) || e);
+    if (/PERMISSION_DENIED|permission_denied|permission-denied/i.test(c + m)) return new Error('Sem permissão para esta alteração.');
+    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-email') return new Error('Usuário ou senha inválidos.');
+    if (c === 'auth/too-many-requests') return new Error('Muitas tentativas. Aguarde alguns minutos e tente de novo.');
+    if (c === 'auth/user-disabled') return new Error('Usuário desativado. Fale com o administrador.');
+    if (c === 'auth/network-request-failed') return new Error('Sem conexão com a internet.');
+    if (c === 'auth/weak-password') return new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+    if (c === 'auth/requires-recent-login') return new Error('Por segurança, entre novamente e repita a troca de senha.');
+    return e instanceof Error ? e : new Error(m);
+  }
+
+  async function carregarPerfil(user) {
+    const s = await fb.get(R('usuarios/' + user.uid));
+    const u = s.val();
+    if (!u) { await fb.signOut(auth); throw new Error('Este login não está cadastrado no sistema.'); }
+    if (u.ativo !== true) { await fb.signOut(auth); throw new Error('Usuário desativado. Fale com o administrador.'); }
+    eu = { uid: user.uid, usuario: u.usuario, nome: u.nome, perfil: u.perfil, trocarSenha: !!u.trocarSenha };
+    fb.set(R('usuarios/' + user.uid + '/ultimoAcesso'), agora()).catch(() => {});
+  }
+
+  function notificar(id) {
+    fila.push(id);
+    if (tFila) return;
+    tFila = setTimeout(() => {
+      const ids = Array.from(new Set(fila)); fila = []; tFila = null;
+      if (assinante) assinante(ids.map(i => arr(i, cache[i] || { ABA: LIXEIRA })));
+    }, 60);
+  }
+
+  function pararOuvintes() { desligar.forEach(f => { try { f(); } catch (e) {} }); desligar = []; }
+  function ouvir() {
+    pararOuvintes();
+    const reg = R('registros');
+    desligar.push(fb.onChildAdded(reg, s => {
+      const v = s.val(), ant = cache[s.key];
+      if (ant && ant.ATUALIZADO_EM === v.ATUALIZADO_EM && ant.ABA === v.ABA) return;
+      cache[s.key] = v; notificar(s.key);
+    }));
+    desligar.push(fb.onChildChanged(reg, s => { cache[s.key] = s.val(); notificar(s.key); }));
+    desligar.push(fb.onChildRemoved(reg, s => { delete cache[s.key]; notificar(s.key); }));
+    desligar.push(fb.onValue(R('usuarios'), s => { usuarios = s.val() || {}; }));
+    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; }));
+    desligar.push(fb.onValue(R('meta/ultimoLote'), s => { ultimoLote = s.val() || ''; }));
+  }
+
+  function exigirLogin(admin) {
+    if (!eu) { const e = new Error('Sessão expirada. Entre novamente.'); e.sessao = true; throw e; }
+    if (eu.trocarSenha) throw new Error('Troque sua senha para continuar.');
+    if (admin && !isAdmin()) throw new Error('Acesso restrito ao administrador.');
+  }
+
+  function motivoBloqueio(r, campo, valor) {
+    if (campo === 'RETORNO' && valor && r.TRATATIVA !== 'RETORNO') return 'O detalhe do retorno só pode ser preenchido quando a tratativa for RETORNO.';
+    if (isAdmin()) return '';
+    if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
+    if (r.SERVIDOR && r.SERVIDOR !== eu.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
+    if (campo === 'SERVIDOR' && valor && valor !== eu.nome) return 'Você só pode atribuir atendimentos a você mesma.';
+    if ((campo === 'NSAC' || campo === 'CPF') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC e CPF importados só podem ser corrigidos pelo administrador.';
+    return '';
+  }
+
+  function validar(campo, v) {
+    v = v == null ? '' : String(v).trim();
+    switch (campo) {
+      case 'NSAC': return normSac(v);
+      case 'CPF': { const c = normCpf(v); if (v && !c) throw new Error('CPF inválido: use até 11 dígitos.'); return c; }
+      case 'SERVIDOR': if (v && servidoras().indexOf(v) < 0) throw new Error('Servidora não cadastrada ou inativa: ' + v); return v;
+      case 'TRATATIVA': if (v && tratativas().indexOf(v) < 0) throw new Error('Tratativa inválida: ' + v); return v;
+      case 'ASSUNTO': if (v && assuntos().indexOf(v) < 0) throw new Error('Assunto inválido: ' + v); return v;
+      case 'DATA': {
+        if (!v) return '';
+        const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) throw new Error('Data inválida. Use o formato DD/MM/AAAA.');
+        const dt = new Date(+m[3], +m[2] - 1, +m[1]);
+        if (dt.getDate() !== +m[1] || dt.getMonth() !== +m[2] - 1) throw new Error('Data inexistente: ' + v);
+        return pad(m[1]) + '/' + pad(m[2]) + '/' + m[3];
+      }
+      default: return v.slice(0, 2000);
+    }
+  }
+
+  async function registrarHistorico(id, r, mud, antes) {
+    const quando = agora();
+    const ps = Object.keys(mud).filter(c => c !== 'CHAVE' && c !== 'ATUALIZADO_EM' && c !== 'ATUALIZADO_POR' && String(antes[c] || '') !== String(mud[c] || ''))
+      .map(c => fb.push(R('historico'), { DATAHORA: quando, USUARIO: eu.nome, ID: id, NSAC: r.NSAC || '', ABA: r.ABA || '', CAMPO: c, ANTES: String(antes[c] || ''), DEPOIS: String(mud[c] || '') }));
+    try { await Promise.all(ps); } catch (e) { console.warn('histórico', e); }
+  }
+
+  async function chamarAdmin(corpo) {
+    const token = await auth.currentUser.getIdToken();
+    const resp = await (op.fetch || fetch)(op.apiAdmin || '/api/admin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(corpo)
+    });
+    let j;
+    try { j = await resp.json(); } catch (e) { throw new Error('A função /api/admin não respondeu. Confira o deploy na Vercel.'); }
+    if (!j.ok) throw new Error(j.msg || 'Falha na função de administração.');
+    return j;
+  }
+
+  async function adminDados() {
+    const [imp, nc] = await Promise.all([
+      fb.get(fb.query(R('importacoes'), fb.limitToLast(30))),
+      fb.get(fb.query(R('naoClassificados'), fb.limitToLast(50)))
+    ]);
+    const lista = s => { const o = s.val() || {}; return Object.keys(o).sort().reverse().map(k => o[k]); };
+    const fonte = fonteCfg();
+    const meta = (await fb.get(R('fonte/meta'))).val() || {};
+    return {
+      usuarios: Object.values(usuarios).sort((a, b) => (a.perfil === 'ADMIN' ? -1 : 0) - (b.perfil === 'ADMIN' ? -1 : 0) || a.usuario.localeCompare(b.usuario))
+        .map(u => [u.usuario, u.nome, u.perfil, u.ativo ? 'SIM' : 'NAO', u.trocarSenha ? 'SIM' : 'NAO', u.ultimoAcesso || '']),
+      tratativas: tratativas(), assuntos: assuntos(),
+      mapa: (config.regras || []).map(r => [r[0], r[1], r[2] || '', r[3] !== false]),
+      fonte: Object.assign({}, fonte, { META_N: meta.n || 0, META_QUANDO: meta.quando || '' }),
+      importacoes: lista(imp).map(r => [r.DATAHORA, r.USUARIO, r.LIDOS, r.NOVOS, r.JA_EXISTENTES, r.COMPLEMENTADOS, r.NAO_CLASSIFICADOS]),
+      naoClassificados: lista(nc).map(r => [r.DATAHORA, r.NSAC, r.CPF, r.TEXTO_CATEGORIA]),
+      senhaInicial: config.senhaInicialDica || 'Detran@2026'
+    };
+  }
+
+  const A = {
+    async login(d) {
+      let u = String(d.usuario || '').trim().toLowerCase();
+      if (!u || !d.senha) throw new Error('Informe usuário e senha.');
+      const email = u.indexOf('@') >= 0 ? u : u + '@' + dominio;
+      const cred = await fb.signInWithEmailAndPassword(auth, email, d.senha);
+      await carregarPerfil(cred.user);
+      return { token: 'firebase', usuario: pub(), trocarSenha: eu.trocarSenha };
+    },
+    async sessao() { if (!eu) { const e = new Error('Sessão expirada.'); e.sessao = true; throw e; } return { usuario: pub(), trocarSenha: eu.trocarSenha }; },
+    async sair() { pararOuvintes(); assinante = null; cache = {}; eu = null; await fb.signOut(auth); return true; },
+    async trocarSenha(d) {
+      if (!eu) throw new Error('Sessão expirada. Entre novamente.');
+      const nova = String(d.nova || '');
+      if (nova.length < 6) throw new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+      if (nova === d.atual || nova === (config.senhaInicialDica || 'Detran@2026')) throw new Error('Escolha uma senha diferente da atual.');
+      const user = auth.currentUser;
+      try { await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, String(d.atual || ''))); }
+      catch (e) { const er = erroFirebase(e); throw /inválidos/.test(er.message) ? new Error('Senha atual incorreta.') : er; }
+      await fb.updatePassword(user, nova);
+      if (eu.trocarSenha) await fb.set(R('usuarios/' + eu.uid + '/trocarSenha'), false);
+      eu.trocarSenha = false;
+      return true;
+    },
+    async carregar() {
+      exigirLogin();
+      const [c, u, rg, ul] = await Promise.all([fb.get(R('config')), fb.get(R('usuarios')), fb.get(R('registros')), fb.get(R('meta/ultimoLote'))]);
+      config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; ultimoLote = ul.val() || '';
+      ouvir();
+      return {
+        usuario: pub(), abas: ABAS, tratativas: tratativas(), assuntos: assuntos(), servidoras: servidoras(), campos: CAMPOS,
+        registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
+        ultimoLote: ultimoLote, agora: agora()
+      };
+    },
+    async sincronizar() { exigirLogin(); return { registros: [], servidoras: servidoras(), ultimoLote: ultimoLote, agora: agora() }; },
+
+    async salvarCelula(d) {
+      exigirLogin();
+      const campo = String(d.campo || '');
+      if (EDITAVEIS.indexOf(campo) < 0) throw new Error('Campo não editável.');
+      const valor = validar(campo, d.valor);
+      const base = cache[d.id];
+      if (!base || base.ABA === LIXEIRA) throw new Error('Registro não encontrado (pode ter sido excluído).');
+      const m0 = motivoBloqueio(base, campo, valor);
+      if (m0) throw new Error(m0);
+      let novaChave = null;
+      if (campo === 'NSAC' || campo === 'CPF' || campo === 'ASSUNTO') {
+        const nsac = campo === 'NSAC' ? valor : base.NSAC, cpf = campo === 'CPF' ? valor : base.CPF, as = campo === 'ASSUNTO' ? valor : base.ASSUNTO;
+        novaChave = (nsac || cpf) ? chaveDe(nsac, cpf, as) : 'MANUAL:' + d.id;
+        const dupId = Object.keys(cache).find(k => k !== d.id && cache[k].ABA !== LIXEIRA && (cache[k].CHAVE === novaChave || (campo === 'NSAC' && valor && (cache[k].NSAC === valor || k === chaveParaId(valor)))));
+        if (dupId) throw new Error('Este protocolo já está cadastrado na aba ' + nomeAba(cache[dupId].ABA) + '.');
+      }
+      let resultado = null, antes = null, mud = null;
+      try {
+        const tx = await fb.runTransaction(R('registros/' + d.id), cur => {
+          if (cur === null) return undefined;
+          const atual = String(cur[campo] || '');
+          if (atual === valor) { resultado = { igual: true }; return undefined; }
+          if (d.anterior !== undefined && d.anterior !== null && atual !== String(d.anterior)) {
+            resultado = { conflito: true, por: cur.ATUALIZADO_POR, atual: atual }; return undefined;
+          }
+          if (motivoBloqueio(cur, campo, valor)) { resultado = { bloqueio: motivoBloqueio(cur, campo, valor) }; return undefined; }
+          resultado = null;
+          antes = Object.assign({}, cur);
+          mud = {}; mud[campo] = valor;
+          if (campo === 'TRATATIVA' && valor) { if (!cur.SERVIDOR && eu.perfil === 'SERVIDORA') mud.SERVIDOR = eu.nome; mud.DATA = hoje(); }
+          if (novaChave) mud.CHAVE = novaChave;
+          mud.ATUALIZADO_EM = agora(); mud.ATUALIZADO_POR = eu.nome;
+          return Object.assign({}, cur, mud);
+        });
+        if (resultado && resultado.bloqueio) throw new Error(resultado.bloqueio);
+        const atualReg = tx.snapshot.val();
+        if (atualReg) cache[d.id] = atualReg;
+        if (resultado && resultado.conflito) {
+          return { conflito: true, registro: arr(d.id, atualReg), msg: 'Esta célula foi alterada por ' + (resultado.por || 'outra pessoa') + ' enquanto você editava. Valor atual: "' + resultado.atual + '".' };
+        }
+        if (!tx.committed && !(resultado && resultado.igual)) throw new Error('Registro não encontrado (pode ter sido excluído).');
+        if (tx.committed && mud) registrarHistorico(d.id, atualReg, mud, antes);
+        return { registro: arr(d.id, atualReg) };
+      } catch (e) { throw erroFirebase(e); }
+    },
+
+    async inserirLinha(d) {
+      exigirLogin();
+      const aba = abaId(d.aba);
+      if (!aba) throw new Error('Aba inválida.');
+      const id = 'M' + fb.push(R('registros')).key;
+      const q = agora();
+      const r = {
+        ABA: aba, ASSUNTO: aba === 'PREV' ? String(d.assunto || '') : '', NSAC: '', CPF: '', SERVIDOR: eu.perfil === 'SERVIDORA' ? eu.nome : '',
+        TRATATIVA: '', RETORNO: '', DATA: hoje(), OBSERVACOES: '', ORIGEM: 'MANUAL', LOTE: '', IMPORTADO_EM: '', CRIADO_EM: q,
+        ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome, CHAVE: 'MANUAL:' + id, TEXTO_ORIGEM: ''
+      };
+      try { await fb.set(R('registros/' + id), r); } catch (e) { throw erroFirebase(e); }
+      cache[id] = r;
+      fb.push(R('historico'), { DATAHORA: q, USUARIO: eu.nome, ID: id, NSAC: '', ABA: aba, CAMPO: '(linha)', ANTES: '', DEPOIS: 'inserida manualmente' }).catch(() => {});
+      return { registro: arr(id, r) };
+    },
+
+    async moverLinha(d) {
+      exigirLogin(true);
+      const aba = abaId(d.aba), r = cache[d.id];
+      if (!aba || !r) throw new Error('Registro ou aba inválida.');
+      const mud = { ABA: aba, ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
+      if (aba !== 'PREV') mud.ASSUNTO = '';
+      try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
+      const antes = Object.assign({}, r);
+      cache[d.id] = Object.assign({}, r, mud);
+      registrarHistorico(d.id, cache[d.id], mud, antes);
+      return { registro: arr(d.id, cache[d.id]) };
+    },
+
+    async excluirLinha(d) {
+      exigirLogin(true);
+      const r = cache[d.id];
+      if (!r) throw new Error('Registro não encontrado.');
+      const mud = { ABA: LIXEIRA, ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
+      try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
+      const antes = Object.assign({}, r);
+      cache[d.id] = Object.assign({}, r, mud);
+      registrarHistorico(d.id, cache[d.id], mud, antes);
+      return { registro: arr(d.id, cache[d.id]) };
+    },
+
+    async historicoLinha(d) {
+      exigirLogin();
+      const s = await fb.get(fb.query(R('historico'), fb.orderByChild('ID'), fb.equalTo(d.id)));
+      const o = s.val() || {};
+      return Object.keys(o).sort().reverse().slice(0, 200).map(k => [o[k].DATAHORA, o[k].USUARIO, o[k].CAMPO, o[k].ANTES, o[k].DEPOIS]);
+    },
+
+    async fonteInfo() {
+      exigirLogin();
+      const meta = (await fb.get(R('fonte/meta'))).val() || {};
+      return { n: meta.n || 0, quando: meta.quando || '', colunas: fonteCfg() };
+    },
+
+    async atualizar(d) {
+      exigirLogin();
+      let cab = d.cab, linhas = d.linhas;
+      if (d.usarFonte) {
+        const s = (await fb.get(R('fonte/linhas'))).val() || {};
+        const objs = Array.isArray(s) ? s.filter(Boolean) : Object.values(s);
+        const chaves = Array.from(new Set([].concat(...objs.map(o => Object.keys(o)))));
+        cab = chaves; linhas = objs.map(o => chaves.map(k => o[k] == null ? '' : String(o[k])));
+      }
+      if (!cab || !cab.length) throw new Error('Nenhum dado encontrado para importar.');
+      const F = fonteCfg();
+      const ncab = cab.map(norm);
+      const col = n => ncab.indexOf(norm(n));
+      const iP = col(F.COL_PROTOCOLO), iC = col(F.COL_CPF), iA = F.COL_ABA ? col(F.COL_ABA) : -1;
+      const iT = String(F.COL_CATEGORIA || '').split(',').map(x => x.trim()).filter(Boolean).map(col).filter(i => i >= 0);
+      const lista = ' Colunas encontradas: ' + cab.join(', ');
+      if (iP < 0) throw new Error('Coluna de protocolo "' + F.COL_PROTOCOLO + '" não encontrada.' + lista);
+      if (iC < 0) throw new Error('Coluna de CPF "' + F.COL_CPF + '" não encontrada.' + lista);
+      if (!iT.length && iA < 0) throw new Error('Coluna de categoria "' + F.COL_CATEGORIA + '" não encontrada.' + lista);
+
+      const regras = compilarRegras(config.regras);
+      if (!regras.length) throw new Error('Não há regras de classificação ativas. Peça ao administrador para configurar.');
+      const porChave = {}, porSac = {};
+      Object.keys(cache).forEach(id => { const r = cache[id]; if (r.CHAVE) porChave[r.CHAVE] = id; if (r.NSAC) porSac[r.NSAC] = id; });
+      const q = agora(), L = lote(), dia = hoje();
+      const novos = {}, nc = [], vistos = {}, porAba = {}, complementar = {};
+      let existentes = 0;
+      ABAS.forEach(a => porAba[a.id] = 0);
+      linhas.forEach(l => {
+        const nsac = normSac(l[iP]), cpf = normCpf(l[iC]);
+        if (!nsac && !cpf) return;
+        const texto = iT.map(i => String(l[i] == null ? '' : l[i])).join(' | ');
+        const cls = classificar({ texto: texto, aba: iA >= 0 ? l[iA] : '' }, regras, nsac);
+        if (!cls) { nc.push({ DATAHORA: q, LOTE: L, NSAC: nsac, CPF: cpf, TEXTO_CATEGORIA: texto.slice(0, 300) }); return; }
+        const chave = chaveDe(nsac, cpf, cls.assunto);
+        const id = chaveParaId(chave);
+        if (vistos[id]) return;
+        vistos[id] = 1;
+        const exId = cache[id] ? id : (porChave[chave] || (nsac && porSac[nsac]));
+        if (exId) {
+          existentes++;
+          const ex = cache[exId];
+          if (!ex.CPF && cpf && ex.ABA !== LIXEIRA) complementar[exId] = cpf;
+          return;
+        }
+        novos[id] = {
+          ABA: cls.aba, ASSUNTO: cls.assunto, NSAC: nsac, CPF: cpf, SERVIDOR: '', TRATATIVA: '', RETORNO: '', DATA: dia, OBSERVACOES: '',
+          ORIGEM: 'IMPORTADO', LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q, ATUALIZADO_POR: 'Importação', CHAVE: chave,
+          TEXTO_ORIGEM: texto.slice(0, 300)
+        };
+        porAba[cls.aba]++;
+      });
+
+      const ids = Object.keys(novos);
+      let gravados = 0;
+      for (let i = 0; i < ids.length; i += 400) {
+        const bloco = ids.slice(i, i + 400), upd = {};
+        bloco.forEach(id => { upd['registros/' + id] = novos[id]; });
+        try { await fb.update(R(''), upd); gravados += bloco.length; bloco.forEach(id => { cache[id] = novos[id]; }); }
+        catch (e) {
+          for (const id of bloco) {
+            try { await fb.set(R('registros/' + id), novos[id]); cache[id] = novos[id]; gravados++; }
+            catch (e2) { porAba[novos[id].ABA]--; existentes++; }
+          }
+        }
+      }
+      let complementados = 0;
+      for (const id of Object.keys(complementar)) {
+        try { await fb.update(R('registros/' + id), { CPF: complementar[id], ATUALIZADO_EM: q, ATUALIZADO_POR: 'Importação' }); complementados++; } catch (e) {  }
+      }
+      const extras = [];
+      nc.slice(0, 200).forEach(x => extras.push(fb.push(R('naoClassificados'), x)));
+      extras.push(fb.push(R('importacoes'), { DATAHORA: q, USUARIO: eu.nome, LOTE: L, LIDOS: linhas.length, NOVOS: gravados, JA_EXISTENTES: existentes, COMPLEMENTADOS: complementados, NAO_CLASSIFICADOS: nc.length }));
+      if (gravados) { extras.push(fb.set(R('meta/ultimoLote'), L)); ultimoLote = L; }
+      await Promise.all(extras).catch(e => console.warn(e));
+      return {
+        lidos: linhas.length, novos: gravados, existentes: existentes, complementados: complementados, naoClassificados: nc.length,
+        amostraNC: nc.slice(0, 15).map(x => [x.NSAC, x.CPF, x.TEXTO_CATEGORIA]), porAba: porAba, lote: ultimoLote
+      };
+    },
+
+    async adminDados() { exigirLogin(true); return adminDados(); },
+    async salvarUsuario(d) {
+      exigirLogin(true);
+      if (d.novo) await chamarAdmin({ acao: 'criarUsuario', usuario: d.usuario, nome: d.nome, perfil: d.perfil });
+      else await chamarAdmin({ acao: 'atualizarUsuario', usuario: d.usuario, perfil: d.perfil, ativo: d.ativo });
+      usuarios = (await fb.get(R('usuarios'))).val() || {};
+      return adminDados();
+    },
+    async resetarSenha(d) {
+      exigirLogin(true);
+      await chamarAdmin({ acao: 'resetarSenha', usuario: d.usuario });
+      usuarios = (await fb.get(R('usuarios'))).val() || {};
+      return adminDados();
+    },
+    async salvarLista(d) {
+      exigirLogin(true);
+      const chave = d.chave === 'TRATATIVAS' ? 'tratativas' : d.chave === 'ASSUNTOS' ? 'assuntos' : '';
+      if (!chave) throw new Error('Lista inválida.');
+      const vals = (d.valores || []).map(v => String(v).trim().toUpperCase()).filter(Boolean);
+      const unicos = vals.filter((v, i) => vals.indexOf(v) === i);
+      if (!unicos.length) throw new Error('A lista não pode ficar vazia.');
+      try { await fb.set(R('config/' + chave), unicos); } catch (e) { throw erroFirebase(e); }
+      config[chave] = unicos;
+      return adminDados();
+    },
+    async salvarMapa(d) {
+      exigirLogin(true);
+      const regras = (d.regras || []).filter(r => String(r[0] || '').trim());
+      regras.forEach(r => { if (!abaId(r[1])) throw new Error('Aba inválida na regra "' + r[0] + '".'); });
+      const v = regras.map(r => [String(r[0]).trim(), nomeAba(abaId(r[1])), r[2] || '', !!r[3]]);
+      try { await fb.set(R('config/regras'), v); } catch (e) { throw erroFirebase(e); }
+      config.regras = v;
+      return adminDados();
+    },
+    async salvarFonte(d) {
+      exigirLogin(true);
+      const v = {};
+      ['COL_PROTOCOLO', 'COL_CPF', 'COL_CATEGORIA', 'COL_ABA'].forEach(k => { v[k] = String(d[k] || '').trim(); });
+      if (!v.COL_PROTOCOLO || !v.COL_CPF) throw new Error('Informe as colunas de protocolo e CPF.');
+      try { await fb.set(R('config/fonte'), v); } catch (e) { throw erroFirebase(e); }
+      config.fonte = v;
+      return adminDados();
+    },
+    async historico(d) {
+      exigirLogin(true);
+      const s = await fb.get(fb.query(R('historico'), fb.limitToLast(3000)));
+      const o = s.val() || {};
+      const busca = norm(d.texto || '');
+      const out = [];
+      for (const k of Object.keys(o).sort().reverse()) {
+        const h = o[k];
+        if (busca && norm([h.USUARIO, h.NSAC, h.CAMPO, h.ANTES, h.DEPOIS, h.DATAHORA].join(' ')).indexOf(busca) < 0) continue;
+        out.push([h.DATAHORA, h.USUARIO, h.NSAC, nomeAba(h.ABA) || h.ABA, h.CAMPO, h.ANTES, h.DEPOIS]);
+        if (out.length >= 300) break;
+      }
+      return out;
+    }
+  };
+
+  return {
+    async api(acao, dados) {
+      try {
+        const f = A[acao];
+        if (!f) throw new Error('Ação desconhecida: ' + acao);
+        return { ok: true, dados: await f(dados || {}) };
+      } catch (e) {
+        const er = erroFirebase(e);
+        return { ok: false, erro: e && e.sessao ? 'SESSAO' : undefined, msg: er.message };
+      }
+    },
+
+    aoIniciar() {
+      return new Promise(res => {
+        const off = fb.onAuthStateChanged(auth, async user => {
+          off();
+          if (!user) return res(null);
+          try { await carregarPerfil(user); res({ usuario: pub(), trocarSenha: eu.trocarSenha }); } catch (e) { res(null); }
+        });
+      });
+    },
+
+    assinar(cb) { assinante = cb; },
+
+    aoConexao(cb) { fb.onValue(R('.info/connected'), s => cb(s.val() === true)); },
+    lerTabelaTexto: lerTabelaTexto
+  };
+}
+
+if (!firebaseConfig.apiKey || /COLE_AQUI/.test(firebaseConfig.apiKey)) {
+  window.__erroInicio('Configuração pendente: preencha apiKey e appId no firebaseConfig do index.html.');
+} else {
+  const app = initializeApp(firebaseConfig);
+  const auth = AU.getAuth(app);
+  const db = DB.getDatabase(app);
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (local && new URLSearchParams(location.search).has('emulador')) {
+    AU.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    DB.connectDatabaseEmulator(db, '127.0.0.1', 9000);
+  }
+  await AU.setPersistence(auth, AU.browserSessionPersistence);
+  window.BACK = criarBackend(Object.assign({ auth, db }, AU, DB), { dominio: DOMINIO_LOGIN, apiAdmin: '/api/admin' });
+  window.__iniciarUI();
+}
 </script>
 </body>
 </html>
