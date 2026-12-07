@@ -266,6 +266,23 @@ input,select,textarea{font-family:inherit;font-size:inherit}
   </div>
 </div>
 
+<div class="tela-login" id="telaPrimeiro" hidden>
+  <div class="cartao">
+    <div class="topo"><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div><b>Primeiro acesso</b><small>Crie o login do administrador</small></div></div>
+    <form id="fPrimeiro" autocomplete="off">
+      <div class="dica" style="margin:0 0 4px">Ainda não há nenhum usuário cadastrado. Quem criar este login será o administrador do sistema e poderá cadastrar as servidoras.</div>
+      <label for="pNome">Seu nome</label><input id="pNome" placeholder="Como aparecerá no sistema">
+      <label for="pUsuario">Usuário</label><input id="pUsuario" autocomplete="username" placeholder="ex.: gustavo">
+      <label for="pSenha">Senha</label><input id="pSenha" type="password" autocomplete="new-password">
+      <label for="pSenha2">Repita a senha</label><input id="pSenha2" type="password" autocomplete="new-password">
+      <div class="dica">Mínimo de 6 caracteres.</div>
+      <button class="btn-pri" type="submit" id="bPrimeiro">CRIAR ADMINISTRADOR</button>
+      <div class="erro" id="pErro"></div>
+    </form>
+  </div>
+</div>
+
 <div class="tela-login" id="telaSenha" hidden>
   <div class="cartao">
     <div class="topo"><div class="ico"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -386,7 +403,29 @@ function marcarSalvo(est) {
 function mostrar(tela) {
   $('#telaLogin').hidden = tela !== 'login';
   $('#telaSenha').hidden = tela !== 'senha';
+  $('#telaPrimeiro').hidden = tela !== 'primeiro';
   $('#app').hidden = tela !== 'app';
+}
+$('#fPrimeiro').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#pErro').textContent = '';
+  if ($('#pSenha').value !== $('#pSenha2').value) { $('#pErro').textContent = 'As senhas não conferem.'; return; }
+  $('#bPrimeiro').disabled = true; $('#bPrimeiro').textContent = 'CRIANDO…';
+  try {
+    const r = await chamar('primeiroAcesso', { nome: $('#pNome').value, usuario: $('#pUsuario').value, senha: $('#pSenha').value });
+    S.token = r.token; S.user = r.usuario;
+    toast('Administrador criado. Cadastre as servidoras em ⚙ Configurações.', 'ok', 7000);
+    iniciar();
+  } catch (err) { $('#pErro').textContent = err.message; }
+  $('#bPrimeiro').disabled = false; $('#bPrimeiro').textContent = 'CRIAR ADMINISTRADOR';
+});
+async function telaInicial() {
+  try {
+    const st = await chamar('estado');
+    if (!st.instalado) { mostrar('primeiro'); $('#pNome').focus(); return; }
+  } catch (e) { }
+  mostrar('login');
+  $('#lUsuario').focus();
 }
 $('#fLogin').addEventListener('submit', async e => {
   e.preventDefault();
@@ -1313,14 +1352,14 @@ function renderConfig() {
   const A = S.admin;
   let h = '<div class="cfgPage"><div class="cfgGrid">';
 
-  h += '<div class="sec"><h3>Usuários e permissões</h3><div class="cnt"><p class="obs">O nome aparece na coluna SERVIDOR e na produtividade. Novos usuários e senhas redefinidas usam a senha inicial <b>' + esc(A.senhaInicial) + '</b>, que deve ser trocada no primeiro acesso.</p>' +
+  h += '<div class="sec"><h3>Usuários e permissões</h3><div class="cnt"><p class="obs">O nome aparece na coluna SERVIDOR e na produtividade. Ao criar um usuário ou redefinir a senha, você define uma senha provisória, que a pessoa troca no primeiro acesso.</p>' +
     '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
-    A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <small style="color:#BF8F00">(senha inicial)</small>' : '') + '</td><td>' + esc(u[1]) + '</td>' +
+    A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <small style="color:#BF8F00">(senha provisória)</small>' : '') + '</td><td>' + esc(u[1]) + '</td>' +
       '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidora</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
       '<td><select data-k="ativo"><option value="SIM"' + (u[3] === 'SIM' ? ' selected' : '') + '>Sim</option><option value="NAO"' + (u[3] !== 'SIM' ? ' selected' : '') + '>Não</option></select></td>' +
       '<td>' + esc(u[5] || '—') + '</td><td class="acoes"><button class="btn" data-acao="salvarU">Salvar</button> <button class="btn" data-acao="resetU">Redefinir senha</button></td></tr>').join('') +
     '</table><div class="lin"><b>Novo:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:150px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:160px">' +
-    '<select id="nuPerfil"><option value="SERVIDORA">Servidora</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" style="height:26px;padding:0 12px" data-acao="novoU">Adicionar</button></div></div></div>';
+    '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:140px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidora</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" style="height:26px;padding:0 12px" data-acao="novoU">Adicionar</button></div></div></div>';
 
   const tags = (lista, chave) => '<div class="tags">' + lista.map((v, i) => '<span class="tag">' + (chave === 'ASSUNTOS' ? '<b style="color:' + CORES_ASSUNTO[i % CORES_ASSUNTO.length] + '">P' + (i + 1) + '</b> ' : '') + esc(v) +
     (chave === 'ASSUNTOS' ? '<span class="ord"><button data-acao="subir" data-l="' + chave + '" data-i="' + i + '">▲</button><button data-acao="descer" data-l="' + chave + '" data-i="' + i + '">▼</button></span>' : '') +
@@ -1397,14 +1436,14 @@ $('#vCfg').addEventListener('click', async e => {
         S.admin = await chamar('salvarUsuario', { usuario: u, perfil: tr.querySelector('[data-k=perfil]').value, ativo: tr.querySelector('[data-k=ativo]').value });
         toast('Usuário ' + u + ' atualizado.', 'ok');
       } else {
-        modal('Redefinir senha', '<p>A senha de <b>' + esc(u) + '</b> voltará para <b>' + esc(A.senhaInicial) + '</b> e deverá ser trocada no próximo acesso.</p>',
-          [{ t: 'Cancelar' }, { t: 'Redefinir', pri: true, f: async () => { S.admin = await chamar('resetarSenha', { usuario: u }); renderConfig(); toast('Senha redefinida.', 'ok'); } }]);
+        modal('Redefinir senha', '<p>Defina uma senha provisória para <b>' + esc(u) + '</b>. Ela deverá ser trocada no próximo acesso.</p><input type="password" id="rsSenha" placeholder="nova senha provisória (mín. 6)" autocomplete="new-password" style="width:100%;height:28px;border:1px solid #c3ccd9;padding:0 8px">',
+          [{ t: 'Cancelar' }, { t: 'Redefinir', pri: true, f: async () => { S.admin = await chamar('resetarSenha', { usuario: u, senha: $('#rsSenha').value }); renderConfig(); toast('Senha redefinida. Informe a senha provisória à pessoa.', 'ok', 6000); } }]);
         return;
       }
       refrescarServidoras(); renderConfig();
     } else if (ac === 'novoU') {
-      S.admin = await chamar('salvarUsuario', { novo: true, usuario: $('#nuUsuario').value, nome: $('#nuNome').value, perfil: $('#nuPerfil').value });
-      toast('Usuário criado com a senha inicial ' + A.senhaInicial + '.', 'ok', 6000);
+      S.admin = await chamar('salvarUsuario', { novo: true, usuario: $('#nuUsuario').value, nome: $('#nuNome').value, senha: $('#nuSenha').value, perfil: $('#nuPerfil').value });
+      toast('Usuário criado. Informe a senha provisória à pessoa.', 'ok', 6000);
       refrescarServidoras(); renderConfig();
     } else if (ac === 'adicionar') {
       const ch = b.dataset.l, v = $('#add' + ch).value.trim();
@@ -1455,8 +1494,7 @@ window.__iniciarUI = async function () {
     if (r.trocarSenha) abrirTrocaSenha(true); else iniciar();
     return;
   }
-  mostrar('login');
-  $('#lUsuario').focus();
+  telaInicial();
 };
 window.__erroInicio = function (msg) {
   mostrar('login');
@@ -1469,11 +1507,11 @@ import * as AU from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js
 import * as DB from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBFbqBai5Yv3Fr6FhsXeFYB0De7vU1P6gM",
+  apiKey: "COLE_AQUI_A_API_KEY",
   authDomain: "tratamento-sac.firebaseapp.com",
   databaseURL: "https://tratamento-sac-default-rtdb.firebaseio.com",
   projectId: "tratamento-sac",
-  appId: "1:1046999808615:web:138e3ac73556e4a325b2c2"
+  appId: "COLE_AQUI_O_APP_ID"
 };
 const DOMINIO_LOGIN = "tratamento-sac.app";
 
@@ -1491,6 +1529,19 @@ const A164_SEM = 'A164 + MBCA + TEVE (SEM NÚMERO DE SAC)';
 const TRATATIVAS_PADRAO = ['EMITIDA - FÍSICA', 'EMITIDA - DIGITAL', 'EMISSÃO PID', 'DESBLOQUEADO', 'RETORNO'];
 const ASSUNTOS_PADRAO = [A164_COM, A164_SEM, 'DESBLOQUEIO VIA SIM', 'DESBLOQUEIO OUTRO ESTADO', 'CCAB + A164 + MBCA + TEVE', 'TRRC,S + A164'];
 const FONTE_PADRAO = { COL_PROTOCOLO: 'numero_protocolo', COL_CPF: 'cpf', COL_CATEGORIA: 'categoria', COL_ABA: 'aba' };
+const REGRAS_PADRAO = [
+  ['CCAB + A164 + MBCA + TEVE', 'Preventivo', 'CCAB + A164 + MBCA + TEVE', true],
+  ['TRRC + A164', 'Preventivo', 'TRRC,S + A164', true],
+  ['A164 + MBCA + TEVE', 'Preventivo', A164_COM, true],
+  ['DESBLOQUEIO + VIA SIM', 'Preventivo', 'DESBLOQUEIO VIA SIM', true],
+  ['DESBLOQUEIO + OUTRO ESTADO', 'Preventivo', 'DESBLOQUEIO OUTRO ESTADO', true],
+  ['REABILITACAO | NOVA HABILITACAO', 'Nova Habilitação | Reabilitação', '', true],
+  ['1A HABILITACAO | PRIMEIRA HABILITACAO | 1A HAB', '1ª Habilitação', '', true],
+  ['2A VIA | SEGUNDA VIA | DEFINITIVA', '2ª Via | Definitiva', '', true],
+  ['RENOVACAO', 'Renovação', '', true],
+  ['ADICAO | MUDANCA DE CATEGORIA', 'Adição', '', true],
+  ['PREVENTIVO', 'Preventivo', '', true]
+];
 const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE', 'ATUALIZADO_EM', 'ATUALIZADO_POR'];
 const CAMPOS_DB = ['ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
   'IMPORTADO_EM', 'CRIADO_EM', 'ATUALIZADO_EM', 'ATUALIZADO_POR', 'CHAVE', 'TEXTO_ORIGEM'];
@@ -1572,7 +1623,9 @@ function criarBackend(fb, op) {
   const pub = () => ({ usuario: eu.usuario, nome: eu.nome, perfil: eu.perfil });
   const isAdmin = () => eu && eu.perfil === 'ADMIN';
   const arr = (id, r) => CAMPOS.map(c => c === 'ID' ? id : (r && r[c] != null ? String(r[c]) : ''));
-  const servidoras = () => Object.values(usuarios).filter(u => u.perfil === 'SERVIDORA' && u.ativo === true).map(u => u.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const vigentes = () => Object.keys(usuarios).filter(k => !usuarios[k].substituidoPor);
+  const uidDe = u => vigentes().find(k => usuarios[k].usuario === u);
+  const servidoras = () => vigentes().map(k => usuarios[k]).filter(u => u.perfil === 'SERVIDORA' && u.ativo === true).map(u => u.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const tratativas = () => (config.tratativas && config.tratativas.length ? config.tratativas : TRATATIVAS_PADRAO);
   const assuntos = () => (config.assuntos && config.assuntos.length ? config.assuntos : ASSUNTOS_PADRAO);
   const fonteCfg = () => Object.assign({}, FONTE_PADRAO, config.fonte || {});
@@ -1586,6 +1639,8 @@ function criarBackend(fb, op) {
     if (c === 'auth/user-disabled') return new Error('Usuário desativado. Fale com o administrador.');
     if (c === 'auth/network-request-failed') return new Error('Sem conexão com a internet.');
     if (c === 'auth/weak-password') return new Error('A nova senha precisa ter pelo menos 6 caracteres.');
+    if (c === 'auth/email-already-in-use') return new Error('Já existe um login com esse usuário.');
+    if (c === 'auth/operation-not-allowed') return new Error('Ative o login por E-mail/senha no Firebase Authentication.');
     if (c === 'auth/requires-recent-login') return new Error('Por segurança, entre novamente e repita a troca de senha.');
     return e instanceof Error ? e : new Error(m);
   }
@@ -1667,15 +1722,19 @@ function criarBackend(fb, op) {
     try { await Promise.all(ps); } catch (e) { console.warn('histórico', e); }
   }
 
-  async function chamarAdmin(corpo) {
-    const token = await auth.currentUser.getIdToken();
-    const resp = await (op.fetch || fetch)(op.apiAdmin || '/api/admin', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(corpo)
-    });
-    let j;
-    try { j = await resp.json(); } catch (e) { throw new Error('A função /api/admin não respondeu. Confira o deploy na Vercel.'); }
-    if (!j.ok) throw new Error(j.msg || 'Falha na função de administração.');
-    return j;
+  function validarNovoUsuario(usuario, nome, senha) {
+    if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) throw new Error('Usuário inválido: use 3 a 30 letras minúsculas, números, ponto ou hífen.');
+    if (!nome) throw new Error('Informe o nome que aparecerá na coluna SERVIDOR.');
+    if (String(senha || '').length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
+  }
+  async function criarContaUnica(usuario, senha, comSufixo) {
+    const tentativas = comSufixo ? [] : [usuario + '@' + dominio];
+    for (let i = 0; i < 3; i++) tentativas.push(usuario + '.' + Date.now().toString(36) + i + '@' + dominio);
+    for (const email of tentativas) {
+      try { const uid = await op.criarConta(email, senha); return { uid: uid, email: email }; }
+      catch (e) { if (e.code !== 'auth/email-already-in-use') throw erroFirebase(e); }
+    }
+    throw new Error('Não foi possível criar o login. Tente de novo.');
   }
 
   async function adminDados() {
@@ -1687,22 +1746,49 @@ function criarBackend(fb, op) {
     const fonte = fonteCfg();
     const meta = (await fb.get(R('fonte/meta'))).val() || {};
     return {
-      usuarios: Object.values(usuarios).sort((a, b) => (a.perfil === 'ADMIN' ? -1 : 0) - (b.perfil === 'ADMIN' ? -1 : 0) || a.usuario.localeCompare(b.usuario))
+      usuarios: vigentes().map(k => usuarios[k]).sort((a, b) => (a.perfil === 'ADMIN' ? -1 : 0) - (b.perfil === 'ADMIN' ? -1 : 0) || a.usuario.localeCompare(b.usuario))
         .map(u => [u.usuario, u.nome, u.perfil, u.ativo ? 'SIM' : 'NAO', u.trocarSenha ? 'SIM' : 'NAO', u.ultimoAcesso || '']),
       tratativas: tratativas(), assuntos: assuntos(),
       mapa: (config.regras || []).map(r => [r[0], r[1], r[2] || '', r[3] !== false]),
       fonte: Object.assign({}, fonte, { META_N: meta.n || 0, META_QUANDO: meta.quando || '' }),
       importacoes: lista(imp).map(r => [r.DATAHORA, r.USUARIO, r.LIDOS, r.NOVOS, r.JA_EXISTENTES, r.COMPLEMENTADOS, r.NAO_CLASSIFICADOS]),
-      naoClassificados: lista(nc).map(r => [r.DATAHORA, r.NSAC, r.CPF, r.TEXTO_CATEGORIA]),
-      senhaInicial: config.senhaInicialDica || 'Detran@2026'
+      naoClassificados: lista(nc).map(r => [r.DATAHORA, r.NSAC, r.CPF, r.TEXTO_CATEGORIA])
     };
   }
 
   const A = {
+    async estado() {
+      const s = await fb.get(R('sistema/instalado'));
+      return { instalado: s.val() === true };
+    },
+    async primeiroAcesso(d) {
+      const usuario = String(d.usuario || '').trim().toLowerCase();
+      const nome = String(d.nome || '').trim();
+      validarNovoUsuario(usuario, nome, d.senha);
+      if ((await fb.get(R('sistema/instalado'))).val() === true) throw new Error('O sistema já tem administrador. Entre com seu usuário e senha.');
+      const email = usuario + '@' + dominio;
+      let cred;
+      try { cred = await fb.createUserWithEmailAndPassword(auth, email, d.senha); }
+      catch (e) {
+        if (e.code !== 'auth/email-already-in-use') throw erroFirebase(e);
+        cred = await fb.signInWithEmailAndPassword(auth, email, d.senha);
+      }
+      const uid = cred.user.uid, q = agora();
+      const upd = {};
+      upd['usuarios/' + uid] = { usuario: usuario, nome: nome, perfil: 'ADMIN', ativo: true, trocarSenha: false, criadoEm: q, ultimoAcesso: q };
+      upd['logins/' + usuario] = email;
+      upd['sistema/instalado'] = true;
+      try { await fb.update(R(''), upd); } catch (e) { await fb.signOut(auth); throw new Error('O sistema já tem administrador. Entre com seu usuário e senha.'); }
+      await fb.update(R('config'), { tratativas: TRATATIVAS_PADRAO, assuntos: ASSUNTOS_PADRAO, regras: REGRAS_PADRAO, fonte: FONTE_PADRAO });
+      await carregarPerfil(cred.user);
+      return { token: 'firebase', usuario: pub(), trocarSenha: false };
+    },
     async login(d) {
       let u = String(d.usuario || '').trim().toLowerCase();
       if (!u || !d.senha) throw new Error('Informe usuário e senha.');
-      const email = u.indexOf('@') >= 0 ? u : u + '@' + dominio;
+      let email = u.indexOf('@') >= 0 ? u : '';
+      if (!email) { try { email = (await fb.get(R('logins/' + u))).val() || ''; } catch (e) { email = ''; } }
+      if (!email) email = u + '@' + dominio;
       const cred = await fb.signInWithEmailAndPassword(auth, email, d.senha);
       await carregarPerfil(cred.user);
       return { token: 'firebase', usuario: pub(), trocarSenha: eu.trocarSenha };
@@ -1713,7 +1799,7 @@ function criarBackend(fb, op) {
       if (!eu) throw new Error('Sessão expirada. Entre novamente.');
       const nova = String(d.nova || '');
       if (nova.length < 6) throw new Error('A nova senha precisa ter pelo menos 6 caracteres.');
-      if (nova === d.atual || nova === (config.senhaInicialDica || 'Detran@2026')) throw new Error('Escolha uma senha diferente da atual.');
+      if (nova === d.atual) throw new Error('Escolha uma senha diferente da atual.');
       const user = auth.currentUser;
       try { await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, String(d.atual || ''))); }
       catch (e) { const er = erroFirebase(e); throw /inválidos/.test(er.message) ? new Error('Senha atual incorreta.') : er; }
@@ -1754,7 +1840,7 @@ function criarBackend(fb, op) {
       let resultado = null, antes = null, mud = null;
       try {
         const tx = await fb.runTransaction(R('registros/' + d.id), cur => {
-          if (cur === null) return undefined;
+          if (cur === null) return null;
           const atual = String(cur[campo] || '');
           if (atual === valor) { resultado = { igual: true }; return undefined; }
           if (d.anterior !== undefined && d.anterior !== null && atual !== String(d.anterior)) {
@@ -1771,6 +1857,7 @@ function criarBackend(fb, op) {
         });
         if (resultado && resultado.bloqueio) throw new Error(resultado.bloqueio);
         const atualReg = tx.snapshot.val();
+        if (!atualReg) throw new Error('Registro não encontrado (pode ter sido excluído).');
         if (atualReg) cache[d.id] = atualReg;
         if (resultado && resultado.conflito) {
           return { conflito: true, registro: arr(d.id, atualReg), msg: 'Esta célula foi alterada por ' + (resultado.por || 'outra pessoa') + ' enquanto você editava. Valor atual: "' + resultado.atual + '".' };
@@ -1920,14 +2007,42 @@ function criarBackend(fb, op) {
     async adminDados() { exigirLogin(true); return adminDados(); },
     async salvarUsuario(d) {
       exigirLogin(true);
-      if (d.novo) await chamarAdmin({ acao: 'criarUsuario', usuario: d.usuario, nome: d.nome, perfil: d.perfil });
-      else await chamarAdmin({ acao: 'atualizarUsuario', usuario: d.usuario, perfil: d.perfil, ativo: d.ativo });
+      if (d.novo) {
+        const usuario = String(d.usuario || '').trim().toLowerCase();
+        const nome = String(d.nome || '').trim();
+        validarNovoUsuario(usuario, nome, d.senha);
+        if (uidDe(usuario)) throw new Error('Já existe o usuário ' + usuario + '.');
+        if (vigentes().some(k => norm(usuarios[k].nome) === norm(nome))) throw new Error('Já existe alguém com o nome ' + nome + '.');
+        const conta = await criarContaUnica(usuario, d.senha, false);
+        const upd = {};
+        upd['usuarios/' + conta.uid] = { usuario: usuario, nome: nome, perfil: d.perfil === 'ADMIN' ? 'ADMIN' : 'SERVIDORA', ativo: true, trocarSenha: true, criadoEm: agora(), ultimoAcesso: '' };
+        upd['logins/' + usuario] = conta.email;
+        try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+      } else {
+        const uid = uidDe(d.usuario);
+        if (!uid) throw new Error('Usuário não encontrado.');
+        const perfil = d.perfil === 'ADMIN' ? 'ADMIN' : 'SERVIDORA';
+        const ativo = d.ativo !== 'NAO' && d.ativo !== false;
+        if (uid === eu.uid && (perfil !== 'ADMIN' || !ativo)) throw new Error('Você não pode remover o seu próprio acesso de administrador.');
+        try { await fb.update(R('usuarios/' + uid), { perfil: perfil, ativo: ativo }); } catch (e) { throw erroFirebase(e); }
+      }
       usuarios = (await fb.get(R('usuarios'))).val() || {};
       return adminDados();
     },
     async resetarSenha(d) {
       exigirLogin(true);
-      await chamarAdmin({ acao: 'resetarSenha', usuario: d.usuario });
+      const antigo = uidDe(d.usuario);
+      if (!antigo) throw new Error('Usuário não encontrado.');
+      if (antigo === eu.uid) throw new Error('Para mudar a sua própria senha, use "Trocar senha" no topo.');
+      if (String(d.senha || '').length < 6) throw new Error('A senha provisória precisa ter pelo menos 6 caracteres.');
+      const u = usuarios[antigo];
+      const conta = await criarContaUnica(u.usuario, d.senha, true);
+      const upd = {};
+      upd['usuarios/' + conta.uid] = Object.assign({}, u, { trocarSenha: true, criadoEm: agora(), ultimoAcesso: '' });
+      upd['usuarios/' + antigo + '/ativo'] = false;
+      upd['usuarios/' + antigo + '/substituidoPor'] = conta.uid;
+      upd['logins/' + u.usuario] = conta.email;
+      try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
       usuarios = (await fb.get(R('usuarios'))).val() || {};
       return adminDados();
     },
@@ -2017,7 +2132,17 @@ if (!firebaseConfig.apiKey || /COLE_AQUI/.test(firebaseConfig.apiKey)) {
     DB.connectDatabaseEmulator(db, '127.0.0.1', 9000);
   }
   await AU.setPersistence(auth, AU.browserSessionPersistence);
-  window.BACK = criarBackend(Object.assign({ auth, db }, AU, DB), { dominio: DOMINIO_LOGIN, apiAdmin: '/api/admin' });
+  const app2 = initializeApp(firebaseConfig, 'cadastro');
+  const auth2 = AU.getAuth(app2);
+  if (local && new URLSearchParams(location.search).has('emulador')) AU.connectAuthEmulator(auth2, 'http://127.0.0.1:9099', { disableWarnings: true });
+  await AU.setPersistence(auth2, AU.inMemoryPersistence);
+  const criarConta = async (email, senha) => {
+    const c = await AU.createUserWithEmailAndPassword(auth2, email, senha);
+    const uid = c.user.uid;
+    await AU.signOut(auth2);
+    return uid;
+  };
+  window.BACK = criarBackend(Object.assign({ auth, db }, AU, DB), { dominio: DOMINIO_LOGIN, criarConta: criarConta });
   window.__iniciarUI();
 }
 </script>
