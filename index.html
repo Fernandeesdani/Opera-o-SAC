@@ -252,31 +252,6 @@ button{cursor:pointer}
 .toasts{position:fixed;right:18px;bottom:36px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .toast{background:#1E2F44;color:#fff;padding:10px 14px;max-width:460px;border-radius:5px;box-shadow:0 8px 22px rgba(0,0,0,.25);font-size:12.5px;border-left:4px solid #8FBCE6}
 .toast.erro{border-left-color:#FF7676}.toast.aviso{border-left-color:#FFC94D}.toast.ok{border-left-color:#5FD08A}
-.selbar{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;background:#14365C;color:#fff;border-radius:12px;padding:7px 10px 7px 16px;box-shadow:0 10px 28px rgba(10,25,45,.35);font-size:12.5px;white-space:nowrap}
-.selbar .sb-n b{font-size:15px}
-.selbar .sb-div{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px}
-.selbar button{height:28px;padding:0 11px;border-radius:7px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:12px;font-weight:600}
-.selbar button:hover{background:rgba(255,255,255,.2)}
-.selbar .sb-exc{border-color:#F19A9A;color:#FFD9D9}
-.selbar .sb-limpar{background:#fff;color:#14365C;border-color:#fff}
-.ckb{display:inline-block;width:14px;height:14px;border:1.5px solid #9AA8B8;border-radius:3px;background:#fff;vertical-align:middle;cursor:pointer;position:relative;flex:none}
-.ckb:hover{border-color:var(--marinho)}
-.ckb.on,.ckb.meio{background:#1F6FC5;border-color:#1F6FC5}
-.ckb.on::after{content:'';position:absolute;left:3.5px;top:0.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.ckb.meio::after{content:'';position:absolute;left:2px;top:5px;width:7px;height:2px;background:#fff}
-#grid td.rn{white-space:nowrap}
-#grid td.rn .ckb{margin-right:6px}
-#grid td.rn .rnn{display:inline-block;min-width:22px;text-align:left}
-#grid thead th.rn .ckb{border-color:#9DB5CF;background:transparent}
-#grid thead th.rn .ckb.on,#grid thead th.rn .ckb.meio{background:#5FA0E6;border-color:#5FA0E6}
-#prod .pw-t{min-height:74px;padding:6px 6px 5px}
-#prod .pw-t svg{width:21px;height:21px;margin-bottom:1px}
-#prod .pw-t b{font-size:23px}
-#prod .pw-total b{font-size:26px}
-#prod .pw-topo{padding:8px 16px}
-#prod.pw{padding-bottom:11px}
-#prod.pw.pw-serv .pw-tiles{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.1fr) minmax(0,1.1fr)}
-#prod .pw-equipe{background:linear-gradient(180deg,#24507F,#2C5E92);border-bottom-color:#F2B84B}
 .cmenu{position:fixed;z-index:70;background:#fff;border:1px solid #A9B6C5;border-radius:5px;box-shadow:0 8px 22px rgba(20,54,92,.22);min-width:230px;padding:4px 0;font-size:12.5px;max-height:80vh;overflow:auto}
 .cmenu .it{padding:6px 14px;cursor:pointer;white-space:nowrap}
 .cmenu .it:hover{background:var(--claro)}
@@ -605,7 +580,7 @@ $('#fSenha').addEventListener('submit', async e => {
 $('#sCancelar').onclick = () => mostrar('app');
 function sair(msg) {
   S.token = null; S.user = null; S.reg = []; S.porId = {}; S.abas = []; S.sel.clear(); S.desfazer = [];
-  document.querySelectorAll('.modal-bg,.retpop,#lista,.fmenu,.cmenu,#selBar').forEach(x => x.remove());
+  document.querySelectorAll('.modal-bg,.retpop,#lista,.fmenu,.cmenu').forEach(x => x.remove());
   mostrar('login');
   $('#lErro').textContent = msg || '';
   $('#lUsuario').focus();
@@ -700,30 +675,23 @@ const COLS = {
   OBS: { k: 'OBSERVACOES', t: 'OBSERVAÇÕES', w: 0, esq: true },
   OQF: { k: 'OQF', t: 'O QUE FAZER', w: 0, ro: true, esq: true },
   LOTE: { k: 'LOTE_RESP', t: 'RESPONDIDO EM LOTE', w: 196, lista: true },
-  HORA: { k: 'HORA_TRAT', t: 'TRATADO EM', w: 208, ro: true },
   STATUS: { k: 'STATUS', t: 'STATUS', w: 112, lista: true }
 };
 function colunasDe(aba, assunto) {
-  const adm = isAdmin();
-  const hora = adm ? [COLS.HORA] : [];
   if (aba === 'PREV') {
-    const c = [COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
-    if (assunto === S.a164com) { c.push(COLS.NSACP); if (adm) c.push(COLS.LOTE); }
+    const c = [COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA, COLS.OQF];
+    if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE);
     return c;
   }
-  if (aba === 'DSIM') return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, [COLS.OBS, COLS.STATUS]);
-  return [COLS.NSAC, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, [COLS.OBS, COLS.STATUS]);
+  if (aba === 'DSIM') return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA, COLS.OBS, COLS.STATUS];
+  return [COLS.NSAC, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA, COLS.OBS, COLS.STATUS];
 }
-const ehA164 = r => r.ABA === 'PREV' && /A164/.test(assuntoDe(r));
-const bruto = (r, k) => (k === 'CPF' || k === 'RENACH') ? (r[k] || '') : valorDe(r, k);
 const colAtual = () => colunasDe(S.aba, S.assunto);
 const letra = i => String.fromCharCode(65 + i);
 const assuntoDe = r => { const a = S.assuntoAntigo && r.ASSUNTO === S.assuntoAntigo[0] ? S.assuntoAntigo[1] : r.ASSUNTO; return S.assuntos.indexOf(a) >= 0 ? a : ''; };
 function valorDe(r, k) {
   if (k === 'STATUS') return r.STATUS || 'PENDENTE';
   if (k === 'OQF') return r.OQF || S.oqf[r.ASSUNTO] || '';
-  if (k === 'CPF' && r.RENACH && ehA164(r)) return (r.CPF || '') + ' ' + r.RENACH;
-  if (k === 'HORA_TRAT') return r.HORA_TRAT ? r.HORA_TRAT + (r.HORA_POR ? ' · ' + r.HORA_POR : '') : '';
   return r[k] || '';
 }
 function opcoesDe(r, campo) {
@@ -735,16 +703,14 @@ function opcoesDe(r, campo) {
 }
 function motivoBloqueio(r, campo, valor) {
   if (campo === 'OQF') return 'O QUE FAZER é preenchido automaticamente pelo assunto.';
-  if (campo === 'HORA_TRAT') return 'O horário da tratativa é registrado automaticamente.';
   if (campo === 'RETORNO' && r.TRATATIVA !== 'RETORNO') return 'A descrição do retorno é preenchida quando a tratativa for RETORNO.';
   if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === S.a164com)) return 'Campo exclusivo de A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
   if (isAdmin()) return '';
   if (campo === 'STATUS') return 'Somente o administrador altera o status do processo.';
   if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
-  if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
   if (r.SERVIDOR && r.SERVIDOR !== S.user.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
   if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesma.';
-  if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
+  if ((campo === 'NSAC' || campo === 'CPF') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC e CPF importados só podem ser corrigidos pelo administrador.';
   return '';
 }
 
@@ -761,7 +727,7 @@ function rapidoOk(r) {
 function buscaOk(r) {
   const b = normTxt(S.busca).replace(/[.\-\s]/g, '');
   if (!b) return true;
-  return normTxt(r.NSAC).indexOf(b) >= 0 || String(r.CPF || '').indexOf(b) >= 0 || (!!r.RENACH && normTxt(r.RENACH).indexOf(b) >= 0) || (!!r.RENACH && (String(r.CPF || '') + normTxt(r.RENACH)).indexOf(b) >= 0);
+  return normTxt(r.NSAC).indexOf(b) >= 0 || String(r.CPF || '').indexOf(b) >= 0;
 }
 function linhasVista() { return S.reg.filter(naVista); }
 function passa(r, exceto) {
@@ -771,7 +737,6 @@ function passa(r, exceto) {
 }
 function cmpCampo(a, b, k) {
   if (k === 'DATA') return chaveBR(a.DATA).localeCompare(chaveBR(b.DATA));
-  if (k === 'HORA_TRAT') return (Number(a.HORA_TS) || 0) - (Number(b.HORA_TS) || 0);
   return valorDe(a, k).localeCompare(valorDe(b, k), 'pt-BR', { numeric: true, sensitivity: 'base' });
 }
 function refiltrar() {
@@ -848,11 +813,11 @@ function renderCab() {
   const cols = colAtual();
   const f = S.filtros[chaveVista()] || {};
   const so = S.ordenacao[chaveVista()];
-  const total = 66 + cols.reduce((s, c) => s + (c.w || 260), 0);
+  const total = 46 + cols.reduce((s, c) => s + (c.w || 260), 0);
   $('#grid').style.width = 'max(100%, ' + total + 'px)';
-  $('#grid colgroup').innerHTML = '<col style="width:66px">' + cols.map(c => '<col' + (c.w ? ' style="width:' + c.w + 'px"' : '') + '>').join('');
+  $('#grid colgroup').innerHTML = '<col style="width:46px">' + cols.map(c => '<col' + (c.w ? ' style="width:' + c.w + 'px"' : '') + '>').join('');
   $('#grid thead').innerHTML =
-    '<tr class="cab"><th class="rn" title="Selecionar todos os registros exibidos"><span class="ckb" id="ckTodos"></span></th>' + cols.map(c => {
+    '<tr class="cab"><th class="rn">#</th>' + cols.map(c => {
       const on = f[c.k] || (so && so.col === c.k);
       return '<th title="' + esc(c.t) + '"><span class="tt">' + esc(c.t) + '</span><button class="fbtn' + (on ? ' on' : '') + '" data-col="' + c.k + '" title="Filtrar / classificar">' + (f[c.k] ? ICO_FUNIL : ICO_FILTRO) + '</button></th>';
     }).join('') + '</tr>';
@@ -887,7 +852,7 @@ function renderCorpo() {
     const novo = S.ultimoLote && r.LOTE === S.ultimoLote && !r.TRATATIVA;
     const ativa = S.ativo && S.ativo.i === i;
     h += '<tr data-i="' + i + '" class="' + (i % 2 ? 'alt' : '') + (novo ? ' novo' : '') + (S.sel.has(r.ID) ? ' marcada' : '') + '">' +
-      '<td class="rn' + (ativa ? ' rnsel' : '') + '"><span class="ckb' + (S.sel.has(r.ID) ? ' on' : '') + '" title="Selecionar (Shift seleciona um intervalo)"></span><span class="rnn" title="' + (novo ? 'Recém-importado · ' : '') + 'Clique para ver os detalhes">' + (i + 1) + '</span></td>';
+      '<td class="rn' + (ativa ? ' rnsel' : '') + '" title="' + (novo ? 'Recém-importado · ' : '') + 'Clique para ver os detalhes">' + (i + 1) + '</td>';
     for (const c of cols) {
       let cls = 'c';
       if (c.esq) cls += ' esq';
@@ -901,7 +866,6 @@ function renderCorpo() {
   }
   if (fim < total) h += '<tr class="spc"><td colspan="' + (cols.length + 1) + '" style="height:' + ((total - fim) * ROW_H) + 'px"></td></tr>';
   tb.innerHTML = h;
-  marcarCabecalhoSel();
   document.querySelectorAll('#grid thead tr.letras th').forEach(th => th.classList.toggle('hsel', !!(S.ativo && th.dataset.col === S.ativo.col)));
 }
 let rolPend = false;
@@ -935,25 +899,6 @@ const ativoReg = () => S.ativo ? S.ordem[S.ativo.i] : null;
 $('#grid').addEventListener('mousedown', e => {
   const fb = e.target.closest('.fbtn');
   if (fb) { e.preventDefault(); abrirFiltro(fb.dataset.col, fb); return; }
-  const ck = e.target.closest('.ckb');
-  if (ck && e.button === 0) {
-    e.preventDefault();
-    if (ck.id === 'ckTodos') {
-      const todos = S.ordem.length && S.ordem.every(r => S.sel.has(r.ID));
-      if (todos) S.ordem.forEach(r => S.sel.delete(r.ID)); else S.ordem.forEach(r => S.sel.add(r.ID));
-      S.ultSel = null;
-    } else {
-      const i = Number(ck.closest('tr').dataset.i), r = S.ordem[i];
-      const marcar = !S.sel.has(r.ID);
-      if (e.shiftKey && S.ultSel != null && S.ordem[S.ultSel]) {
-        const [a, b] = [Math.min(S.ultSel, i), Math.max(S.ultSel, i)];
-        for (let k = a; k <= b; k++) marcar ? S.sel.add(S.ordem[k].ID) : S.sel.delete(S.ordem[k].ID);
-      } else marcar ? S.sel.add(r.ID) : S.sel.delete(r.ID);
-      S.ultSel = i;
-    }
-    renderCorpo(); renderStatus();
-    return;
-  }
   const rn = e.target.closest('tbody td.rn');
   if (rn && rn.parentNode.dataset.i != null && e.button === 0) {
     e.preventDefault();
@@ -969,7 +914,7 @@ $('#grid').addEventListener('mousedown', e => {
   if (Date.now() - (S.abriuEm || 0) < 500 && S.abriuCel === i + '|' + td.dataset.col) { e.preventDefault(); return; }
   if (S.editando) confirmarEdicao();
   if (e.target.closest('[data-det]')) { e.preventDefault(); selecionar(i, td.dataset.col, false); abrirDetalhes(S.ordem[i]); return; }
-  if (!e.ctrlKey && !e.shiftKey && S.sel.size && !S.sel.has(S.ordem[i].ID) && !S.selFixa) { S.sel.clear(); renderStatus(); }
+  if (!e.ctrlKey && !e.shiftKey && S.sel.size && !S.sel.has(S.ordem[i].ID)) { S.sel.clear(); renderStatus(); }
   const col = colAtual().find(c => c.k === td.dataset.col);
   if (col && col.lista) { e.preventDefault(); selecionar(i, td.dataset.col, false); abrirLista(); return; }
   const agora = Date.now(), chave = i + '|' + td.dataset.col;
@@ -1003,8 +948,7 @@ function iniciarEdicao(textoInicial) {
   inp.style.top = (tr.top - wr.top + w.scrollTop) + 'px';
   inp.style.width = Math.max(tr.width, col.k === 'OBSERVACOES' || col.k === 'RETORNO' ? 380 : 130) + 'px';
   inp.style.height = tr.height + 'px';
-  inp.value = textoInicial != null ? textoInicial : (col.k === 'CPF' ? valorDe(r, 'CPF') : (r[col.k] || ''));
-  if (col.k === 'CPF' && ehA164(r)) inp.placeholder = 'CPF RENACH';
+  inp.value = textoInicial != null ? textoInicial : (r[col.k] || '');
   if (col.k === 'DATA') inp.placeholder = 'DD/MM/AAAA';
   w.appendChild(inp);
   S.abriuEm = Date.now(); S.abriuCel = S.ativo ? S.ativo.i + '|' + S.ativo.col : '';
@@ -1024,12 +968,7 @@ function confirmarEdicao() {
   if (!ed) return;
   S.editando = null;
   ed.inp.remove();
-  if (ed.campo === 'CPF' && ehA164(ed.r)) {
-    const p = ed.inp.value.trim().split(/\s+/).filter(Boolean);
-    const ren = p.slice(1).join('').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    salvar(ed.r, 'CPF', p[0] || '');
-    if (ren !== (ed.r.RENACH || '')) salvar(ed.r, 'RENACH', ren);
-  } else salvar(ed.r, ed.campo, ed.inp.value);
+  salvar(ed.r, ed.campo, ed.inp.value);
   if (S.redesenhar) { S.redesenhar = false; setTimeout(() => atualizarTudo(false), 0); }
 }
 function cancelarEdicao() { if (!S.editando) return; S.editando.inp.remove(); S.editando = null; }
@@ -1100,12 +1039,12 @@ function aplicarEmLote(alvos, campo, v, retorno) {
 function abrirRetorno(alvos, td) {
   document.querySelectorAll('.retpop').forEach(x => x.remove());
   const r = alvos[0];
-  const alvo = td && td.isConnected ? td : (td === null ? null : (S.ativo && tdDe(S.ativo.i, 'TRATATIVA')) || td);
-  const rc = alvo ? alvo.getBoundingClientRect() : { left: window.innerWidth / 2 - 180, top: window.innerHeight - 130, bottom: window.innerHeight - 130 };
+  const alvo = td && td.isConnected ? td : (tdDe(S.ativo.i, 'TRATATIVA') || td);
+  const rc = alvo.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = 'retpop';
   el.style.left = Math.min(rc.left, window.innerWidth - 380) + 'px';
-  if (!alvo || window.innerHeight - rc.bottom < 170) el.style.bottom = (window.innerHeight - rc.top) + 'px'; else el.style.top = rc.bottom + 'px';
+  if (window.innerHeight - rc.bottom < 170) el.style.bottom = (window.innerHeight - rc.top) + 'px'; else el.style.top = rc.bottom + 'px';
   el.innerHTML = '<b>Descrição do retorno' + (alvos.length > 1 ? ' · ' + alvos.length + ' linhas' : '') + '</b><textarea placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="rod"><button class="btn btn-sm" data-a="c">Cancelar</button><button class="btn-pri btn-sm" data-a="s">Salvar</button></div>';
   document.body.appendChild(el);
   S.abriuEm = Date.now(); S.abriuCel = S.ativo ? S.ativo.i + '|' + S.ativo.col : '';
@@ -1128,8 +1067,7 @@ async function salvar(r, campo, valor, retorno, semDesfazer) {
   valor = String(valor == null ? '' : valor).trim();
   if (campo === 'NSAC') valor = valor.toUpperCase().replace(/\s+/g, '');
   if (campo === 'CPF') { const d = valor.replace(/\D/g, ''); valor = d ? ('00000000000' + d.replace(/^0+(?=\d{11})/, '')).slice(-11) : ''; }
-  if (campo === 'RENACH') valor = valor.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const anterior = bruto(r, campo);
+  const anterior = valorDe(r, campo);
   if (anterior === valor && retorno === undefined) return;
   const m = motivoBloqueio(r, campo, valor);
   if (m) { toast(m, 'aviso'); return; }
@@ -1161,7 +1099,7 @@ function desfazer() {
   if (!u) { toast('Nada para desfazer.', ''); return; }
   const r = S.porId[u.id];
   if (!r) return;
-  if (bruto(r, u.campo) !== u.para) { toast('Esta célula foi alterada depois; não é seguro desfazer.', 'aviso'); return; }
+  if (valorDe(r, u.campo) !== u.para) { toast('Esta célula foi alterada depois; não é seguro desfazer.', 'aviso'); return; }
   if (u.campo === 'STATUS' && !isAdmin()) return;
   salvar(r, u.campo, u.de, undefined, true);
   toast('Alteração desfeita.', 'ok', 1800);
@@ -1198,6 +1136,9 @@ document.addEventListener('keydown', e => {
   else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); const col = colAtual().find(c => c.k === S.ativo.col); if (col.lista) abrirLista(); else iniciarEdicao(k); }
 });
 ['mousemove', 'mousedown', 'wheel'].forEach(ev => document.addEventListener(ev, () => { S.ultimaAtividade = Date.now(); }, { passive: true }));
+setInterval(async () => {
+  if (S.user && Date.now() - S.ultimaAtividade > 2 * 60 * 60 * 1000) { try { await chamar('sair'); } catch (e) { } sair('Sessão encerrada por inatividade. Entre novamente.'); }
+}, 60000);
 document.addEventListener('paste', e => {
   if ($('#app').hidden || S.view !== 'grid' || S.editando || $('.modal-bg') || $('.retpop')) return;
   const tag = (document.activeElement && document.activeElement.tagName) || '';
@@ -1298,11 +1239,10 @@ $('#iBusca').addEventListener('keydown', e => {
   if (e.key === 'Escape') { $('#iBusca').value = ''; S.busca = ''; refiltrar(); atualizarTudo(false); $('#resBusca').hidden = true; $('#iBusca').blur(); }
   if (e.key === 'Enter') { const m = resultadosBusca(); if (m.length) abrirResultado(m[0]); }
 });
-function buscaOkCom(r, b) { return normTxt(r.NSAC).indexOf(b) >= 0 || String(r.CPF || '').indexOf(b) >= 0 || (!!r.RENACH && normTxt(r.RENACH).indexOf(b) >= 0); }
 function resultadosBusca() {
   const b = normTxt(S.busca).replace(/[.\-\s]/g, '');
   if (b.length < 3) return [];
-  return S.reg.filter(r => buscaOkCom(r, b)).slice(0, 12);
+  return S.reg.filter(r => normTxt(r.NSAC).indexOf(b) >= 0 || String(r.CPF || '').indexOf(b) >= 0).slice(0, 12);
 }
 function mostrarResultados() {
   const box = $('#resBusca');
@@ -1330,21 +1270,20 @@ const nomeAba = id => { const a = S.abas.find(a => a.id === id); return a ? a.no
 async function abrirDetalhes(r) {
   const campo = (rot, v) => '<div><span>' + rot + '</span><b>' + (v ? esc(v) : '<span style="color:#AAB5C2">—</span>') + '</b></div>';
   let h = '<div class="det">' +
-    campo('Nº do SAC', r.NSAC) + campo('CPF', r.CPF) + (ehA164(r) ? campo('RENACH', r.RENACH) : '') + campo('Tipo Renach / origem', r.TEXTO_ORIGEM) +
+    campo('Nº do SAC', r.NSAC) + campo('CPF', r.CPF) + campo('Tipo Renach / origem', r.TEXTO_ORIGEM) +
     campo('Categoria', nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + campo('Servidor', r.SERVIDOR) + campo('Tratativa', r.TRATATIVA) +
     campo('Descrição do retorno', r.TRATATIVA === 'RETORNO' ? r.RETORNO : '') + campo('Data', r.DATA) + (r.ABA === 'PREV' ? '' : campo('Status', valorDe(r, 'STATUS'))) +
-    (r.ABA === 'PREV' ? campo('O que fazer', valorDe(r, 'OQF')) + (isAdmin() && r.ASSUNTO === S.a164com ? campo('Respondido em lote', r.LOTE_RESP) : '') : campo('Observações', r.OBSERVACOES)) +
-    (isAdmin() ? campo('Tratado em', valorDe(r, 'HORA_TRAT')) + campo('Incluído em', (r.CRIADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + campo('Última alteração', (r.ATUALIZADO_POR ? r.ATUALIZADO_POR + ' · ' : '') + (r.ATUALIZADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) : '') +
-    '</div>' + (isAdmin() ? '<div class="sec" style="margin:0"><h3>Histórico de alterações</h3><div class="cnt rolar" id="detHist"><p class="obs">Carregando…</p></div></div>' : '');
+    (r.ABA === 'PREV' ? campo('O que fazer', valorDe(r, 'OQF')) + campo('Respondido em lote', r.LOTE_RESP) : campo('Observações', r.OBSERVACOES)) +
+    campo('Incluído em', (r.CRIADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + campo('Última alteração', (r.ATUALIZADO_POR ? r.ATUALIZADO_POR + ' · ' : '') + (r.ATUALIZADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) +
+    '</div><div class="sec" style="margin:0"><h3>Histórico de alterações</h3><div class="cnt rolar" id="detHist"><p class="obs">Carregando…</p></div></div>';
   modal('Protocolo ' + (r.NSAC || r.CPF), h, [{ t: 'Fechar', pri: true }], 760);
-  if (!isAdmin()) return;
   try {
     const hs = await chamar('historicoLinha', { id: r.ID });
     const box = $('#detHist');
     if (box) box.innerHTML = hs.length ? '<table class="tb"><tr><th>Quando</th><th>Quem</th><th>Campo</th><th>Antes</th><th>Depois</th></tr>' + hs.map(x => '<tr><td>' + esc(String(x[0]).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(nomeCampo(x[2])) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[4]) + '</td></tr>').join('') + '</table>' : '<p class="obs" style="margin:0">Nenhuma alteração registrada desde a inclusão.</p>';
   } catch (e) { const box = $('#detHist'); if (box) box.innerHTML = '<p class="obs">' + esc(e.message) + '</p>'; }
 }
-const NOMES_CAMPO = { NSAC: 'Nº do SAC', CPF: 'CPF', RENACH: 'RENACH', SERVIDOR: 'Servidor', TRATATIVA: 'Tratativa', RETORNO: 'Retorno / descrição', DATA: 'Data', OBSERVACOES: 'Observações', STATUS: 'Status', LOTE_RESP: 'Respondido em lote', ABA: 'Aba', ASSUNTO: 'Assunto' };
+const NOMES_CAMPO = { NSAC: 'Nº do SAC', CPF: 'CPF', SERVIDOR: 'Servidor', TRATATIVA: 'Tratativa', RETORNO: 'Retorno / descrição', DATA: 'Data', OBSERVACOES: 'Observações', STATUS: 'Status', LOTE_RESP: 'Respondido em lote', ABA: 'Aba', ASSUNTO: 'Assunto' };
 const nomeCampo = c => NOMES_CAMPO[c] || c;
 
 function contar(de, ate, nome) {
@@ -1366,8 +1305,7 @@ const ICONES = {
   REAB: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   PREV: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M12 8.5v4.5M12 16.2v.3"/>',
   DSIM: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.9-.8"/><circle cx="12" cy="15.5" r="1.3"/>',
-  TOT: '<path d="M12 3.5l8.5 4.5-8.5 4.5-8.5-4.5z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>',
-  EQP: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.7-3.2 2.8-5 5.5-5s4.8 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.4 1.3 5 4.3"/>'
+  TOT: '<path d="M12 3.5l8.5 4.5-8.5 4.5-8.5-4.5z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>'
 };
 const ico = (k, cor) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONES[k] + '</svg>';
 const PERIODOS_BAR = [['hoje', 'Hoje'], ['semana', 'Esta semana'], ['mes', 'Este mês'], ['tudo', 'Todo o histórico']];
@@ -1376,16 +1314,13 @@ function renderProd() {
   const admin = isAdmin();
   const c = contar(de, ate, admin ? null : S.user.nome);
   const total = Object.values(c).reduce((s, n) => s + n, 0);
-  const equipe = admin ? 0 : Object.values(contar(de, ate, null)).reduce((s, n) => s + n, 0);
   const dois = n => (n < 10 ? '0' : '') + n;
   const rotulo = (PERIODOS_BAR.find(x => x[0] === S.periodoBar) || PERIODOS_BAR[0])[1] + (S.periodoBar === 'hoje' ? ', ' + hojeBR() : '');
   $('#prod').innerHTML = '<div class="pw-topo"><span class="pw-ico"><i></i><i></i><i></i></span><b>' + (admin ? 'Produção da Equipe' : 'Minha Produção') + '</b><span class="pw-div"></span><span class="pw-sub">Atendimentos realizados</span>' +
     '<div class="pw-per"><button id="bPer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>' + esc(rotulo) + '</button>' +
     '<div class="pw-menu" id="perMenu" hidden>' + PERIODOS_BAR.map(x => '<button data-p="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div></div>' +
     '<div class="pw-tiles">' + S.abas.map(a => '<div class="pw-t" style="--c:' + a.cor + '" title="' + esc(a.nome) + '">' + ico(a.id, a.cor) + '<span>' + esc(a.curto) + '</span><b>' + dois(c[a.id]) + '</b></div>').join('') +
-    '<div class="pw-t pw-total">' + ico('TOT', '#fff') + '<span>' + (admin ? 'TOTAL' : 'MEU TOTAL') + '</span><b>' + dois(total) + '</b></div>' +
-    (admin ? '' : '<div class="pw-t pw-total pw-equipe" title="Soma de todas as servidoras no período">' + ico('EQP', '#fff') + '<span>EQUIPE</span><b>' + dois(equipe) + '</b></div>') + '</div>';
-  $('#prod').classList.toggle('pw-serv', !admin);
+    '<div class="pw-t pw-total">' + ico('TOT', '#fff') + '<span>TOTAL</span><b>' + dois(total) + '</b></div></div>';
 }
 $('#prod').addEventListener('click', e => {
   if (e.target.closest('#bPer')) { $('#perMenu').hidden = !$('#perMenu').hidden; return; }
@@ -1393,95 +1328,7 @@ $('#prod').addEventListener('click', e => {
   if (b) { S.periodoBar = b.dataset.p; renderProd(); }
 });
 
-function marcarCabecalhoSel() {
-  const c = $('#ckTodos');
-  if (!c) return;
-  const n = S.ordem.filter(r => S.sel.has(r.ID)).length;
-  c.classList.toggle('on', !!S.ordem.length && n === S.ordem.length);
-  c.classList.toggle('meio', n > 0 && n < S.ordem.length);
-}
-function selecionados() { return S.ordem.filter(r => S.sel.has(r.ID)); }
-function renderSelBar() {
-  let b = $('#selBar');
-  if (!b) { b = document.createElement('div'); b.id = 'selBar'; b.className = 'selbar'; document.body.appendChild(b); b.addEventListener('mousedown', e => e.stopPropagation()); b.addEventListener('click', cliqueSelBar); }
-  const n = S.view === 'grid' && S.user ? selecionados().length : 0;
-  S.selFixa = n > 0;
-  if (!n) { b.hidden = true; marcarCabecalhoSel(); return; }
-  const adm = isAdmin(), prev = S.aba === 'PREV';
-  let h = '<span class="sb-n"><b>' + n + '</b> ' + (n === 1 ? 'SAC selecionado' : 'SACs selecionados') + '</span><span class="sb-div"></span>';
-  h += adm ? '<button data-l="SERVIDOR">Servidor ▾</button>' : '<button data-l="meu">Atribuir a mim</button>';
-  h += '<button data-l="TRATATIVA">Tratativa ▾</button>';
-  if (adm && !prev) h += '<button data-l="STATUS">Status ▾</button>';
-  if (adm && prev && S.assunto === S.a164com) h += '<button data-l="LOTE_RESP">Respondido em lote ▾</button>';
-  if (adm) h += '<button data-l="mover">Mover ▾</button>';
-  h += '<button data-l="copiar">Copiar</button>';
-  if (adm) h += '<button data-l="excluir" class="sb-exc">Excluir</button>';
-  h += '<span class="sb-div"></span><button data-l="limpar" class="sb-limpar">Desmarcar</button>';
-  b.innerHTML = h;
-  b.hidden = false;
-  marcarCabecalhoSel();
-}
-function menuSel(btn, itens, aoEscolher) {
-  document.querySelectorAll('.cmenu').forEach(x => x.remove());
-  const el = document.createElement('div');
-  el.className = 'cmenu';
-  el.innerHTML = itens.map((t, k) => t.tit ? '<div class="tit">' + esc(t.tit) + '</div>' : '<div class="it" data-k="' + k + '">' + (t.cor ? '<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + t.cor + ';margin-right:8px"></span>' : '') + (t.r ? esc(t.r) : '<i style="color:#8A95A3">(em branco)</i>') + '</div>').join('');
-  document.body.appendChild(el);
-  const rc = btn.getBoundingClientRect();
-  el.style.left = Math.min(rc.left, window.innerWidth - 300) + 'px';
-  el.style.bottom = (window.innerHeight - rc.top + 6) + 'px';
-  el.addEventListener('click', e => { const it = e.target.closest('.it'); if (!it) return; el.remove(); aoEscolher(itens[Number(it.dataset.k)]); });
-}
-function cliqueSelBar(e) {
-  const btn = e.target.closest('[data-l]');
-  if (!btn) return;
-  const l = btn.dataset.l, alvos = selecionados();
-  if (!alvos.length) return;
-  if (l === 'limpar') { S.sel.clear(); renderCorpo(); renderStatus(); return; }
-  if (l === 'copiar') {
-    const txt = alvos.map(r => [r.NSAC, valorDe(r, 'CPF')].filter(Boolean).join('\t')).join('\n');
-    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast(alvos.length + ' linha(s) copiadas.', 'ok', 1800)).catch(() => toast('Não foi possível copiar.', 'aviso'));
-    return;
-  }
-  if (l === 'meu') { aplicarEmLote(alvos, 'SERVIDOR', S.user.nome); return; }
-  if (l === 'SERVIDOR' || l === 'TRATATIVA' || l === 'STATUS' || l === 'LOTE_RESP') {
-    menuSel(btn, opcoesDe(alvos[0], l).map(v => ({ r: v, v: v })), t => acaoCampoLote(alvos, l, t.v));
-    return;
-  }
-  if (l === 'mover' && isAdmin()) {
-    const itens = [{ tit: 'Mover para' }].concat(S.abas.filter(a => a.id !== 'PREV' && a.id !== S.aba).map(a => ({ r: a.nome, aba: a.id, cor: a.cor })),
-      S.assuntos.filter(a => !(S.aba === 'PREV' && a === S.assunto)).map(a => ({ r: 'Preventivo › ' + a, aba: 'PREV', as: a, cor: '#14A6D8' })));
-    menuSel(btn, itens, t => moverLote(alvos, t.aba, t.as || ''));
-    return;
-  }
-  if (l === 'excluir' && isAdmin()) {
-    modal('Excluir registros', '<p>Excluir <b>' + alvos.length + '</b> registro(s)? Eles saem das planilhas e da produtividade, mas ficam guardados na lixeira e podem ser restaurados em Histórico e backup.</p>',
-      [{ t: 'Cancelar' }, { t: 'Excluir', pri: true, f: async () => { await emSequencia(alvos, r => chamar('excluirLinha', { id: r.ID }), 'excluído(s)'); S.sel.clear(); refiltrar(); atualizarTudo(false); } }]);
-  }
-}
-function acaoCampoLote(alvos, campo, v) {
-  if (campo === 'TRATATIVA' && v === 'RETORNO') { abrirRetorno(alvos, null); return; }
-  if (campo === 'STATUS' && (v === 'ENCERRADO' || v === 'TRAMITADO') && alvos.some(x => valorDe(x, 'STATUS') !== v)) {
-    modal('Confirmar status', '<p>Marcar <b>' + alvos.length + '</b> atendimento(s) como <b>' + v + '</b>? O histórico registrará a data, o usuário e o status anterior.</p>',
-      [{ t: 'Cancelar' }, { t: 'Confirmar', pri: true, f: async () => { aplicarEmLote(alvos, campo, v); } }]);
-    return;
-  }
-  aplicarEmLote(alvos, campo, v);
-}
-async function emSequencia(alvos, f, verbo) {
-  carregando(true, 'Processando ' + alvos.length + ' registro(s)…');
-  let ok = 0, falhas = 0;
-  for (const r of alvos) { try { const res = await f(r); if (res && res.registro) mesclar(res.registro); ok++; } catch (e) { falhas++; } }
-  carregando(false);
-  toast(ok + ' registro(s) ' + verbo + (falhas ? ', ' + falhas + ' com erro' : '') + '.', falhas ? 'aviso' : 'ok');
-}
-async function moverLote(alvos, aba, assunto) {
-  await emSequencia(alvos, r => chamar('moverLinha', { id: r.ID, aba: aba, assunto: assunto }), 'movido(s) para ' + nomeAba(aba) + (assunto ? ' › ' + assunto : ''));
-  S.sel.clear(); refiltrar(); atualizarTudo(false);
-}
-
 function renderStatus() {
-  renderSelBar();
   if (!S.user) return;
   let h = '';
   if (S.view === 'grid') {
@@ -1492,11 +1339,11 @@ function renderStatus() {
     h += '<span>Sem tratativa: ' + todas.filter(r => !r.TRATATIVA && !concluido(r)).length + '</span>';
     h += semServ ? '<a data-st="semserv">Sem servidor: ' + semServ + '</a>' : '<span>Sem servidor: 0</span>';
     h += '<span>Com retorno: ' + ret + '</span>';
-    if (S.sel.size) h += '<span><b>' + S.sel.size + ' selecionado(s)</b> · Esc limpa</span>';
+    if (S.sel.size) h += '<span><b>' + S.sel.size + ' selecionada(s)</b> · Esc limpa</span>';
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.6</span>';
+  h += '<span class="ver">versão 2.5</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1564,7 +1411,7 @@ function abrirColar() {
   opcoesDest(m, ops, sel, passoColagem);
 }
 function passoColagem(dest) {
-  const txtObs = dest.modo === 'PREV' ? 'Colunas reconhecidas: CPF, RENACH, Nº do protocolo SAC, Servidor, Tratativa, Data e Respondido em lote. Depois de colar, você escolhe o assunto.'
+  const txtObs = dest.modo === 'PREV' ? 'Colunas reconhecidas: CPF, Nº do protocolo SAC, Servidor, Tratativa, Data e Respondido em lote. Depois de colar, você escolhe o assunto.'
     : dest.modo === 'DSIM' ? 'Colunas reconhecidas: Protocolo e CPF. Tudo vai para Desbloqueio via SIM.'
     : 'Colunas reconhecidas: Protocolo, CPF e <b>Tipo de RENACH</b>. Cada linha será enviada para a aba do seu tipo.';
   const m = modal('COLAR · ' + dest.rotulo,
@@ -1683,7 +1530,6 @@ function lerLinhasPrev(txt) {
     const n = nrm(c);
     if (/protocolo|n.? ?do sac|^sac$|nsac/.test(n)) return 'NSAC';
     if (/^cpf/.test(n)) return 'CPF';
-    if (/renach/.test(n) && !/tipo/.test(n)) return 'RENACH';
     if (/servidor/.test(n)) return 'SERVIDOR';
     if (/tratativa/.test(n)) return 'TRATATIVA';
     if (/^data/.test(n)) return 'DATA';
@@ -1697,12 +1543,10 @@ function lerLinhasPrev(txt) {
     const cel = l.map(v => String(v == null ? '' : v).trim());
     const o = {};
     const usado = new Set();
-    const achar = (k, teste) => { if (o[k]) return; const i = cel.findIndex((v, j) => !usado.has(j) && v && teste(v)); if (i >= 0) { o[k] = cel[i]; usado.add(i); } };
-    achar('CPF', v => /^[\d.\-]{11,14}\s+[A-Z]{0,2}\d{6,11}$/i.test(v));
+    const achar = (k, teste) => { const i = cel.findIndex((v, j) => !usado.has(j) && v && teste(v)); if (i >= 0) { o[k] = cel[i]; usado.add(i); } };
     achar('NSAC', v => /^[A-Z]{2,6}\d+$/i.test(v.replace(/\s+/g, '')));
     achar('DATA', v => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v));
     achar('CPF', v => /^[\d.\-\s]+$/.test(v) && v.replace(/\D/g, '').length <= 15);
-    achar('RENACH', v => /^[A-Z]{0,2}\d{6,11}$/i.test(v.replace(/\s+/g, '')));
     achar('SERVIDOR', v => S.servidoras.some(n => normTxt(n) === normTxt(v)));
     achar('TRATATIVA', v => S.tratPrev.some(n => normTxt(n) === normTxt(v)));
     achar('LOTE_RESP', v => normTxt(v) === normTxt(S.loteResp));
@@ -1713,16 +1557,10 @@ function colagemPreventivo(txt, assunto) {
   if (!isAdmin()) return;
   assunto = assunto || S.assunto;
   const com = assunto === S.a164com;
-  const a164 = /A164/.test(assunto);
-  const regs = lerLinhasPrev(txt).map(o => {
-    if (!com) { delete o.NSAC; delete o.LOTE_RESP; }
-    if (o.CPF && /\s/.test(o.CPF.trim())) { const p = o.CPF.trim().split(/\s+/); o.CPF = p[0]; if (!o.RENACH) o.RENACH = p.slice(1).join(''); }
-    if (!a164) delete o.RENACH;
-    return o;
-  }).filter(o => o.CPF || o.NSAC);
+  const regs = lerLinhasPrev(txt).map(o => { if (!com) { delete o.NSAC; delete o.LOTE_RESP; } return o; }).filter(o => o.CPF || o.NSAC);
   if (!regs.length) { toast('Nenhuma linha com CPF' + (com ? ' ou Nº do protocolo' : '') + ' para inserir.', 'aviso'); return; }
-  const campos = (com ? ['CPF', 'RENACH', 'NSAC', 'SERVIDOR', 'TRATATIVA', 'DATA', 'LOTE_RESP'] : ['CPF', 'RENACH', 'SERVIDOR', 'TRATATIVA', 'DATA']).filter(k => regs.some(o => o[k]));
-  const rot = { CPF: 'CPF', RENACH: 'RENACH', NSAC: 'Nº DO PROTOCOLO SAC', SERVIDOR: 'SERVIDOR', TRATATIVA: 'TRATATIVA', DATA: 'DATA', LOTE_RESP: 'RESPONDIDO EM LOTE' };
+  const campos = (com ? ['CPF', 'NSAC', 'SERVIDOR', 'TRATATIVA', 'DATA', 'LOTE_RESP'] : ['CPF', 'SERVIDOR', 'TRATATIVA', 'DATA']).filter(k => regs.some(o => o[k]));
+  const rot = { CPF: 'CPF', NSAC: 'Nº DO PROTOCOLO SAC', SERVIDOR: 'SERVIDOR', TRATATIVA: 'TRATATIVA', DATA: 'DATA', LOTE_RESP: 'RESPONDIDO EM LOTE' };
   chamar('inserirPreventivo', { assunto: assunto, linhas: regs, previa: true }).then(p => {
     const h = '<div class="resumo" style="grid-template-columns:repeat(3,1fr)"><div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div><div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + p.duplicados + '</b></div><div style="--c:#8A95A3"><span>Sem CPF</span><b>' + p.invalidos + '</b></div></div>' +
       '<p class="obs">Destino: <b>Preventivo › ' + esc(assunto) + '</b>. O QUE FAZER será preenchido automaticamente. Já cadastrados não são duplicados nem alterados.</p>' +
@@ -2018,21 +1856,9 @@ const REGRAS_PADRAO = [
   ['PREVENTIVO', 'Preventivo', '']
 ];
 const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
-  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS'];
-const EDITAVEIS = ['NSAC', 'CPF', 'RENACH', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
-const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA', 'LOTE_RESP'];
-const temA164 = a => /A164/.test(String(a || ''));
-function normRenach(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
-function separarCpfRenach(v) {
-  const p = String(v == null ? '' : v).trim().split(/\s+/).filter(Boolean);
-  if (p.length < 2) return { cpf: p[0] || '', renach: '' };
-  return { cpf: p[0], renach: p.slice(1).join('') };
-}
-function horaBR(ts) {
-  if (!ts) return '';
-  const p = partesSP(new Date(Number(ts)));
-  return p.day + '/' + p.month + '/' + p.year + ' ' + p.hour + ':' + p.minute;
-}
+  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM'];
+const EDITAVEIS = ['NSAC', 'CPF', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
+const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA'];
 
 const pad = n => ('0' + n).slice(-2);
 function partesSP(d) {
@@ -2140,16 +1966,7 @@ function criarBackend(fb, op) {
 
   const pub = () => ({ usuario: eu.usuario, nome: eu.nome, perfil: eu.perfil });
   const isAdmin = () => !!eu && eu.perfil === 'ADMIN';
-  let horas = {};
-  const arr = (id, r) => CAMPOS.map(c => {
-    if (c === 'ID') return id;
-    if (c === 'HORA_TRAT' || c === 'HORA_POR' || c === 'HORA_TS') {
-      const h = isAdmin() && horas[id];
-      if (!h) return '';
-      return c === 'HORA_TRAT' ? horaBR(h.QUANDO) : c === 'HORA_POR' ? String(h.USUARIO || '') : String(h.QUANDO || '');
-    }
-    return r && r[c] != null ? String(r[c]) : '';
-  });
+  const arr = (id, r) => CAMPOS.map(c => c === 'ID' ? id : (r && r[c] != null ? String(r[c]) : ''));
   const vigentes = () => Object.keys(usuarios).filter(k => !usuarios[k].substituidoPor);
   const uidDe = u => vigentes().find(k => usuarios[k].usuario === u);
   const servidoras = () => (Array.isArray(config.servidoras) && config.servidoras.length ? config.servidoras.slice() : SERVIDORAS_PADRAO.slice());
@@ -2195,7 +2012,7 @@ function criarBackend(fb, op) {
     const reg = R('registros');
     desligar.push(fb.onChildAdded(reg, s => {
       const v = s.val(), ant = cache[s.key];
-      if (ant && JSON.stringify(ant) === JSON.stringify(v)) return;
+      if (ant && ant.ATUALIZADO_EM === v.ATUALIZADO_EM && ant.ABA === v.ABA) return;
       cache[s.key] = v; notificar(s.key);
     }));
     desligar.push(fb.onChildChanged(reg, s => { cache[s.key] = s.val(); notificar(s.key); }));
@@ -2214,14 +2031,6 @@ function criarBackend(fb, op) {
     }, () => encerrar()));
     desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidoras(), contam: contam() }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
-    if (isAdmin()) {
-      desligar.push(fb.onValue(R('tratHora'), s => {
-        const novo = s.val() || {}, mud = [];
-        new Set(Object.keys(novo).concat(Object.keys(horas))).forEach(id => { if (JSON.stringify(novo[id] || null) !== JSON.stringify(horas[id] || null)) mud.push(id); });
-        horas = novo;
-        mud.forEach(id => { if (cache[id]) notificar(id); });
-      }, () => {}));
-    }
   }
 
   function exigirLogin(admin) {
@@ -2239,8 +2048,7 @@ function criarBackend(fb, op) {
     if (campo === 'ASSUNTO') return 'Somente o administrador altera o assunto.';
     if (r.SERVIDOR && r.SERVIDOR !== eu.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
     if (campo === 'SERVIDOR' && valor && valor !== eu.nome) return 'Você só pode atribuir atendimentos a você mesma.';
-    if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
-    if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
+    if ((campo === 'NSAC' || campo === 'CPF') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC e CPF importados só podem ser corrigidos pelo administrador.';
     return '';
   }
 
@@ -2249,7 +2057,6 @@ function criarBackend(fb, op) {
     switch (campo) {
       case 'NSAC': return normSac(v);
       case 'CPF': { const c = normCpf(v); if (v && !c) throw new Error('CPF inválido: use até 11 dígitos.'); return c; }
-      case 'RENACH': return normRenach(v);
       case 'SERVIDOR': if (v && servidoras().indexOf(v) < 0) throw new Error('Nome não disponível na lista de servidoras: ' + v); return v;
       case 'TRATATIVA': {
         const lista = tratativasDa(r && r.ABA);
@@ -2276,36 +2083,6 @@ function criarBackend(fb, op) {
     const ps = Object.keys(mud).filter(c => ['CHAVE', 'ATUALIZADO_EM', 'ATUALIZADO_POR', 'OQF'].indexOf(c) < 0 && String(antes[c] || '') !== String(mud[c] || ''))
       .map(c => fb.push(R('hist/' + id), { DATAHORA: quando, USUARIO: eu.nome, NSAC: r.NSAC || '', CPF: r.CPF || '', ABA: r.ABA || '', CAMPO: c, ANTES: String(antes[c] || ''), DEPOIS: String(mud[c] || '') }));
     try { await Promise.all(ps); } catch (e) { console.warn('histórico', e); }
-  }
-
-  const hojeISO = () => agora().slice(0, 10);
-  async function registrarHora(id, tratativa) {
-    const v = { QUANDO: fb.serverTimestamp(), USUARIO: eu.nome, TRATATIVA: String(tratativa || '') };
-    try {
-      await Promise.all([fb.set(R('tratHora/' + id), v), fb.push(R('tratHoraHist/' + id), v)]);
-      if (isAdmin()) horas[id] = { QUANDO: Date.now(), USUARIO: eu.nome, TRATATIVA: v.TRATATIVA };
-    } catch (e) { console.warn('horário da tratativa', e); }
-  }
-  async function ocultarHorasAntigas() {
-    if (!isAdmin() || meta.horaOculta) return;
-    const upd = {};
-    let n = 0;
-    Object.keys(cache).forEach(id => { const a = cache[id].ATUALIZADO_EM; if (a && String(a).length > 10) { upd['registros/' + id + '/ATUALIZADO_EM'] = String(a).slice(0, 10); cache[id].ATUALIZADO_EM = String(a).slice(0, 10); n++; } });
-    try {
-      const hs = (await fb.get(R('hist'))).val() || {};
-      Object.keys(hs).forEach(id => {
-        if (horas[id] || !cache[id] || !cache[id].TRATATIVA) return;
-        let ult = null;
-        Object.keys(hs[id] || {}).forEach(k => { const h = hs[id][k]; if (h && h.CAMPO === 'TRATATIVA' && (!ult || String(h.DATAHORA) > String(ult.DATAHORA))) ult = h; });
-        if (!ult) return;
-        const ts = Date.parse(String(ult.DATAHORA).replace(' ', 'T') + '-03:00');
-        if (!ts) return;
-        const v = { QUANDO: ts, USUARIO: String(ult.USUARIO || ''), TRATATIVA: String(ult.DEPOIS || '') };
-        upd['tratHora/' + id] = v; horas[id] = v;
-      });
-    } catch (e) { }
-    upd['meta/horaOculta'] = true;
-    try { await fb.update(R(''), upd); meta.horaOculta = true; } catch (e) { console.warn('migração de horários', e); }
   }
 
   function validarNovoUsuario(usuario, nome, senha) {
@@ -2338,7 +2115,7 @@ function criarBackend(fb, op) {
     const q = agora();
     return Object.assign({
       ABA: '', ASSUNTO: '', NSAC: '', CPF: '', SERVIDOR: '', TRATATIVA: '', RETORNO: '', DATA: hoje(), OBSERVACOES: '',
-      ORIGEM: 'IMPORTADO', LOTE: '', IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q.slice(0, 10), ATUALIZADO_POR: eu.nome, CHAVE: '',
+      ORIGEM: 'IMPORTADO', LOTE: '', IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome, CHAVE: '',
       TEXTO_ORIGEM: '', STATUS: 'PENDENTE', LOTE_RESP: '', OQF: ''
     }, campos);
   }
@@ -2426,11 +2203,6 @@ function criarBackend(fb, op) {
       exigirLogin();
       const [c, u, rg, mt] = await Promise.all([fb.get(R('config')), fb.get(R('usuarios')), fb.get(R('registros')), fb.get(R('meta'))]);
       config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; meta = mt.val() || {};
-      horas = {};
-      if (isAdmin()) {
-        try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; }
-        await ocultarHorasAntigas();
-      }
       ouvir();
       return {
         usuario: pub(), abas: ABAS, tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
@@ -2448,7 +2220,6 @@ function criarBackend(fb, op) {
       const base = cache[d.id];
       if (!base || base.ABA === LIXEIRA) throw new Error('Registro não encontrado (pode ter sido excluído).');
       if (SO_ADMIN.indexOf(campo) >= 0 && !isAdmin()) throw new Error(motivoBloqueio(base, campo, d.valor) || 'Acesso restrito ao administrador.');
-      if (campo === 'RENACH' && !(base.ABA === 'PREV' && temA164(assuntoAtual(base.ASSUNTO)))) throw new Error('O RENACH é usado somente nas planilhas A164.');
       const valor = validar(campo, d.valor, base);
       const m0 = motivoBloqueio(base, campo, valor);
       if (m0) throw new Error(m0);
@@ -2478,7 +2249,7 @@ function criarBackend(fb, op) {
           if (campo === 'TRATATIVA' && valor === 'RETORNO' && d.retorno != null) mud.RETORNO = String(d.retorno).trim().slice(0, 2000);
           if (campo === 'ASSUNTO') mud.OQF = OQF[valor] || '';
           if (novaChave) mud.CHAVE = novaChave;
-          mud.ATUALIZADO_EM = hojeISO(); mud.ATUALIZADO_POR = eu.nome;
+          mud.ATUALIZADO_EM = agora(); mud.ATUALIZADO_POR = eu.nome;
           return Object.assign({}, cur, mud);
         });
         if (resultado && resultado.bloqueio) throw new Error(resultado.bloqueio);
@@ -2489,10 +2260,7 @@ function criarBackend(fb, op) {
           return { conflito: true, registro: arr(d.id, atualReg), msg: 'Esta célula foi alterada por ' + (resultado.por || 'outra pessoa') + ' enquanto você editava. Valor atual: "' + resultado.atual + '".' };
         }
         if (!tx.committed && !(resultado && resultado.igual)) throw new Error('Registro não encontrado (pode ter sido excluído).');
-        if (tx.committed && mud) {
-          await registrarHistorico(d.id, atualReg, mud, antes);
-          if (mud.TRATATIVA !== undefined) await registrarHora(d.id, mud.TRATATIVA);
-        }
+        if (tx.committed && mud) await registrarHistorico(d.id, atualReg, mud, antes);
         return { registro: arr(d.id, atualReg) };
       } catch (e) { throw erroFirebase(e); }
     },
@@ -2543,7 +2311,7 @@ function criarBackend(fb, op) {
     },
 
     async historicoLinha(d) {
-      exigirLogin(true);
+      exigirLogin();
       const s = await fb.get(R('hist/' + chaveParaId(d.id)));
       const o = s.val() || {};
       let lista = Object.keys(o).map(k => o[k]);
@@ -2619,7 +2387,7 @@ function criarBackend(fb, op) {
           return;
         }
         novos[id] = novoRegistro({
-          ABA: aba, ASSUNTO: assunto, NSAC: nsac, CPF: cpf, DATA: dia, LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q.slice(0, 10),
+          ABA: aba, ASSUNTO: assunto, NSAC: nsac, CPF: cpf, DATA: dia, LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q,
           CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: OQF[assunto] || '', OBSERVACOES: obs || (aba === 'DSIM' ? 'DESBLOQUEIO VIA SIM' : '')
         });
         porAba[aba]++;
@@ -2656,9 +2424,7 @@ function criarBackend(fb, op) {
       const servs = servidoras();
       for (const l of linhas) {
         const nsac = assunto === A164_COM ? normSac(l.NSAC) : '';
-        const sep = separarCpfRenach(l.CPF);
-        const cpf = normCpf(sep.cpf);
-        const renach = temA164(assunto) ? normRenach(l.RENACH || sep.renach) : '';
+        const cpf = normCpf(l.CPF);
         if (!nsac && !cpf) { invalidos++; continue; }
         const serv = servs.find(s => norm(s) === norm(l.SERVIDOR)) || '';
         const trat = TRAT_PREV.find(t => norm(t) === norm(l.TRATATIVA)) || '';
@@ -2672,7 +2438,7 @@ function criarBackend(fb, op) {
           ABA: 'PREV', ASSUNTO: assunto, NSAC: nsac, CPF: cpf, SERVIDOR: serv, TRATATIVA: trat,
           RETORNO: trat === 'RETORNO' ? String(l.RETORNO || '').trim().slice(0, 2000) : '', DATA: data, ORIGEM: 'MANUAL', LOTE: L,
           CHAVE: chave, OQF: OQF[assunto] || '', LOTE_RESP: assunto === A164_COM && norm(l.LOTE_RESP) === norm(LOTE_RESP_OPCAO) ? LOTE_RESP_OPCAO : '',
-          TEXTO_ORIGEM: assunto, IMPORTADO_EM: q, RENACH: renach
+          TEXTO_ORIGEM: assunto, IMPORTADO_EM: q
         });
       }
       if (d.previa) return { previa: true, novos: Object.keys(novos).length, duplicados: duplicados, invalidos: invalidos };
@@ -2774,7 +2540,7 @@ function criarBackend(fb, op) {
     },
     async backup() {
       exigirLogin(true);
-      const nos = ['registros', 'usuarios', 'config', 'hist', 'tratHora', 'tratHoraHist', 'mapaRenach', 'meta', 'logins'];
+      const nos = ['registros', 'usuarios', 'config', 'hist', 'mapaRenach', 'meta', 'logins'];
       const vals = await Promise.all(nos.map(n => fb.get(R(n)).then(s => s.val()).catch(() => null)));
       const dados = { geradoEm: agora(), geradoPor: eu.nome };
       nos.forEach((n, i) => { dados[n] = vals[i]; });
@@ -2823,7 +2589,7 @@ if (!firebaseConfig.apiKey || /COLE_AQUI/.test(firebaseConfig.apiKey)) {
     AU.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
     DB.connectDatabaseEmulator(db, '127.0.0.1', 9000);
   }
-  await AU.setPersistence(auth, AU.browserLocalPersistence);
+  await AU.setPersistence(auth, AU.browserSessionPersistence);
   const app2 = initializeApp(firebaseConfig, 'cadastro');
   const auth2 = AU.getAuth(app2);
   if (local && new URLSearchParams(location.search).has('emulador')) AU.connectAuthEmulator(auth2, 'http://127.0.0.1:9099', { disableWarnings: true });
