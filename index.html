@@ -1591,7 +1591,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.8</span>';
+  h += '<span class="ver">versão 3.9</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1744,7 +1744,7 @@ async function previaColar(txt, modo) {
     '<div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div>' +
     '<div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + p.duplicados + '</b></div>' +
     '<div style="--c:#8A95A3"><span>Repetidos na colagem</span><b>' + p.repetidos + '</b></div></div>' +
-    '<p class="obs">' + (emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
+    '<p class="obs">' + (emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES. Sem RENACH aberto vai para <b>2ª Via | Definitiva</b> com "Renach eletronico" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
     ' Nada é gravado antes da confirmação. Já cadastrados não são duplicados nem alterados.</p>';
   h += '<div class="rolar" style="max-height:300px"><table class="tb"><tr><th>Protocolo</th><th>CPF</th><th>Tipo de RENACH</th>' + (emissao ? '<th>Destino</th>' : '') + '<th>Situação</th></tr>' +
     p.linhas.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td>' +
@@ -2255,6 +2255,7 @@ OQF[A164_SEM] = 'A164 + MBCA + TEVE';
 OQF[A164_SEM_ANTIGO] = 'A164 + MBCA + TEVE';
 const EMISSAO_IDS = ['HAB1', 'VIA2', 'RENOV', 'ADIC', 'REAB'];
 const REGRAS_PADRAO = [
+  ['SEM RENACH + ABERTO', '2ª Via | Definitiva', ''],
   ['DESBLOQUEIO + VIA SIM', 'Desbloqueio via SIM', ''],
   ['CCAB + A164 + MBCA + TEVE', 'Preventivo', 'CCAB + A164 + MBCA + TEVE'],
   ['TRRC + A164', 'Preventivo', 'TRRC,S + A164'],
@@ -2930,7 +2931,8 @@ function criarBackend(fb, op) {
         let obs = '', dica = '';
         if (emissao) {
           const tn = norm(tipo);
-          if (/DESBLOQUEIO/.test(tn) && /OUTRO ESTADO|OUTRA UF/.test(tn)) { cls = { aba: 'REAB', assunto: '' }; obs = 'DESBLOQUEIO OUTRO ESTADO'; }
+          if (/SEM RENACH/.test(tn) && /ABERTO/.test(tn)) { cls = { aba: 'VIA2', assunto: '' }; obs = 'Renach eletronico'; }
+          else if (/DESBLOQUEIO/.test(tn) && /OUTRO ESTADO|OUTRA UF/.test(tn)) { cls = { aba: 'REAB', assunto: '' }; obs = 'DESBLOQUEIO OUTRO ESTADO'; }
           else if (!cls || EMISSAO_IDS.indexOf(cls.aba) < 0) { if (cls) dica = nomeAba(cls.aba); cls = null; }
           else cls = { aba: cls.aba, assunto: '' };
         } else if (destino) {
