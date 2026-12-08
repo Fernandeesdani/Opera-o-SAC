@@ -150,6 +150,7 @@ button{cursor:pointer}
 #grid td.c.ro{color:#4F6074;background-image:linear-gradient(90deg,#0000 0,#0000)}
 #grid td.c.dis{color:#A9B4C2}
 #grid td.c.sel{box-shadow:inset 0 0 0 2px var(--sel)}
+#grid td.c .sacn{color:var(--medio);font-weight:600}
 #grid td.c a.lk{color:var(--medio);text-decoration:none;font-weight:600;cursor:pointer}
 #grid td.c a.lk:hover{text-decoration:underline}
 #grid td.c .ret{color:var(--lar);font-weight:600}
@@ -868,7 +869,7 @@ function celula(r, c) {
   if (c.k === 'TRATATIVA' && v === 'RETORNO') return '<span class="ret">RETORNO' + (r.RETORNO ? ' · ' + esc(r.RETORNO) : '') + '</span>';
   if (c.k === 'TRATATIVA' && v) return '<span class="trt">' + esc(v) + '</span>';
   if (c.k === 'LOTE_RESP' && v) return '<span class="lote">' + esc(v) + '</span>';
-  if (c.link && v) return '<a class="lk" data-det="1">' + esc(v) + '</a>';
+  if (c.link && v) return '<span class="sacn">' + esc(v) + '</span>';
   return esc(v);
 }
 function renderCorpo() {
@@ -892,7 +893,7 @@ function renderCorpo() {
     const novo = S.ultimoLote && r.LOTE === S.ultimoLote && !r.TRATATIVA;
     const ativa = S.ativo && S.ativo.i === i;
     h += '<tr data-i="' + i + '" class="' + (i % 2 ? 'alt' : '') + (novo ? ' novo' : '') + (S.sel.has(r.ID) ? ' marcada' : '') + '">' +
-      '<td class="rn' + (ativa ? ' rnsel' : '') + '"><span class="ckb' + (S.sel.has(r.ID) ? ' on' : '') + '" title="Selecionar (Shift seleciona um intervalo)"></span><span class="rnn" title="' + (novo ? 'Recém-importado · ' : '') + 'Clique para ver os detalhes">' + (i + 1) + '</span></td>';
+      '<td class="rn' + (ativa ? ' rnsel' : '') + '"><span class="ckb' + (S.sel.has(r.ID) ? ' on' : '') + '" title="Selecionar (Shift seleciona um intervalo)"></span><span class="rnn" title="' + (novo ? 'Recém-importado · ' : '') + 'Linha ' + (i + 1) + '">' + (i + 1) + '</span></td>';
     for (const c of cols) {
       let cls = 'c';
       if (c.esq) cls += ' esq';
@@ -965,7 +966,7 @@ $('#grid').addEventListener('mousedown', e => {
     const i = Number(rn.parentNode.dataset.i), r = S.ordem[i];
     if (e.ctrlKey || e.metaKey) { S.sel.has(r.ID) ? S.sel.delete(r.ID) : S.sel.add(r.ID); S.ultSel = i; renderCorpo(); renderStatus(); return; }
     if (e.shiftKey && S.ultSel != null) { const [a, b] = [Math.min(S.ultSel, i), Math.max(S.ultSel, i)]; for (let k = a; k <= b; k++) S.sel.add(S.ordem[k].ID); renderCorpo(); renderStatus(); return; }
-    abrirDetalhes(r);
+    selecionar(i, S.ativo && S.ativo.i === i ? S.ativo.col : colAtual()[0].k, false);
     return;
   }
   const td = e.target.closest('td.c');
@@ -973,7 +974,6 @@ $('#grid').addEventListener('mousedown', e => {
   const i = Number(td.parentNode.dataset.i);
   if (Date.now() - (S.abriuEm || 0) < 500 && S.abriuCel === i + '|' + td.dataset.col) { e.preventDefault(); return; }
   if (S.editando) confirmarEdicao();
-  if (e.target.closest('[data-det]')) { e.preventDefault(); selecionar(i, td.dataset.col, false); abrirDetalhes(S.ordem[i]); return; }
   if (!e.ctrlKey && !e.shiftKey && S.sel.size && !S.sel.has(S.ordem[i].ID) && !S.selFixa) { S.sel.clear(); renderStatus(); }
   const col = colAtual().find(c => c.k === td.dataset.col);
   if (col && col.lista) { e.preventDefault(); selecionar(i, td.dataset.col, false); abrirLista(); return; }
@@ -986,6 +986,7 @@ $('#grid').addEventListener('mousedown', e => {
 $('#grid').addEventListener('contextmenu', e => {
   const td = e.target.closest('tbody td');
   if (!td || !td.parentNode.dataset.i) return;
+  if (!isAdmin()) return;
   e.preventDefault();
   const i = Number(td.parentNode.dataset.i);
   selecionar(i, td.dataset.col || colAtual()[0].k, false);
@@ -1328,7 +1329,7 @@ function abrirResultado(r) {
   if (r.ABA !== 'NC' && (r.ABA !== S.aba || (r.ABA === 'PREV' && assuntoDe(r) !== S.assunto))) { S.rapido = 'todos'; montarRapidos(); abrirAba(r.ABA, r.ABA === 'PREV' ? assuntoDe(r) : null); }
   const i = S.ordem.indexOf(r);
   if (i >= 0) selecionar(i, colAtual()[0].k);
-  abrirDetalhes(r);
+  else toast('Protocolo ' + (r.NSAC || r.CPF) + ' está em ' + nomeAba(r.ABA) + '.', 'aviso');
 }
 const nomeAba = id => { const a = S.abas.find(a => a.id === id); return a ? a.nome : (id === 'NC' ? 'Não classificado' : id); };
 
@@ -1381,11 +1382,10 @@ function renderProd() {
   const admin = isAdmin();
   const c = contar(de, ate, admin ? null : S.user.nome);
   const total = Object.values(c).reduce((s, n) => s + n, 0);
-  const equipe = admin ? 0 : Object.values(contar(de, ate, null)).reduce((s, n) => s + n, 0);
   const dois = n => (n < 10 ? '0' : '') + n;
   const rotulo = (PERIODOS_BAR.find(x => x[0] === S.periodoBar) || PERIODOS_BAR[0])[1] + (S.periodoBar === 'hoje' ? ', ' + hojeBR() : '');
   $('#prod').innerHTML = '<div class="pw-topo"><span class="pw-ico"><i></i><i></i><i></i></span><b>' + (admin ? 'Produção da Equipe' : 'Minha Produção') + '</b>' +
-    (admin ? '' : '<span class="pw-kpi" title="Seus atendimentos no período">TOTAL<b>' + dois(total) + '</b></span><span class="pw-kpi pw-kpi-eq" title="Soma de todas as servidoras no período">' + ico('EQP', '#F2B84B') + 'EQUIPE<b>' + dois(equipe) + '</b></span>') +
+    (admin ? '' : '<span class="pw-kpi" title="Seus atendimentos no período">TOTAL<b>' + dois(total) + '</b></span>') +
     '<span class="pw-div"></span><span class="pw-sub">Atendimentos realizados</span>' +
     '<div class="pw-per"><button id="bPer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>' + esc(rotulo) + '</button>' +
     '<div class="pw-menu" id="perMenu" hidden>' + PERIODOS_BAR.map(x => '<button data-p="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div></div>' +
@@ -1502,7 +1502,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.7</span>';
+  h += '<span class="ver">versão 2.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
