@@ -1588,7 +1588,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.5</span>';
+  h += '<span class="ver">versão 3.6</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1648,16 +1648,18 @@ function abrirColar() {
   if (S.view !== 'grid') abrirAba(S.aba);
   const ops = [
     { modo: 'EMISSAO', rotulo: 'EMISSÃO', cod: '1', cor: '#1F4E79', desc: 'Cada linha vai para a aba do seu Tipo de RENACH (1ª Hab., 2ª Via, Renovação, Adição, Nova Hab. | Reab.)' },
-    { modo: 'PREV', rotulo: 'PREVENTIVO', cod: '2', cor: '#14A6D8', desc: 'Depois de colar, você escolhe o assunto de destino' },
-    { modo: 'DSIM', rotulo: 'DESBLOQUEIO VIA SIM', cod: '3', cor: '#C62828', desc: 'Tudo vai para a aba Desbloqueio via SIM' }
+    { modo: 'PREV', rotulo: 'PREVENTIVO', cod: '2', cor: '#14A6D8', desc: 'Cada linha vai para o seu assunto (A164, CCAB, TRRC,S, Desbloqueio outro Estado, Desbloqueio via SIM) pelo texto da linha' },
+    { modo: 'A164COM', rotulo: 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)', cod: '3', cor: '#C62828', desc: 'Tudo vai para o assunto prioritário do Preventivo' },
+    { modo: 'DSIM', rotulo: 'DESBLOQUEIO VIA SIM (aba)', cod: '4', cor: '#8E2424', desc: 'Tudo vai para a aba Desbloqueio via SIM' }
   ];
-  const sel = { i: S.aba === 'PREV' ? 1 : S.aba === 'DSIM' ? 2 : 0 };
+  const sel = { i: S.aba === 'PREV' ? (S.assunto === S.a164com ? 2 : 1) : S.aba === 'DSIM' ? 3 : 0 };
   const m = modal('COLAR · o que será importado?', '<p class="obs">Escolha o tipo de conteúdo que você vai colar.</p>' + botoesDest(ops, sel.i),
     [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => passoColagem(ops[sel.i]), 0); } }], 600);
   opcoesDest(m, ops, sel, passoColagem);
 }
 function passoColagem(dest) {
-  const txtObs = dest.modo === 'PREV' ? 'Colunas reconhecidas: CPF, RENACH, Nº do protocolo SAC, Servidor, Tratativa, Data e Respondido em lote. Depois de colar, você escolhe o assunto.'
+  const txtObs = dest.modo === 'PREV' ? 'Cole as linhas com o <b>CPF</b> e o <b>tipo</b> (ex.: A164+MBCA+TEVE, CCAB+A164+MBCA+TEVE, TRRC,S, Desbloqueio Outro Estado, Desbloqueio via SIM). Cada linha vai para o seu assunto.'
+    : dest.modo === 'A164COM' ? 'Colunas reconhecidas: CPF, RENACH, Nº do protocolo SAC, Servidor, Tratativa, Data e Respondido em lote. Tudo vai para A164 + MBCA + TEVE (COM NÚMERO DE SAC).'
     : dest.modo === 'DSIM' ? 'Colunas reconhecidas: Protocolo e CPF. Tudo vai para Desbloqueio via SIM.'
     : 'Colunas reconhecidas: Protocolo, CPF e <b>Tipo de RENACH</b>. Cada linha será enviada para a aba do seu tipo.';
   const m = modal('COLAR · ' + dest.rotulo,
@@ -1667,12 +1669,47 @@ function passoColagem(dest) {
     [{ t: 'Voltar', f: async () => { setTimeout(abrirColar, 0); } }, { t: 'Continuar', pri: true, f: async () => { const t = m.querySelector('#colTxt').value; if (!t.trim()) throw new Error('Cole as linhas na caixa antes de continuar.'); setTimeout(() => processar(t), 0); } }], 640);
   const ta = m.querySelector('#colTxt');
   ta.focus();
-  const processar = t => { if (dest.modo === 'PREV') escolherAssunto(t); else previaColar(t, dest.modo); };
+  const processar = t => { if (dest.modo === 'PREV') colagemPrevAuto(t); else if (dest.modo === 'A164COM') colagemPreventivo(t, S.a164com); else previaColar(t, dest.modo); };
   ta.addEventListener('paste', ev => { ev.stopPropagation(); const t = ev.clipboardData.getData('text'); if (!t) return; ev.preventDefault(); m.remove(); processar(t); });
   m.querySelector('#colLer').onclick = async () => {
     try { const t = await navigator.clipboard.readText(); if (!t || !t.trim()) { toast('A área de transferência está vazia.', 'aviso'); return; } m.remove(); processar(t); }
     catch (e) { toast('O navegador não liberou a leitura automática. Use Ctrl+V na caixa.', 'aviso'); ta.focus(); }
   };
+}
+function colagemPrevAuto(txt) {
+  if (!isAdmin()) return;
+  const regs = lerLinhasPrev(txt).map(o => {
+    if (o.CPF && /\s/.test(o.CPF.trim())) { const p = o.CPF.trim().split(/\s+/); o.CPF = p[0]; if (!o.RENACH) o.RENACH = p.slice(1).join(''); }
+    return o;
+  }).filter(o => o.CPF || o.NSAC);
+  if (!regs.length) { toast('Nenhuma linha com CPF foi encontrada.', 'aviso'); return; }
+  carregando(true, 'Analisando ' + regs.length + ' registro(s)…');
+  chamar('inserirPreventivo', { auto: true, linhas: regs, previa: true }).then(p => {
+    carregando(false);
+    const cores = ['#C62828', '#14365C', '#14365C', '#14365C', '#14365C', '#14365C'];
+    const tiles = S.assuntos.map((a, i) => '<div style="--c:' + cores[i] + '"><span>P' + (i + 1) + ' · ' + esc(a) + '</span><b>' + (p.porAssunto[a] || 0) + '</b></div>').join('') +
+      '<div style="--c:#8A95A3"><span>Não identificados</span><b>' + (p.semAssunto || 0) + '</b></div>';
+    const tagDe = t => t === 'Novo' ? 'tag-novo' : t === 'Já cadastrado' ? 'tag-dup' : t === 'Não identificado' ? 'tag-nc' : 'tag-rep';
+    const h = '<div class="resumo resumo-abas" style="grid-template-columns:repeat(4,1fr)">' + tiles + '</div>' +
+      '<div class="resumo"><div style="--c:#14365C"><span>Identificados</span><b>' + regs.length + '</b></div><div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div><div style="--c:#C99A2E"><span>Já cadastrados / repetidos</span><b>' + p.duplicados + '</b></div><div style="--c:#8A95A3"><span>Sem CPF</span><b>' + p.invalidos + '</b></div></div>' +
+      '<p class="obs">Cada linha vai para o assunto do Preventivo indicado pelo texto. O QUE FAZER é preenchido automaticamente.' + (p.semAssunto ? ' Os <b>não identificados</b> também são importados e ficam em Preventivo › <b>Sem assunto</b>, onde você pode movê-los.' : '') + ' Nada é gravado antes da confirmação. Já cadastrados não são duplicados nem alterados.</p>' +
+      '<div class="rolar" style="max-height:280px"><table class="tb"><tr><th>CPF</th><th>Tipo</th><th>Destino</th><th>Situação</th></tr>' +
+      p.linhas.slice(0, 400).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + (l[2] ? 'Preventivo › ' + esc(l[2]) : '<i style="color:var(--sub)">Sem assunto</i>') + '</td><td><span class="tag ' + tagDe(l[3]) + '">' + esc(l[3]) + '</span></td></tr>').join('') + '</table>' +
+      (p.linhas.length > 400 ? '<p class="obs" style="margin-top:6px">Mostrando 400 de ' + p.linhas.length + ' linhas.</p>' : '') + '</div>';
+    modal('Prévia · Preventivo · ' + regs.length + ' linha(s)', h, [{ t: 'Cancelar' }, { t: p.novos ? 'Confirmar importação (' + p.novos + ')' : 'Nada novo para importar', pri: true, f: async () => {
+      if (!p.novos) return;
+      carregando(true, 'Importando…');
+      try {
+        const res = await chamar('inserirPreventivo', { auto: true, linhas: regs });
+        res.registros.forEach(a => mesclar(a));
+        const maior = S.assuntos.slice().sort((x, y) => (res.porAssunto[y] || 0) - (res.porAssunto[x] || 0))[0];
+        abrirAba('PREV', (res.porAssunto[maior] ? maior : S.assunto) || S.a164com);
+        const h2 = '<div class="resumo resumo-abas" style="grid-template-columns:repeat(4,1fr)">' + S.assuntos.map((a, i) => '<div style="--c:' + cores[i] + '"><span>P' + (i + 1) + ' · ' + esc(a) + '</span><b>' + (res.porAssunto[a] || 0) + '</b></div>').join('') + '<div style="--c:#8A95A3"><span>Sem assunto</span><b>' + (res.semAssunto || 0) + '</b></div></div>' +
+          '<p class="obs" style="margin:0"><b>' + res.inseridos + '</b> registro(s) inserido(s)' + (res.duplicados ? ', ' + res.duplicados + ' já existente(s)' : '') + '.</p>';
+        modal('Importação concluída', h2, [{ t: 'OK', pri: true }], 760);
+      } finally { carregando(false); }
+    } }], 920);
+  }).catch(e => { carregando(false); toast(e.message, 'erro'); });
 }
 function escolherAssunto(txt) {
   const n = lerLinhasPrev(txt).filter(o => o.CPF || o.NSAC).length;
@@ -1778,6 +1815,8 @@ function lerLinhasPrev(txt) {
     if (/^cpf/.test(n)) return 'CPF';
     if (/renach/.test(n) && !/tipo/.test(n)) return 'RENACH';
     if (/servidor/.test(n)) return 'SERVIDOR';
+    if (/tipo|assunto|categoria|servico|descri|observa/.test(n)) return 'TIPO';
+    if (/servidor/.test(n)) return 'SERVIDOR';
     if (/tratativa/.test(n)) return 'TRATATIVA';
     if (/^data/.test(n)) return 'DATA';
     if (/respondido|lote/.test(n)) return 'LOTE_RESP';
@@ -1796,6 +1835,7 @@ function lerLinhasPrev(txt) {
     achar('DATA', v => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v));
     achar('CPF', v => /^[\d.\-\s]+$/.test(v) && v.replace(/\D/g, '').length <= 15);
     achar('RENACH', v => /^[A-Z]{0,2}\d{6,11}$/i.test(v.replace(/\s+/g, '')));
+    achar('TIPO', v => /[A-Za-zÀ-ú]/.test(v) && !/^[A-Z]{2,6}\d+$/i.test(v.replace(/\s+/g, '')));
     achar('SERVIDOR', v => S.servidoras.some(n => normTxt(n) === normTxt(v)));
     achar('TRATATIVA', v => S.tratPrev.some(n => normTxt(n) === normTxt(v)));
     achar('LOTE_RESP', v => normTxt(v) === normTxt(S.loteResp));
@@ -2229,6 +2269,16 @@ const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 
   'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR'];
 const EDITAVEIS = ['NSAC', 'CPF', 'RENACH', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
 const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA', 'LOTE_RESP'];
+function assuntoPorTexto(texto, nsac) {
+  const t = norm(texto).replace(/[^A-Z0-9]/g, '');
+  if (!t) return '';
+  if (t.indexOf('CCAB') >= 0) return 'CCAB + A164 + MBCA + TEVE';
+  if (t.indexOf('TRRC') >= 0) return 'TRRC,S + A164';
+  if (t.indexOf('DESBLOQUEIO') >= 0 && (t.indexOf('OUTROESTADO') >= 0 || t.indexOf('OUTRAUF') >= 0)) return 'DESBLOQUEIO OUTRO ESTADO';
+  if (t.indexOf('DESBLOQUEIO') >= 0 && t.indexOf('SIM') >= 0) return 'DESBLOQUEIO VIA SIM';
+  if (t.indexOf('A164') >= 0) return nsac ? 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)' : 'A164 + MBCA + TEVE';
+  return '';
+}
 const temA164 = a => /A164/.test(String(a || ''));
 function normRenach(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); }
 function separarCpfRenach(v) {
@@ -2921,40 +2971,48 @@ function criarBackend(fb, op) {
 
     async inserirPreventivo(d) {
       exigirLogin(true);
-      const assunto = assuntoAtual(String(d.assunto || ''));
-      if (ASSUNTOS.indexOf(assunto) < 0) throw new Error('Assunto inválido.');
+      const auto = !!d.auto;
+      const assuntoFixo = assuntoAtual(String(d.assunto || ''));
+      if (!auto && ASSUNTOS.indexOf(assuntoFixo) < 0) throw new Error('Assunto inválido.');
       const linhas = (d.linhas || []).slice(0, 5000);
+      const porAssunto = {}, previa = [];
+      let semAssunto = 0;
       const { porChave, porSac } = indices();
       const q = agora(), L = lote();
       const novos = {}, vistos = {};
       let duplicados = 0, invalidos = 0;
       const servs = servidoras();
       for (const l of linhas) {
-        const nsac = assunto === A164_COM ? normSac(l.NSAC) : '';
+        const nsac0 = normSac(l.NSAC);
+        const assunto = auto ? assuntoPorTexto(l.TIPO, nsac0) : assuntoFixo;
+        const nsac = assunto === A164_COM ? nsac0 : '';
         const sep = separarCpfRenach(l.CPF);
         const cpf = normCpf(sep.cpf);
         const renach = temA164(assunto) ? normRenach(l.RENACH || sep.renach) : '';
-        if (!nsac && !cpf) { invalidos++; continue; }
+        if (!nsac && !cpf) { invalidos++; previa.push([cpf, String(l.TIPO || ''), assunto, 'Sem CPF']); continue; }
         const serv = servs.find(s => norm(s) === norm(l.SERVIDOR)) || '';
         const trat = TRAT_PREV.find(t => norm(t) === norm(l.TRATATIVA)) || '';
         let data = hoje();
         if (l.DATA) { try { data = validar('DATA', l.DATA) || data; } catch (e) { } }
         const chave = chaveDe(nsac, cpf, assunto);
         const id = chaveParaId(chave);
-        if (vistos[id] || cache[id] || chavesDe(nsac, cpf, assunto).some(c => porChave[c]) || (nsac && porSac[nsac])) { duplicados++; continue; }
+        if (vistos[id] || cache[id] || chavesDe(nsac, cpf, assunto).some(c => porChave[c]) || (nsac && porSac[nsac])) { duplicados++; previa.push([cpf, String(l.TIPO || ''), assunto, vistos[id] ? 'Repetido na colagem' : 'Já cadastrado']); continue; }
         vistos[id] = 1;
+        porAssunto[assunto] = (porAssunto[assunto] || 0) + 1;
+        if (!assunto) semAssunto++;
+        previa.push([cpf, String(l.TIPO || ''), assunto, assunto ? 'Novo' : 'Não identificado']);
         novos[id] = novoRegistro({
           ORD: ordem(q, Object.keys(novos).length + 1),
           ABA: 'PREV', ASSUNTO: assunto, NSAC: nsac, CPF: cpf, SERVIDOR: serv, TRATATIVA: trat,
           RETORNO: trat === 'RETORNO' ? String(l.RETORNO || '').trim().slice(0, 2000) : '', DATA: data, ORIGEM: 'MANUAL', LOTE: L,
           CHAVE: chave, OQF: OQF[assunto] || '', LOTE_RESP: assunto === A164_COM && norm(l.LOTE_RESP) === norm(LOTE_RESP_OPCAO) ? LOTE_RESP_OPCAO : '',
-          TEXTO_ORIGEM: assunto, IMPORTADO_EM: q, RENACH: renach
+          TEXTO_ORIGEM: auto ? String(l.TIPO || '').trim().slice(0, 300) : assunto, IMPORTADO_EM: q, RENACH: renach
         });
       }
-      if (d.previa) return { previa: true, novos: Object.keys(novos).length, duplicados: duplicados, invalidos: invalidos };
+      if (d.previa) return { previa: true, novos: Object.keys(novos).length, duplicados: duplicados, invalidos: invalidos, porAssunto: porAssunto, semAssunto: semAssunto, linhas: previa.slice(0, 3000) };
       const g = await gravarNovos(novos);
       if (g.gravados) await fb.update(R('meta'), { ultimoLote: L }).catch(() => {});
-      return { inseridos: g.gravados, duplicados: duplicados + g.falhas.length, invalidos: invalidos, registros: Object.keys(novos).filter(id => cache[id]).map(id => arr(id, cache[id])) };
+      return { inseridos: g.gravados, duplicados: duplicados + g.falhas.length, invalidos: invalidos, porAssunto: porAssunto, semAssunto: semAssunto, registros: Object.keys(novos).filter(id => cache[id]).map(id => arr(id, cache[id])) };
     },
 
     async classificar(d) {
