@@ -275,7 +275,11 @@ button{cursor:pointer}
 #prod .pw-total b{font-size:26px}
 #prod .pw-topo{padding:8px 16px}
 #prod.pw{padding-bottom:11px}
-#prod.pw.pw-serv .pw-tiles{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.1fr) minmax(0,1.1fr)}
+#prod.pw.pw-serv .pw-tiles{grid-template-columns:repeat(7,minmax(0,1fr))}
+.pw-kpi{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;background:#0F2C4F;border:1px solid rgba(255,255,255,.22);color:#DCE8F6;font-size:11.5px;font-weight:700;letter-spacing:.8px}
+.pw-kpi b{color:#fff;font-size:19px;font-weight:800;letter-spacing:.3px}
+.pw-kpi svg{width:16px;height:16px}
+.pw-kpi-eq{background:rgba(255,255,255,.08);border-color:rgba(242,184,75,.65)}
 #prod .pw-equipe{background:linear-gradient(180deg,#24507F,#2C5E92);border-bottom-color:#F2B84B}
 .cmenu{position:fixed;z-index:70;background:#fff;border:1px solid #A9B6C5;border-radius:5px;box-shadow:0 8px 22px rgba(20,54,92,.22);min-width:230px;padding:4px 0;font-size:12.5px;max-height:80vh;overflow:auto}
 .cmenu .it{padding:6px 14px;cursor:pointer;white-space:nowrap}
@@ -692,23 +696,24 @@ const COLS = {
   NSACP: { k: 'NSAC', t: 'Nº DO PROTOCOLO SAC', w: 182 },
   NSACD: { k: 'NSAC', t: 'Nº DO PROTOCOLO SAC', w: 182, link: true },
   CPF: { k: 'CPF', t: 'CPF', w: 118 },
+  CPFA: { k: 'CPF', t: 'CPF', w: 168 },
   SERV: { k: 'SERVIDOR', t: 'SERVIDOR', w: 122, lista: true },
   TRAT: { k: 'TRATATIVA', t: 'TRATATIVA', w: 250, lista: true, esq: true },
-  TRATP: { k: 'TRATATIVA', t: 'TRATATIVA', w: 300, lista: true, esq: true },
+  TRATP: { k: 'TRATATIVA', t: 'TRATATIVA', w: 220, lista: true, esq: true },
   RET: { k: 'RETORNO', t: 'RETORNO / DESCRIÇÃO', w: 0, esq: true },
   DATA: { k: 'DATA', t: 'DATA', w: 98 },
   OBS: { k: 'OBSERVACOES', t: 'OBSERVAÇÕES', w: 0, esq: true },
   OQF: { k: 'OQF', t: 'O QUE FAZER', w: 0, ro: true, esq: true },
-  LOTE: { k: 'LOTE_RESP', t: 'RESPONDIDO EM LOTE', w: 196, lista: true },
-  HORA: { k: 'HORA_TRAT', t: 'TRATADO EM', w: 208, ro: true },
+  LOTE: { k: 'LOTE_RESP', t: 'RESPONDIDO EM LOTE', w: 188, lista: true },
+  HORA: { k: 'HORA_TRAT', t: 'TRATADO EM', w: 190, ro: true },
   STATUS: { k: 'STATUS', t: 'STATUS', w: 112, lista: true }
 };
 function colunasDe(aba, assunto) {
   const adm = isAdmin();
   const hora = adm ? [COLS.HORA] : [];
   if (aba === 'PREV') {
-    const c = [COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
-    if (assunto === S.a164com) { c.push(COLS.NSACP); if (adm) c.push(COLS.LOTE); }
+    const c = [/A164/.test(assunto || '') ? COLS.CPFA : COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
+    if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE);
     return c;
   }
   if (aba === 'DSIM') return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, [COLS.OBS, COLS.STATUS]);
@@ -848,7 +853,7 @@ function renderCab() {
   const cols = colAtual();
   const f = S.filtros[chaveVista()] || {};
   const so = S.ordenacao[chaveVista()];
-  const total = 66 + cols.reduce((s, c) => s + (c.w || 260), 0);
+  const total = 66 + cols.reduce((s, c) => s + (c.w || 220), 0);
   $('#grid').style.width = 'max(100%, ' + total + 'px)';
   $('#grid colgroup').innerHTML = '<col style="width:66px">' + cols.map(c => '<col' + (c.w ? ' style="width:' + c.w + 'px"' : '') + '>').join('');
   $('#grid thead').innerHTML =
@@ -1333,7 +1338,7 @@ async function abrirDetalhes(r) {
     campo('Nº do SAC', r.NSAC) + campo('CPF', r.CPF) + (ehA164(r) ? campo('RENACH', r.RENACH) : '') + campo('Tipo Renach / origem', r.TEXTO_ORIGEM) +
     campo('Categoria', nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + campo('Servidor', r.SERVIDOR) + campo('Tratativa', r.TRATATIVA) +
     campo('Descrição do retorno', r.TRATATIVA === 'RETORNO' ? r.RETORNO : '') + campo('Data', r.DATA) + (r.ABA === 'PREV' ? '' : campo('Status', valorDe(r, 'STATUS'))) +
-    (r.ABA === 'PREV' ? campo('O que fazer', valorDe(r, 'OQF')) + (isAdmin() && r.ASSUNTO === S.a164com ? campo('Respondido em lote', r.LOTE_RESP) : '') : campo('Observações', r.OBSERVACOES)) +
+    (r.ABA === 'PREV' ? campo('O que fazer', valorDe(r, 'OQF')) + (r.ASSUNTO === S.a164com ? campo('Respondido em lote', r.LOTE_RESP) : '') : campo('Observações', r.OBSERVACOES)) +
     (isAdmin() ? campo('Tratado em', valorDe(r, 'HORA_TRAT')) + campo('Incluído em', (r.CRIADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + campo('Última alteração', (r.ATUALIZADO_POR ? r.ATUALIZADO_POR + ' · ' : '') + (r.ATUALIZADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) : '') +
     '</div>' + (isAdmin() ? '<div class="sec" style="margin:0"><h3>Histórico de alterações</h3><div class="cnt rolar" id="detHist"><p class="obs">Carregando…</p></div></div>' : '');
   modal('Protocolo ' + (r.NSAC || r.CPF), h, [{ t: 'Fechar', pri: true }], 760);
@@ -1379,12 +1384,13 @@ function renderProd() {
   const equipe = admin ? 0 : Object.values(contar(de, ate, null)).reduce((s, n) => s + n, 0);
   const dois = n => (n < 10 ? '0' : '') + n;
   const rotulo = (PERIODOS_BAR.find(x => x[0] === S.periodoBar) || PERIODOS_BAR[0])[1] + (S.periodoBar === 'hoje' ? ', ' + hojeBR() : '');
-  $('#prod').innerHTML = '<div class="pw-topo"><span class="pw-ico"><i></i><i></i><i></i></span><b>' + (admin ? 'Produção da Equipe' : 'Minha Produção') + '</b><span class="pw-div"></span><span class="pw-sub">Atendimentos realizados</span>' +
+  $('#prod').innerHTML = '<div class="pw-topo"><span class="pw-ico"><i></i><i></i><i></i></span><b>' + (admin ? 'Produção da Equipe' : 'Minha Produção') + '</b>' +
+    (admin ? '' : '<span class="pw-kpi" title="Seus atendimentos no período">TOTAL<b>' + dois(total) + '</b></span><span class="pw-kpi pw-kpi-eq" title="Soma de todas as servidoras no período">' + ico('EQP', '#F2B84B') + 'EQUIPE<b>' + dois(equipe) + '</b></span>') +
+    '<span class="pw-div"></span><span class="pw-sub">Atendimentos realizados</span>' +
     '<div class="pw-per"><button id="bPer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>' + esc(rotulo) + '</button>' +
     '<div class="pw-menu" id="perMenu" hidden>' + PERIODOS_BAR.map(x => '<button data-p="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div></div>' +
     '<div class="pw-tiles">' + S.abas.map(a => '<div class="pw-t" style="--c:' + a.cor + '" title="' + esc(a.nome) + '">' + ico(a.id, a.cor) + '<span>' + esc(a.curto) + '</span><b>' + dois(c[a.id]) + '</b></div>').join('') +
-    '<div class="pw-t pw-total">' + ico('TOT', '#fff') + '<span>' + (admin ? 'TOTAL' : 'MEU TOTAL') + '</span><b>' + dois(total) + '</b></div>' +
-    (admin ? '' : '<div class="pw-t pw-total pw-equipe" title="Soma de todas as servidoras no período">' + ico('EQP', '#fff') + '<span>EQUIPE</span><b>' + dois(equipe) + '</b></div>') + '</div>';
+    (admin ? '<div class="pw-t pw-total">' + ico('TOT', '#fff') + '<span>TOTAL</span><b>' + dois(total) + '</b></div>' : '') + '</div>';
   $('#prod').classList.toggle('pw-serv', !admin);
 }
 $('#prod').addEventListener('click', e => {
@@ -1496,7 +1502,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.6</span>';
+  h += '<span class="ver">versão 2.7</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
