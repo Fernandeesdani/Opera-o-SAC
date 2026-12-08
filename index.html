@@ -308,7 +308,10 @@ body{background:#F4F6FA}
 #grid{font-size:13px}
 #grid th,#grid td{padding:0 12px;border-right:0;border-bottom:1px solid #E8EDF3}
 #grid thead tr.cab th{top:0;background:#1F4A78;color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;height:36px;line-height:35px;text-align:left;border-color:#1F4A78;padding-right:26px}
-#grid thead tr.cab th .fbtn{top:10px;right:6px;border-radius:3px;border-color:#7F9DBF}
+#grid thead tr.cab th{padding-right:10px;border-right:1px solid #335F8E}
+#grid thead tr.cab th .tt{vertical-align:middle}
+#grid thead tr.cab th .fbtn{position:static;display:inline-grid;vertical-align:middle;margin-left:8px;border-radius:3px;border-color:#7F9DBF}
+#grid thead tr.cab th:last-child{border-right:0}
 #grid th.rn,#grid td.rn{background:#FAFBFD;color:#A0ABB9;border-right:1px solid #EEF2F6}
 #grid thead tr.cab th.rn{background:#1F4A78;color:#9DB5CF;text-align:center;padding:0}
 #grid tbody tr td.c{text-align:left}
@@ -805,7 +808,7 @@ function renderCab() {
   $('#grid thead').innerHTML =
     '<tr class="cab"><th class="rn">#</th>' + cols.map(c => {
       const on = f[c.k] || (so && so.col === c.k);
-      return '<th title="' + esc(c.t) + '">' + esc(c.t) + '<button class="fbtn' + (on ? ' on' : '') + '" data-col="' + c.k + '" title="Filtrar / classificar">' + (f[c.k] ? ICO_FUNIL : ICO_FILTRO) + '</button></th>';
+      return '<th title="' + esc(c.t) + '"><span class="tt">' + esc(c.t) + '</span><button class="fbtn' + (on ? ' on' : '') + '" data-col="' + c.k + '" title="Filtrar / classificar">' + (f[c.k] ? ICO_FUNIL : ICO_FILTRO) + '</button></th>';
     }).join('') + '</tr>';
 }
 function celula(r, c) {
@@ -896,8 +899,8 @@ $('#grid').addEventListener('mousedown', e => {
   }
   const td = e.target.closest('td.c');
   if (!td || e.button !== 0) return;
-  if (Date.now() - (S.abriuEm || 0) < 500) { e.preventDefault(); return; }
   const i = Number(td.parentNode.dataset.i);
+  if (Date.now() - (S.abriuEm || 0) < 500 && S.abriuCel === i + '|' + td.dataset.col) { e.preventDefault(); return; }
   if (S.editando) confirmarEdicao();
   if (e.target.closest('[data-det]')) { e.preventDefault(); selecionar(i, td.dataset.col, false); abrirDetalhes(S.ordem[i]); return; }
   if (!e.ctrlKey && !e.shiftKey && S.sel.size && !S.sel.has(S.ordem[i].ID)) { S.sel.clear(); renderStatus(); }
@@ -937,7 +940,7 @@ function iniciarEdicao(textoInicial) {
   inp.value = textoInicial != null ? textoInicial : (r[col.k] || '');
   if (col.k === 'DATA') inp.placeholder = 'DD/MM/AAAA';
   w.appendChild(inp);
-  S.abriuEm = Date.now();
+  S.abriuEm = Date.now(); S.abriuCel = S.ativo ? S.ativo.i + '|' + S.ativo.col : '';
   S.editando = { inp: inp, r: r, campo: col.k };
   inp.focus();
   if (textoInicial == null) inp.select();
@@ -977,7 +980,7 @@ function abrirLista() {
   el.style.minWidth = Math.max(rc.width, 180) + 'px';
   if (window.innerHeight - rc.bottom < 230) el.style.bottom = (window.innerHeight - rc.top) + 'px'; else el.style.top = rc.bottom + 'px';
   document.body.appendChild(el);
-  S.abriuEm = Date.now();
+  S.abriuEm = Date.now(); S.abriuCel = S.ativo ? S.ativo.i + '|' + S.ativo.col : '';
   let hl = Math.max(0, ops.indexOf(valorDe(r, campo)));
   const desenhar = () => {
     el.innerHTML = ops.map((o, k) => '<div class="op' + (o ? '' : ' vz') + (bloqueada(o) ? ' off' : '') + (k === hl ? ' hl' : '') + '" data-k="' + k + '"' + (bloqueada(o) ? ' title="Somente o administrador atribui a outra servidora"' : '') + '>' + (o ? esc(o) : '(em branco)') + '</div>').join('');
@@ -1033,7 +1036,7 @@ function abrirRetorno(alvos, td) {
   if (window.innerHeight - rc.bottom < 170) el.style.bottom = (window.innerHeight - rc.top) + 'px'; else el.style.top = rc.bottom + 'px';
   el.innerHTML = '<b>Descrição do retorno' + (alvos.length > 1 ? ' · ' + alvos.length + ' linhas' : '') + '</b><textarea placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="rod"><button class="btn btn-sm" data-a="c">Cancelar</button><button class="btn-pri btn-sm" data-a="s">Salvar</button></div>';
   document.body.appendChild(el);
-  S.abriuEm = Date.now();
+  S.abriuEm = Date.now(); S.abriuCel = S.ativo ? S.ativo.i + '|' + S.ativo.col : '';
   const ta = el.querySelector('textarea');
   ta.value = r.TRATATIVA === 'RETORNO' ? (r.RETORNO || '') : '';
   ta.focus();
@@ -1329,7 +1332,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.1</span>';
+  h += '<span class="ver">versão 2.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
