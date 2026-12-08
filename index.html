@@ -648,7 +648,7 @@ function mesclar(arr) {
   S.reg.push(o); S.porId[o.ID] = o;
   return o;
 }
-function naVista(o) { return !o.ARQ && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
+function naVista(o) { return !o.ARQ && !o.EXCL && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
 function aplicarRemoto(lista) {
   if (!S.user) return;
   let novos = 0, entrou = 0;
@@ -804,7 +804,7 @@ $('#bMeus').addEventListener('click', () => {
 });
 function montarAbas() {
   const cont = {};
-  S.reg.forEach(r => { if (!r.ARQ && !r.TRATATIVA && !concluido(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
+  S.reg.forEach(r => { if (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
   $('#abas').innerHTML = S.abas.map(a => '<button class="aba' + (S.view === 'grid' && S.aba === a.id ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (cont[a.id] || 0) + ' sem tratativa">' +
     esc(a.nome) + (cont[a.id] ? '<span class="n">' + cont[a.id] + '</span>' : '') + '</button>').join('');
 }
@@ -832,11 +832,12 @@ function atualizarTudo(cabecalho) {
     renderCorpo();
     renderProd();
   } else if ($('#prodBox')) renderProducao();
+  else if ($('#exclBox') && !(document.activeElement && document.activeElement.id === 'exBusca')) renderExcluidos();
   renderStatus();
 }
 
 function renderSubabas() {
-  const prev = S.reg.filter(r => r.ABA === 'PREV' && !r.ARQ);
+  const prev = S.reg.filter(r => r.ABA === 'PREV' && !r.ARQ && !r.EXCL);
   const pend = {};
   prev.forEach(r => { if (!concluido(r)) { const a = assuntoDe(r); pend[a] = (pend[a] || 0) + 1; } });
   const np = pend[S.a164com] || 0;
@@ -1337,6 +1338,7 @@ function abrirResultado(r) {
   if (!r) return;
   if (r.ABA !== 'NC' && (r.ABA !== S.aba || (r.ABA === 'PREV' && assuntoDe(r) !== S.assunto))) { S.rapido = 'todos'; montarRapidos(); abrirAba(r.ABA, r.ABA === 'PREV' ? assuntoDe(r) : null); }
   const i = S.ordem.indexOf(r);
+  if (r.EXCL) { toast('Protocolo ' + (r.NSAC || r.CPF) + ' foi excluído em ' + r.EXCL + '.' + (isAdmin() ? ' Veja em Configurações › Excluídos.' : ''), 'aviso', 7000); return; }
   if (r.ARQ) { toast('Protocolo ' + (r.NSAC || r.CPF) + ' foi arquivado em ' + r.ARQ + ' (' + nomeAba(r.ABA) + ').' + (isAdmin() ? ' Para trazer de volta, use "Limpar concluídos" › Restaurar arquivados.' : ''), 'aviso', 7000); return; }
   if (i >= 0) selecionar(i, colAtual()[0].k);
   else toast('Protocolo ' + (r.NSAC || r.CPF) + ' está em ' + nomeAba(r.ABA) + '.', 'aviso');
@@ -1360,7 +1362,7 @@ async function abrirDetalhes(r) {
     if (box) box.innerHTML = hs.length ? '<table class="tb"><tr><th>Quando</th><th>Quem</th><th>Campo</th><th>Antes</th><th>Depois</th></tr>' + hs.map(x => '<tr><td>' + esc(String(x[0]).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td>' + esc(x[1]) + '</td><td>' + esc(nomeCampo(x[2])) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[4]) + '</td></tr>').join('') + '</table>' : '<p class="obs" style="margin:0">Nenhuma alteração registrada desde a inclusão.</p>';
   } catch (e) { const box = $('#detHist'); if (box) box.innerHTML = '<p class="obs">' + esc(e.message) + '</p>'; }
 }
-const NOMES_CAMPO = { NSAC: 'Nº do SAC', CPF: 'CPF', RENACH: 'RENACH', SERVIDOR: 'Servidor', TRATATIVA: 'Tratativa', RETORNO: 'Retorno / descrição', DATA: 'Data', OBSERVACOES: 'Observações', STATUS: 'Status', LOTE_RESP: 'Respondido em lote', ABA: 'Aba', ASSUNTO: 'Assunto' };
+const NOMES_CAMPO = { EXCLUSAO: 'Exclusão', ARQUIVO: 'Limpeza de concluídos', NSAC: 'Nº do SAC', CPF: 'CPF', RENACH: 'RENACH', SERVIDOR: 'Servidor', TRATATIVA: 'Tratativa', RETORNO: 'Retorno / descrição', DATA: 'Data', OBSERVACOES: 'Observações', STATUS: 'Status', LOTE_RESP: 'Respondido em lote', ABA: 'Aba', ASSUNTO: 'Assunto' };
 const nomeCampo = c => NOMES_CAMPO[c] || c;
 
 function contar(de, ate, nome) {
@@ -1510,8 +1512,8 @@ function cliqueSelBar(e) {
     return;
   }
   if (l === 'excluir' && isAdmin()) {
-    modal('Excluir registros', '<p>Excluir <b>' + alvos.length + '</b> registro(s)? Eles saem das planilhas e da produtividade, mas ficam guardados na lixeira e podem ser restaurados em Histórico e backup.</p>',
-      [{ t: 'Cancelar' }, { t: 'Excluir', pri: true, f: async () => { await emSequencia(alvos, r => chamar('excluirLinha', { id: r.ID }), 'excluído(s)'); S.sel.clear(); refiltrar(); atualizarTudo(false); } }]);
+    modal('Excluir registros', '<p>Excluir <b>' + alvos.length + '</b> registro(s)? ' + TXT_EXCL + '</p>',
+      [{ t: 'Cancelar' }, { t: 'Excluir', pri: true, f: async () => { const res = await chamar('excluir', { ids: alvos.map(r => r.ID) }); res.registros.forEach(a => mesclar(a)); S.sel.clear(); refiltrar(); atualizarTudo(false); toast(res.n + ' registro(s) excluído(s).', 'ok'); } }]);
   }
 }
 function acaoCampoLote(alvos, campo, v) {
@@ -1551,7 +1553,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.1</span>';
+  h += '<span class="ver">versão 3.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1563,6 +1565,7 @@ $('#status').addEventListener('click', e => {
   refiltrar(); atualizarTudo(true);
 });
 
+const TXT_EXCL = 'O registro sai das planilhas para todos os perfis, mas <b>continua contando na produção do dia em que foi tratado</b> e fica guardado em <b>Configurações › Excluídos</b>, onde pode ser consultado e restaurado.';
 function menuLinha(r, x, y) {
   fecharFlutuantes();
   const el = document.createElement('div');
@@ -1571,7 +1574,7 @@ function menuLinha(r, x, y) {
   if (isAdmin()) {
     h += '<div class="tit">Mover para</div>' + S.abas.filter(a => a.id !== 'PREV' && a.id !== r.ABA).map(a => '<div class="it" data-mover="' + a.id + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + a.cor + ';margin-right:8px"></span>' + esc(a.nome) + '</div>').join('') +
       S.assuntos.filter(a => !(r.ABA === 'PREV' && assuntoDe(r) === a)).map(a => '<div class="it" data-mover="PREV" data-as="' + esc(a) + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#14A6D8;margin-right:8px"></span>Preventivo › ' + esc(a) + '</div>').join('') +
-      '<div class="tit"></div><div class="it" data-a="excluir" style="color:#C62828">Excluir linha (vai para a lixeira)</div>';
+      '<div class="tit"></div><div class="it" data-a="excluir" style="color:#C62828">Excluir linha</div>';
   }
   el.innerHTML = h;
   el.style.left = Math.min(x, window.innerWidth - 330) + 'px';
@@ -1588,8 +1591,8 @@ function menuLinha(r, x, y) {
         mesclar(res.registro); refiltrar(); atualizarTudo(false);
         toast('Movido para ' + nomeAba(it.dataset.mover) + (it.dataset.as ? ' › ' + it.dataset.as : '') + '.', 'ok');
       } else if (it.dataset.a === 'excluir') {
-        modal('Excluir linha', '<p>Excluir <b>' + esc(r.NSAC || r.CPF) + '</b>? Ele sai das planilhas e da produtividade, mas fica guardado na lixeira e pode ser restaurado em Histórico e backup.</p>',
-          [{ t: 'Cancelar' }, { t: 'Excluir', pri: true, f: async () => { const res = await chamar('excluirLinha', { id: r.ID }); mesclar(res.registro); atualizarTudo(false); toast('Linha enviada para a lixeira.', 'ok'); } }]);
+        modal('Excluir linha', '<p>Excluir <b>' + esc(r.NSAC || r.CPF) + '</b>? ' + TXT_EXCL + '</p>',
+          [{ t: 'Cancelar' }, { t: 'Excluir', pri: true, f: async () => { const res = await chamar('excluirLinha', { id: r.ID }); mesclar(res.registro); refiltrar(); atualizarTudo(false); toast('Registro excluído. Ele está em Configurações › Excluídos.', 'ok'); } }]);
       }
     } catch (err) { toast(err.message, 'erro'); }
   });
@@ -1703,14 +1706,14 @@ async function importar(itens, modo) {
 function renderNC() {
   const b = $('#bNC');
   if (!isAdmin()) { b.hidden = true; return; }
-  const n = S.reg.filter(r => r.ABA === 'NC').length;
+  const n = S.reg.filter(r => r.ABA === 'NC' && !r.EXCL).length;
   b.hidden = !n;
   b.textContent = n + (n === 1 ? ' não classificado' : ' não classificados');
 }
 $('#bNC').onclick = () => abrirNaoClassificados();
 function abrirNaoClassificados() {
   if (!isAdmin()) return;
-  const nc = S.reg.filter(r => r.ABA === 'NC');
+  const nc = S.reg.filter(r => r.ABA === 'NC' && !r.EXCL);
   if (!nc.length) { toast('Não há registros não classificados.', 'ok'); return; }
   const grupos = {};
   nc.forEach(r => { const t = r.TEXTO_ORIGEM || ''; (grupos[t] = grupos[t] || []).push(r); });
@@ -1854,7 +1857,7 @@ async function abrirConfig() {
 function renderConfig() {
   const A = S.admin;
   let h = '<div class="pagina"><div class="topo-pag"><button class="btn" data-acao="voltar">‹ Voltar à planilha</button><h2>Configurações</h2>' +
-    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button></div></div>';
+    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button></div></div>';
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidora</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
@@ -1867,6 +1870,8 @@ function renderConfig() {
     h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login da servidora deve ser igual ao nome desta lista.</p>' +
       '<div class="chips">' + A.servidoras.map((n, i) => '<span class="chip">' + esc(n) + '<button data-acao="remServ" data-i="' + i + '" title="Remover">×</button></span>').join('') + '</div>' +
       '<div class="lin"><input type="text" id="novoServ" placeholder="Novo nome" style="width:200px"><button class="btn" data-acao="addServ">Adicionar nome</button></div></div></div>';
+  } else if (S.cfgAba === 'excluidos') {
+    h += '<div class="sec"><h3>Histórico de excluídos</h3><div class="cnt" id="exclBox"></div></div>';
   } else {
     h += '<div class="sec"><h3>Produção geral da equipe</h3><div class="cnt" id="prodBox"></div></div>';
     h += '<div class="sec"><h3>Regras de contabilização</h3><div class="cnt"><p class="obs">Um atendimento conta uma única vez, na data da primeira tratativa, para a servidora atribuída. Protocolos apenas importados não contam. Trocar a tratativa depois (por exemplo, de ATUALIZADO para RETORNO) não gera nova contagem. Marque as tratativas que contam como produção:</p><div class="cont">' +
@@ -1876,6 +1881,43 @@ function renderConfig() {
   h += '</div>';
   $('#vCfg').innerHTML = h;
   if (S.cfgAba === 'producao') renderProducao();
+  if (S.cfgAba === 'excluidos') renderExcluidos();
+}
+function renderExcluidos() {
+  const box = $('#exclBox');
+  if (!box) return;
+  S.exclSel = S.exclSel || new Set();
+  const f = S.exclFiltro || { t: '', aba: '' };
+  const b = normTxt(f.t).replace(/[.\-\s]/g, '');
+  const todos = S.reg.filter(r => r.EXCL).sort((x, y) => String(y.EXCL_EM).localeCompare(String(x.EXCL_EM)));
+  const lista = todos.filter(r => (!f.aba || r.ABA === f.aba) && (!b || normTxt([r.NSAC, r.CPF, r.SERVIDOR, r.EXCL_POR, r.TRATATIVA].join(' ')).replace(/[.\-\s]/g, '').indexOf(b) >= 0));
+  [...S.exclSel].forEach(id => { if (!S.porId[id] || !S.porId[id].EXCL) S.exclSel.delete(id); });
+  const contam = lista.filter(r => r.TRATATIVA && r.SERVIDOR && S.contam.indexOf(r.TRATATIVA) >= 0).length;
+  const fmt = v => esc(String(v || '').replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/, '$3/$2/$1 $4'));
+  let h = '<p class="obs">Registros excluídos das planilhas. Eles <b>continuam contando na produção</b> do dia em que foram tratados e podem ser restaurados para a planilha de origem.</p>' +
+    '<div class="lin" style="margin:0 0 10px"><input type="text" id="exBusca" placeholder="Filtrar por Nº do SAC, CPF, servidora ou quem excluiu" value="' + esc(f.t) + '" style="width:380px">' +
+    '<select id="exAba"><option value="">Todas as abas</option>' + S.abas.concat([{ id: 'NC', nome: 'Não classificado' }]).map(a => '<option value="' + a.id + '"' + (f.aba === a.id ? ' selected' : '') + '>' + esc(a.nome) + '</option>').join('') + '</select>' +
+    '<span class="obs" style="margin:0 0 0 6px">' + lista.length + ' de ' + todos.length + ' excluído(s) · ' + contam + ' contando na produção</span>' +
+    '<span class="esp" style="flex:1"></span><button class="btn-pri" id="exRest"' + (S.exclSel.size ? '' : ' disabled') + '>Restaurar selecionados' + (S.exclSel.size ? ' (' + S.exclSel.size + ')' : '') + '</button></div>';
+  h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidora</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' +
+    lista.slice(0, 2000).map(r => '<tr><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + esc(r.NSAC || '—') + '</b></td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
+    : '<p class="obs">Nenhum registro excluído' + (todos.length ? ' com esse filtro.' : '.') + '</p>';
+  box.innerHTML = h;
+  const bu = box.querySelector('#exBusca');
+  let t; bu.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { S.exclFiltro = { t: bu.value, aba: f.aba }; renderExcluidos(); const n = $('#exBusca'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
+  box.querySelector('#exAba').onchange = e => { S.exclFiltro = { t: f.t, aba: e.target.value }; renderExcluidos(); };
+  const tod = box.querySelector('#exTodos');
+  if (tod) tod.onchange = () => { lista.forEach(r => tod.checked ? S.exclSel.add(r.ID) : S.exclSel.delete(r.ID)); renderExcluidos(); };
+  box.querySelectorAll('[data-ex]').forEach(c => c.onchange = () => { c.checked ? S.exclSel.add(c.dataset.ex) : S.exclSel.delete(c.dataset.ex); renderExcluidos(); });
+  box.querySelector('#exRest').onclick = () => {
+    const ids = [...S.exclSel];
+    if (!ids.length) return;
+    modal('Restaurar registros', '<p>Restaurar <b>' + ids.length + '</b> registro(s)? Eles voltam para a planilha de origem com todas as informações.</p>', [{ t: 'Cancelar' }, { t: 'Restaurar', pri: true, f: async () => {
+      const res = await chamar('restaurarExcluidos', { ids: ids });
+      res.registros.forEach(a => mesclar(a)); S.exclSel.clear(); refiltrar(); renderExcluidos(); renderNC(); montarAbas();
+      toast(res.n + ' registro(s) restaurado(s).', 'ok');
+    } }]);
+  };
 }
 function renderProducao() {
   const box = $('#prodBox');
@@ -2014,7 +2056,7 @@ function irPara(aba, nome, per) {
 
 async function abrirHistorico() {
   if (!isAdmin()) return;
-  const h = '<div class="seg" style="display:inline-flex;margin-bottom:12px"><button data-h="alt" class="on">Alterações</button><button data-h="lix">Lixeira</button><button data-h="bkp">Backup</button></div><div id="histBox"></div>';
+  const h = '<div class="seg" style="display:inline-flex;margin-bottom:12px"><button data-h="alt" class="on">Alterações</button><button data-h="bkp">Backup</button></div><div id="histBox"></div>';
   const m = modal('Histórico e backup', h, [{ t: 'Fechar', pri: true }], 920);
   const box = m.querySelector('#histBox');
   const aba = async qual => {
@@ -2143,7 +2185,7 @@ const REGRAS_PADRAO = [
   ['PREVENTIVO', 'Preventivo', '']
 ];
 const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
-  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ'];
+  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR'];
 const EDITAVEIS = ['NSAC', 'CPF', 'RENACH', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
 const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA', 'LOTE_RESP'];
 const temA164 = a => /A164/.test(String(a || ''));
@@ -2414,6 +2456,21 @@ function criarBackend(fb, op) {
       horas[id] = { QUANDO: Date.now(), USUARIO: eu.nome, TRATATIVA: v.TRATATIVA };
     } catch (e) { console.warn('horário da tratativa', e); }
   }
+  async function migrarLixeira() {
+    if (!isAdmin() || meta.exclMigrado) return;
+    const upd = {};
+    Object.keys(cache).forEach(id => {
+      const r = cache[id];
+      if (r.ABA !== LIXEIRA) return;
+      const aba = abaId(r.ABA_ANTERIOR) || 'NC', em = String(r.ATUALIZADO_EM || agora());
+      const dia = /^\d{4}-\d{2}-\d{2}/.test(em) ? em.slice(8, 10) + '/' + em.slice(5, 7) + '/' + em.slice(0, 4) : hoje();
+      const mud = { ABA: aba, EXCL: dia, EXCL_EM: em, EXCL_POR: String(r.ATUALIZADO_POR || '') };
+      Object.keys(mud).forEach(k => { upd['registros/' + id + '/' + k] = mud[k]; });
+      cache[id] = Object.assign({}, r, mud);
+    });
+    upd['meta/exclMigrado'] = true;
+    try { await fb.update(R(''), upd); meta.exclMigrado = true; } catch (e) { console.warn('migração da lixeira', e); }
+  }
   async function ocultarHorasAntigas() {
     if (!isAdmin() || meta.horaOculta) return;
     const upd = {};
@@ -2556,7 +2613,7 @@ function criarBackend(fb, op) {
       const [c, u, rg, mt] = await Promise.all([fb.get(R('config')), fb.get(R('usuarios')), fb.get(R('registros')), fb.get(R('meta'))]);
       config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; meta = mt.val() || {};
       try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; }
-      if (isAdmin()) await ocultarHorasAntigas();
+      if (isAdmin()) { await migrarLixeira(); await ocultarHorasAntigas(); }
       ouvir();
       return {
         usuario: pub(), abas: ABAS, tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
@@ -2573,6 +2630,7 @@ function criarBackend(fb, op) {
       if (EDITAVEIS.indexOf(campo) < 0) throw new Error('Campo não editável.');
       const base = cache[d.id];
       if (!base || base.ABA === LIXEIRA) throw new Error('Registro não encontrado (pode ter sido excluído).');
+      if (base.EXCL) throw new Error('Este registro foi excluído. Restaure-o em Configurações › Excluídos para alterá-lo.');
       if (SO_ADMIN.indexOf(campo) >= 0 && !isAdmin()) throw new Error(motivoBloqueio(base, campo, d.valor) || 'Acesso restrito ao administrador.');
       if (campo === 'RENACH' && !(base.ABA === 'PREV' && temA164(assuntoAtual(base.ASSUNTO)))) throw new Error('O RENACH é usado somente nas planilhas A164.');
       const valor = validar(campo, d.valor, base);
@@ -2641,7 +2699,7 @@ function criarBackend(fb, op) {
     async arquivar(d) {
       exigirLogin(true);
       const voltar = !!d.restaurar;
-      const ids = (d.ids || []).filter(id => cache[id] && cache[id].ABA !== LIXEIRA && (voltar ? !!cache[id].ARQ : !cache[id].ARQ));
+      const ids = (d.ids || []).filter(id => cache[id] && cache[id].ABA !== LIXEIRA && !cache[id].EXCL && (voltar ? !!cache[id].ARQ : !cache[id].ARQ));
       if (!ids.length) return { n: 0, registros: [] };
       const marca = voltar ? '' : hoje(), q = agora();
       for (let i = 0; i < ids.length; i += 400) {
@@ -2658,33 +2716,57 @@ function criarBackend(fb, op) {
     },
 
     async excluirLinha(d) {
+      const r = await A.excluir({ ids: [d.id] });
+      if (!r.n) throw new Error('Registro não encontrado.');
+      return { registro: r.registros[0] };
+    },
+
+    async excluir(d) {
       exigirLogin(true);
-      const r = cache[d.id];
-      if (!r) throw new Error('Registro não encontrado.');
-      const mud = { ABA: LIXEIRA, ABA_ANTERIOR: r.ABA, ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
-      try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
-      const antes = Object.assign({}, r);
-      cache[d.id] = Object.assign({}, r, mud);
-      registrarHistorico(d.id, cache[d.id], { ABA: LIXEIRA }, antes);
-      return { registro: arr(d.id, cache[d.id]) };
+      const ids = (d.ids || []).filter(id => cache[id] && cache[id].ABA !== LIXEIRA && !cache[id].EXCL);
+      if (!ids.length) return { n: 0, registros: [] };
+      const q = agora(), dia = hoje();
+      for (let i = 0; i < ids.length; i += 300) {
+        const upd = {};
+        ids.slice(i, i + 300).forEach(id => { upd['registros/' + id + '/EXCL'] = dia; upd['registros/' + id + '/EXCL_EM'] = q; upd['registros/' + id + '/EXCL_POR'] = eu.nome; });
+        try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+      }
+      for (const id of ids) {
+        const a = cache[id];
+        cache[id] = Object.assign({}, a, { EXCL: dia, EXCL_EM: q, EXCL_POR: eu.nome });
+        fb.push(R('hist/' + id), { DATAHORA: q, USUARIO: eu.nome, NSAC: a.NSAC || '', CPF: a.CPF || '', ABA: a.ABA || '', CAMPO: 'EXCLUSAO', ANTES: 'Na planilha', DEPOIS: 'Excluído' }).catch(() => {});
+      }
+      return { n: ids.length, registros: ids.map(id => arr(id, cache[id])) };
+    },
+
+    async restaurarExcluidos(d) {
+      exigirLogin(true);
+      const ids = (d.ids || []).filter(id => cache[id] && cache[id].EXCL);
+      if (!ids.length) return { n: 0, registros: [] };
+      const q = agora();
+      for (let i = 0; i < ids.length; i += 300) {
+        const upd = {};
+        ids.slice(i, i + 300).forEach(id => { upd['registros/' + id + '/EXCL'] = ''; upd['registros/' + id + '/EXCL_EM'] = ''; upd['registros/' + id + '/EXCL_POR'] = ''; });
+        try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+      }
+      for (const id of ids) {
+        const a = cache[id];
+        cache[id] = Object.assign({}, a, { EXCL: '', EXCL_EM: '', EXCL_POR: '' });
+        fb.push(R('hist/' + id), { DATAHORA: q, USUARIO: eu.nome, NSAC: a.NSAC || '', CPF: a.CPF || '', ABA: a.ABA || '', CAMPO: 'EXCLUSAO', ANTES: 'Excluído', DEPOIS: 'Restaurado' }).catch(() => {});
+      }
+      return { n: ids.length, registros: ids.map(id => arr(id, cache[id])) };
     },
 
     async lixeira() {
       exigirLogin(true);
-      return Object.keys(cache).filter(id => cache[id].ABA === LIXEIRA)
-        .map(id => [id, cache[id].NSAC || '', cache[id].CPF || '', nomeAba(cache[id].ABA_ANTERIOR) || '—', cache[id].ATUALIZADO_EM || '', cache[id].ATUALIZADO_POR || '']);
+      return Object.keys(cache).filter(id => cache[id].EXCL)
+        .map(id => { const r = cache[id]; return [id, r.NSAC || '', r.CPF || '', nomeAba(r.ABA) || '—', r.EXCL_EM || '', r.EXCL_POR || '']; });
     },
 
     async restaurar(d) {
-      exigirLogin(true);
-      const r = cache[d.id];
-      if (!r || r.ABA !== LIXEIRA) throw new Error('Registro não está na lixeira.');
-      const aba = abaId(r.ABA_ANTERIOR) || 'HAB1';
-      const mud = { ABA: aba, ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
-      try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
-      cache[d.id] = Object.assign({}, r, mud);
-      registrarHistorico(d.id, cache[d.id], { ABA: aba }, r);
-      return { registro: arr(d.id, cache[d.id]) };
+      const x = await A.restaurarExcluidos({ ids: [d.id] });
+      if (!x.n) throw new Error('Registro não está entre os excluídos.');
+      return { registro: x.registros[0] };
     },
 
     async historicoLinha(d) {
@@ -2838,7 +2920,7 @@ function criarBackend(fb, op) {
         const aba = abaId(g.aba);
         if (!aba) continue;
         const alvo = norm(g.tipo);
-        const ids = Object.keys(cache).filter(id => cache[id].ABA === 'NC' && norm(cache[id].TEXTO_ORIGEM) === alvo);
+        const ids = Object.keys(cache).filter(id => cache[id].ABA === 'NC' && !cache[id].EXCL && norm(cache[id].TEXTO_ORIGEM) === alvo);
         for (const id of ids) {
           const r = cache[id];
           let assunto = '';
