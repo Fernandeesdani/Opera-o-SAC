@@ -698,7 +698,7 @@ async function iniciar() {
     S.reg = []; S.porId = {}; S.sel.clear(); S.desfazer = [];
     d.registros.forEach(a => { const o = deArr(a); S.reg.push(o); S.porId[o.ID] = o; });
     $('#uNome').textContent = S.user.nome;
-    $('#uPerfil').textContent = isAdmin() ? 'Administrador' : 'Servidora';
+    $('#uPerfil').textContent = isAdmin() ? 'Administrador' : 'Servidor';
     $('#uAv').textContent = S.user.nome.charAt(0).toUpperCase();
     $('#olaTxt').textContent = 'Olá, ' + S.user.nome.split(' ')[0];
     $('#adminOps').hidden = !isAdmin();
@@ -767,7 +767,7 @@ function opcoesDe(r, campo) {
 function meusAbertos() { return S.user ? S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.TRATATIVA && !r.EXCL && !r.ARQ).length : 0; }
 function motivoBloqueio(r, campo, valor) {
   if (campo === 'OQF') return 'O QUE FAZER é preenchido automaticamente pelo assunto.';
-  if (campo === 'HORA_TRAT') return 'TRATADO EM é registrado automaticamente quando a servidora coloca a tratativa e não pode ser alterado.';
+  if (campo === 'HORA_TRAT') return 'TRATADO EM é registrado automaticamente quando o servidor coloca a tratativa e não pode ser alterado.';
   if (campo === 'RETORNO' && r.TRATATIVA !== 'RETORNO') return 'A descrição do retorno é preenchida quando a tratativa for RETORNO.';
   if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === S.a164com)) return 'Campo exclusivo de A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
   if (isAdmin()) return '';
@@ -775,7 +775,7 @@ function motivoBloqueio(r, campo, valor) {
   if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
   if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
   if (r.SERVIDOR && r.SERVIDOR !== S.user.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
-  if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesma.';
+  if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesmo(a).';
   if (campo === 'SERVIDOR' && valor === S.user.nome && r.SERVIDOR !== S.user.nome && !r.TRATATIVA && meusAbertos() >= S.limite) return 'Você já tem ' + meusAbertos() + ' atendimento(s) sem tratativa no seu nome (limite de ' + S.limite + '). Finalize os que estão com você para pegar mais.';
   if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
   return '';
@@ -1094,7 +1094,7 @@ function abrirLista() {
   S.abriuEm = Date.now(); S.abriuCel = S.ativo ? S.ativo.i + '|' + S.ativo.col : '';
   let hl = Math.max(0, ops.indexOf(valorDe(r, campo)));
   const desenhar = () => {
-    el.innerHTML = ops.map((o, k) => '<div class="op' + (o ? '' : ' vz') + (bloqueada(o) ? ' off' : '') + (k === hl ? ' hl' : '') + '" data-k="' + k + '"' + (bloqueada(o) ? ' title="Somente o administrador atribui a outra servidora"' : '') + '>' + (o ? esc(o) : '(em branco)') + '</div>').join('');
+    el.innerHTML = ops.map((o, k) => '<div class="op' + (o ? '' : ' vz') + (bloqueada(o) ? ' off' : '') + (k === hl ? ' hl' : '') + '" data-k="' + k + '"' + (bloqueada(o) ? ' title="Somente o administrador atribui a outro servidor"' : '') + '>' + (o ? esc(o) : '(em branco)') + '</div>').join('');
   };
   desenhar();
   el.focus();
@@ -1112,7 +1112,7 @@ function abrirLista() {
     if (!op) return;
     ev.preventDefault();
     const v = ops[Number(op.dataset.k)];
-    if (bloqueada(v)) { toast('Somente o administrador pode atribuir o atendimento a outra servidora.', 'aviso'); return; }
+    if (bloqueada(v)) { toast('Somente o administrador pode atribuir o atendimento a outro servidor.', 'aviso'); return; }
     escolher(v);
   });
   function escolher(v) {
@@ -1530,8 +1530,11 @@ function cliqueSelBar(e) {
   if (!alvos.length) return;
   if (l === 'limpar') { S.sel.clear(); renderCorpo(); renderStatus(); return; }
   if (l === 'copiar') {
-    const txt = alvos.map(r => [r.NSAC, valorDe(r, 'CPF')].filter(Boolean).join('\t')).join('\n');
-    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast(alvos.length + ' linha(s) copiadas.', 'ok', 1800)).catch(() => toast('Não foi possível copiar.', 'aviso'));
+    const sacs = alvos.map(r => r.NSAC).filter(Boolean);
+    if (!sacs.length) { toast('As linhas selecionadas não têm Nº do SAC.', 'aviso'); return; }
+    const txt = sacs.join('\n');
+    const avisar = () => toast(sacs.length + ' Nº do SAC copiado(s).' + (sacs.length < alvos.length ? ' ' + (alvos.length - sacs.length) + ' linha(s) sem Nº do SAC ficaram de fora.' : ''), 'ok', 2500);
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(avisar).catch(() => toast('Não foi possível copiar.', 'aviso'));
     return;
   }
   if (l === 'meu') { aplicarEmLote(alvos, 'SERVIDOR', S.user.nome); return; }
@@ -1588,7 +1591,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.7</span>';
+  h += '<span class="ver">versão 3.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1934,24 +1937,24 @@ function renderConfig() {
   let h = '<div class="pagina"><div class="topo-pag"><button class="btn" data-acao="voltar">‹ Voltar à planilha</button><h2>Configurações</h2>' +
     '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button></div></div>';
   if (S.cfgAba === 'usuarios') {
-    h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidora</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
+    h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
-      A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos dela ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
-        '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidora</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
+      A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos desse servidor ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
+        '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidor</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
         '<td><select data-k="ativo"><option value="SIM"' + (u[3] === 'SIM' ? ' selected' : '') + '>Sim</option><option value="NAO"' + (u[3] !== 'SIM' ? ' selected' : '') + '>Não</option></select></td>' +
         '<td>' + esc(String(u[5] || '—').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td class="acoes"><button class="btn btn-sm" data-acao="salvarU">Salvar</button> <button class="btn btn-sm" data-acao="resetU">Redefinir senha</button></td></tr>').join('') +
       '</table><div class="lin"><b style="color:#14365C">Novo usuário:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:160px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:170px">' +
-      '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:150px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidora</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" data-acao="novoU">Adicionar</button></div></div></div>';
-    h += '<div class="sec"><h3>Limite de atendimentos por servidora</h3><div class="cnt"><p class="obs">Quantos atendimentos <b>sem tratativa</b> cada servidora pode ter no próprio nome ao mesmo tempo. Quando ela coloca a tratativa, a vaga é liberada e ela pode pegar outro. O administrador pode atribuir sem limite.</p>' +
+      '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:150px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidor</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" data-acao="novoU">Adicionar</button></div></div></div>';
+    h += '<div class="sec"><h3>Limite de atendimentos por servidor</h3><div class="cnt"><p class="obs">Quantos atendimentos <b>sem tratativa</b> cada servidor pode ter no próprio nome ao mesmo tempo. Quando ele coloca a tratativa, a vaga é liberada e ele pode pegar outro. O administrador pode atribuir sem limite.</p>' +
       '<div class="lin"><input type="number" id="limAtrib" min="1" max="500" value="' + (A.limite || 20) + '" style="width:90px"><button class="btn-pri" data-acao="salvarLimite">Salvar limite</button></div></div></div>';
-    h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login da servidora deve ser igual ao nome desta lista.</p>' +
+    h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login do servidor deve ser igual ao nome desta lista.</p>' +
       '<div class="chips">' + A.servidoras.map((n, i) => '<span class="chip">' + esc(n) + '<button data-acao="remServ" data-i="' + i + '" title="Remover">×</button></span>').join('') + '</div>' +
       '<div class="lin"><input type="text" id="novoServ" placeholder="Novo nome" style="width:200px"><button class="btn" data-acao="addServ">Adicionar nome</button></div></div></div>';
   } else if (S.cfgAba === 'excluidos') {
     h += '<div class="sec"><h3>Histórico de excluídos</h3><div class="cnt" id="exclBox"></div></div>';
   } else {
     h += '<div class="sec"><h3>Produção geral da equipe</h3><div class="cnt" id="prodBox"></div></div>';
-    h += '<div class="sec"><h3>Regras de contabilização</h3><div class="cnt"><p class="obs">Um atendimento conta uma única vez, na data da primeira tratativa, para a servidora atribuída. Protocolos apenas importados não contam. Trocar a tratativa depois (por exemplo, de ATUALIZADO para RETORNO) não gera nova contagem. Marque as tratativas que contam como produção:</p><div class="cont">' +
+    h += '<div class="sec"><h3>Regras de contabilização</h3><div class="cnt"><p class="obs">Um atendimento conta uma única vez, na data da primeira tratativa, para o servidor atribuído. Protocolos apenas importados não contam. Trocar a tratativa depois (por exemplo, de ATUALIZADO para RETORNO) não gera nova contagem. Marque as tratativas que contam como produção:</p><div class="cont">' +
       A.tratativasTodas.map(t => '<label><input type="checkbox" data-contam="' + esc(t) + '"' + (A.contam.indexOf(t) >= 0 ? ' checked' : '') + '>' + esc(t) + '</label>').join('') +
       '</div><div class="lin"><button class="btn-pri" data-acao="salvarContam">Salvar regras</button></div></div></div>';
   }
@@ -1972,11 +1975,11 @@ function renderExcluidos() {
   const contam = lista.filter(r => r.TRATATIVA && r.SERVIDOR && S.contam.indexOf(r.TRATATIVA) >= 0).length;
   const fmt = v => esc(String(v || '').replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/, '$3/$2/$1 $4'));
   let h = '<p class="obs">Registros excluídos das planilhas. Eles <b>continuam contando na produção</b> do dia em que foram tratados e podem ser restaurados para a planilha de origem.</p>' +
-    '<div class="lin" style="margin:0 0 10px"><input type="text" id="exBusca" placeholder="Filtrar por Nº do SAC, CPF, servidora ou quem excluiu" value="' + esc(f.t) + '" style="width:380px">' +
+    '<div class="lin" style="margin:0 0 10px"><input type="text" id="exBusca" placeholder="Filtrar por Nº do SAC, CPF, servidor ou quem excluiu" value="' + esc(f.t) + '" style="width:380px">' +
     '<select id="exAba"><option value="">Todas as abas</option>' + S.abas.concat([{ id: 'NC', nome: 'Não classificado' }]).map(a => '<option value="' + a.id + '"' + (f.aba === a.id ? ' selected' : '') + '>' + esc(a.nome) + '</option>').join('') + '</select>' +
     '<span class="obs" style="margin:0 0 0 6px">' + lista.length + ' de ' + todos.length + ' excluído(s) · ' + contam + ' contando na produção</span>' +
     '<span class="esp" style="flex:1"></span><button class="btn-pri" id="exRest"' + (S.exclSel.size ? '' : ' disabled') + '>Restaurar selecionados' + (S.exclSel.size ? ' (' + S.exclSel.size + ')' : '') + '</button></div>';
-  h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidora</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' +
+  h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidor</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' +
     lista.slice(0, 2000).map(r => '<tr><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + esc(r.NSAC || '—') + '</b></td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
     : '<p class="obs">Nenhum registro excluído' + (todos.length ? ' com esse filtro.' : '.') + '</p>';
   box.innerHTML = h;
@@ -2066,7 +2069,7 @@ function tempoAtuacaoHTML() {
     return '<tr><td>' + esc(l.n) + '</td><td>' + (n ? hm(t[0]) : '—') + '</td><td>' + (n ? hm(t[n - 1]) : '—') + '</td><td><b>' + (n ? fmtDur(dur) : '—') + '</b></td><td>' + n + '</td><td>' + (n > 1 ? fmtDur(Math.round(dur / (n - 1))) : '—') + '</td>' +
       horas.map(x => { const v = l.ph[x] || 0; return '<td class="hh" title="' + x + 'h: ' + v + ' tratativa(s)">' + (v ? '<i style="opacity:' + (0.25 + 0.75 * v / maxH).toFixed(2) + '">' + v + '</i>' : '') + '</td>'; }).join('') + '</tr>';
   }).join('');
-  h += '</tbody></table><p class="obs" style="margin-top:6px">Baseado na coluna TRATADO EM do dia escolhido. Tempo de atuação: intervalo entre a primeira e a última tratativa do dia. Cada célula de hora mostra quantas tratativas a servidora registrou naquela hora.</p>';
+  h += '</tbody></table><p class="obs" style="margin-top:6px">Baseado na coluna TRATADO EM do dia escolhido. Tempo de atuação: intervalo entre a primeira e a última tratativa do dia. Cada célula de hora mostra quantas tratativas o servidor registrou naquela hora.</p>';
   return h;
 }
 $('#vCfg').addEventListener('change', e => {
@@ -2107,7 +2110,7 @@ $('#vCfg').addEventListener('click', async e => {
     } else if (ac === 'salvarLimite') {
       S.admin = await chamar('salvarLimite', { limite: $('#limAtrib').value });
       S.limite = S.admin.limite;
-      renderConfig(); toast('Limite salvo: ' + S.limite + ' atendimentos sem tratativa por servidora.', 'ok');
+      renderConfig(); toast('Limite salvo: ' + S.limite + ' atendimentos sem tratativa por servidor.', 'ok');
     } else if (ac === 'salvarContam') {
       const l = Array.from(document.querySelectorAll('[data-contam]')).filter(x => x.checked).map(x => x.dataset.contam);
       S.admin = await chamar('salvarContam', { lista: l });
@@ -3097,7 +3100,7 @@ function criarBackend(fb, op) {
       exigirLogin(true);
       const vals = (d.lista || []).map(v => String(v).trim()).filter(Boolean);
       const unicos = vals.filter((v, i) => vals.findIndex(x => norm(x) === norm(v)) === i);
-      if (!unicos.length) throw new Error('A lista de servidoras não pode ficar vazia.');
+      if (!unicos.length) throw new Error('A lista de servidores não pode ficar vazia.');
       try { await fb.set(R('config/servidoras'), unicos); } catch (e) { throw erroFirebase(e); }
       config.servidoras = unicos;
       return adminDados();
