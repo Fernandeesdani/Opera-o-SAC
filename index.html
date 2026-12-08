@@ -265,7 +265,7 @@ button{cursor:pointer}
 .ckb.on,.ckb.meio{background:#1F6FC5;border-color:#1F6FC5}
 .ckb.on::after{content:'';position:absolute;left:3.5px;top:0.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .ckb.meio::after{content:'';position:absolute;left:2px;top:5px;width:7px;height:2px;background:#fff}
-#grid td.rn{white-space:nowrap}
+#grid td.rn{white-space:nowrap;user-select:none}
 #grid td.rn .ckb{margin-right:6px}
 #grid td.rn .rnn{display:inline-block;min-width:22px;text-align:left}
 #grid thead th.rn .ckb{border-color:#9DB5CF;background:transparent}
@@ -711,7 +711,7 @@ const COLS = {
 };
 function colunasDe(aba, assunto) {
   const adm = isAdmin();
-  const hora = adm ? [COLS.HORA] : [];
+  const hora = [COLS.HORA];
   if (aba === 'PREV') {
     const c = [/A164/.test(assunto || '') ? COLS.CPFA : COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
     if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE);
@@ -741,7 +741,7 @@ function opcoesDe(r, campo) {
 }
 function motivoBloqueio(r, campo, valor) {
   if (campo === 'OQF') return 'O QUE FAZER é preenchido automaticamente pelo assunto.';
-  if (campo === 'HORA_TRAT') return 'O horário da tratativa é registrado automaticamente.';
+  if (campo === 'HORA_TRAT') return 'TRATADO EM é registrado automaticamente quando a servidora coloca a tratativa e não pode ser alterado.';
   if (campo === 'RETORNO' && r.TRATATIVA !== 'RETORNO') return 'A descrição do retorno é preenchida quando a tratativa for RETORNO.';
   if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === S.a164com)) return 'Campo exclusivo de A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
   if (isAdmin()) return '';
@@ -893,7 +893,7 @@ function renderCorpo() {
     const novo = S.ultimoLote && r.LOTE === S.ultimoLote && !r.TRATATIVA;
     const ativa = S.ativo && S.ativo.i === i;
     h += '<tr data-i="' + i + '" class="' + (i % 2 ? 'alt' : '') + (novo ? ' novo' : '') + (S.sel.has(r.ID) ? ' marcada' : '') + '">' +
-      '<td class="rn' + (ativa ? ' rnsel' : '') + '"><span class="ckb' + (S.sel.has(r.ID) ? ' on' : '') + '" title="Selecionar (Shift seleciona um intervalo)"></span><span class="rnn" title="' + (novo ? 'Recém-importado · ' : '') + 'Linha ' + (i + 1) + '">' + (i + 1) + '</span></td>';
+      '<td class="rn' + (ativa ? ' rnsel' : '') + '"><span class="ckb' + (S.sel.has(r.ID) ? ' on' : '') + '" title="Clique para marcar · arraste para marcar várias"></span><span class="rnn" title="' + (novo ? 'Recém-importado · ' : '') + 'Arraste para selecionar várias linhas">' + (i + 1) + '</span></td>';
     for (const c of cols) {
       let cls = 'c';
       if (c.esq) cls += ' esq';
@@ -954,7 +954,10 @@ $('#grid').addEventListener('mousedown', e => {
       if (e.shiftKey && S.ultSel != null && S.ordem[S.ultSel]) {
         const [a, b] = [Math.min(S.ultSel, i), Math.max(S.ultSel, i)];
         for (let k = a; k <= b; k++) marcar ? S.sel.add(S.ordem[k].ID) : S.sel.delete(S.ordem[k].ID);
-      } else marcar ? S.sel.add(r.ID) : S.sel.delete(r.ID);
+      } else {
+        iniciarArraste(i, marcar);
+        marcar ? S.sel.add(r.ID) : S.sel.delete(r.ID);
+      }
       S.ultSel = i;
     }
     renderCorpo(); renderStatus();
@@ -966,6 +969,7 @@ $('#grid').addEventListener('mousedown', e => {
     const i = Number(rn.parentNode.dataset.i), r = S.ordem[i];
     if (e.ctrlKey || e.metaKey) { S.sel.has(r.ID) ? S.sel.delete(r.ID) : S.sel.add(r.ID); S.ultSel = i; renderCorpo(); renderStatus(); return; }
     if (e.shiftKey && S.ultSel != null) { const [a, b] = [Math.min(S.ultSel, i), Math.max(S.ultSel, i)]; for (let k = a; k <= b; k++) S.sel.add(S.ordem[k].ID); renderCorpo(); renderStatus(); return; }
+    iniciarArraste(i, true, true);
     selecionar(i, S.ativo && S.ativo.i === i ? S.ativo.col : colAtual()[0].k, false);
     return;
   }
@@ -1340,7 +1344,7 @@ async function abrirDetalhes(r) {
     campo('Categoria', nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + campo('Servidor', r.SERVIDOR) + campo('Tratativa', r.TRATATIVA) +
     campo('Descrição do retorno', r.TRATATIVA === 'RETORNO' ? r.RETORNO : '') + campo('Data', r.DATA) + (r.ABA === 'PREV' ? '' : campo('Status', valorDe(r, 'STATUS'))) +
     (r.ABA === 'PREV' ? campo('O que fazer', valorDe(r, 'OQF')) + (r.ASSUNTO === S.a164com ? campo('Respondido em lote', r.LOTE_RESP) : '') : campo('Observações', r.OBSERVACOES)) +
-    (isAdmin() ? campo('Tratado em', valorDe(r, 'HORA_TRAT')) + campo('Incluído em', (r.CRIADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + campo('Última alteração', (r.ATUALIZADO_POR ? r.ATUALIZADO_POR + ' · ' : '') + (r.ATUALIZADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) : '') +
+    (isAdmin() ? campo('Incluído em', (r.CRIADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + campo('Última alteração', (r.ATUALIZADO_POR ? r.ATUALIZADO_POR + ' · ' : '') + (r.ATUALIZADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) : '') +
     '</div>' + (isAdmin() ? '<div class="sec" style="margin:0"><h3>Histórico de alterações</h3><div class="cnt rolar" id="detHist"><p class="obs">Carregando…</p></div></div>' : '');
   modal('Protocolo ' + (r.NSAC || r.CPF), h, [{ t: 'Fechar', pri: true }], 760);
   if (!isAdmin()) return;
@@ -1399,6 +1403,45 @@ $('#prod').addEventListener('click', e => {
   if (b) { S.periodoBar = b.dataset.p; renderProd(); }
 });
 
+function iniciarArraste(i, marcar, pelaLinha) {
+  S.arraste = { ini: i, ult: i, marcar: marcar, base: new Set(S.sel), linha: !!pelaLinha, y: null };
+}
+function aplicarArraste(i) {
+  const a = S.arraste;
+  if (!a || i === a.ult) return;
+  a.ult = i;
+  S.sel = new Set(a.base);
+  const [x, y] = [Math.min(a.ini, i), Math.max(a.ini, i)];
+  if (!(a.linha && x === y)) for (let k = x; k <= y; k++) { const r = S.ordem[k]; if (r) a.marcar ? S.sel.add(r.ID) : S.sel.delete(r.ID); }
+  S.ultSel = i;
+  renderCorpo(); renderStatus();
+}
+function linhaNoPonto(y) {
+  const w = $('#gridWrap'), rc = w.getBoundingClientRect();
+  const el = document.elementFromPoint(rc.left + 20, Math.max(rc.top + 40, Math.min(y, rc.bottom - 4)));
+  const tr = el && el.closest('#grid tbody tr[data-i]');
+  return tr ? Number(tr.dataset.i) : null;
+}
+document.addEventListener('mousemove', e => {
+  if (!S.arraste) return;
+  if (!(e.buttons & 1)) { S.arraste = null; return; }
+  S.arraste.y = e.clientY;
+  const i = linhaNoPonto(e.clientY);
+  if (i != null) aplicarArraste(i);
+});
+document.addEventListener('mouseup', () => { S.arraste = null; });
+setInterval(() => {
+  const a = S.arraste;
+  if (!a || a.y == null) return;
+  const w = $('#gridWrap'), rc = w.getBoundingClientRect();
+  let d = 0;
+  if (a.y > rc.bottom - 24) d = ROW_H; else if (a.y < rc.top + 50) d = -ROW_H;
+  if (!d) return;
+  w.scrollTop += d;
+  renderCorpo();
+  const i = linhaNoPonto(a.y);
+  if (i != null) aplicarArraste(i);
+}, 60);
 function marcarCabecalhoSel() {
   const c = $('#ckTodos');
   if (!c) return;
@@ -1502,7 +1545,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.8</span>';
+  h += '<span class="ver">versão 3.0</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2150,7 +2193,7 @@ function criarBackend(fb, op) {
   const arr = (id, r) => CAMPOS.map(c => {
     if (c === 'ID') return id;
     if (c === 'HORA_TRAT' || c === 'HORA_POR' || c === 'HORA_TS') {
-      const h = isAdmin() && horas[id];
+      const h = horas[id];
       if (!h) return '';
       return c === 'HORA_TRAT' ? horaBR(h.QUANDO) : c === 'HORA_POR' ? String(h.USUARIO || '') : String(h.QUANDO || '');
     }
@@ -2220,7 +2263,7 @@ function criarBackend(fb, op) {
     }, () => encerrar()));
     desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidoras(), contam: contam() }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
-    if (isAdmin()) {
+    {
       desligar.push(fb.onValue(R('tratHora'), s => {
         const novo = s.val() || {}, mud = [];
         new Set(Object.keys(novo).concat(Object.keys(horas))).forEach(id => { if (JSON.stringify(novo[id] || null) !== JSON.stringify(horas[id] || null)) mud.push(id); });
@@ -2288,8 +2331,10 @@ function criarBackend(fb, op) {
   async function registrarHora(id, tratativa) {
     const v = { QUANDO: fb.serverTimestamp(), USUARIO: eu.nome, TRATATIVA: String(tratativa || '') };
     try {
+      if (isAdmin()) { await fb.push(R('tratHoraHist/' + id), v); return; }
+      if (!v.TRATATIVA) { await fb.push(R('tratHoraHist/' + id), v); return; }
       await Promise.all([fb.set(R('tratHora/' + id), v), fb.push(R('tratHoraHist/' + id), v)]);
-      if (isAdmin()) horas[id] = { QUANDO: Date.now(), USUARIO: eu.nome, TRATATIVA: v.TRATATIVA };
+      horas[id] = { QUANDO: Date.now(), USUARIO: eu.nome, TRATATIVA: v.TRATATIVA };
     } catch (e) { console.warn('horário da tratativa', e); }
   }
   async function ocultarHorasAntigas() {
@@ -2299,10 +2344,11 @@ function criarBackend(fb, op) {
     Object.keys(cache).forEach(id => { const a = cache[id].ATUALIZADO_EM; if (a && String(a).length > 10) { upd['registros/' + id + '/ATUALIZADO_EM'] = String(a).slice(0, 10); cache[id].ATUALIZADO_EM = String(a).slice(0, 10); n++; } });
     try {
       const hs = (await fb.get(R('hist'))).val() || {};
+      const nomesAdmin = Object.keys(usuarios).filter(k => usuarios[k].perfil === 'ADMIN').map(k => usuarios[k].nome);
       Object.keys(hs).forEach(id => {
         if (horas[id] || !cache[id] || !cache[id].TRATATIVA) return;
         let ult = null;
-        Object.keys(hs[id] || {}).forEach(k => { const h = hs[id][k]; if (h && h.CAMPO === 'TRATATIVA' && (!ult || String(h.DATAHORA) > String(ult.DATAHORA))) ult = h; });
+        Object.keys(hs[id] || {}).forEach(k => { const h = hs[id][k]; if (h && h.CAMPO === 'TRATATIVA' && h.DEPOIS && nomesAdmin.indexOf(h.USUARIO) < 0 && (!ult || String(h.DATAHORA) > String(ult.DATAHORA))) ult = h; });
         if (!ult) return;
         const ts = Date.parse(String(ult.DATAHORA).replace(' ', 'T') + '-03:00');
         if (!ts) return;
@@ -2432,11 +2478,8 @@ function criarBackend(fb, op) {
       exigirLogin();
       const [c, u, rg, mt] = await Promise.all([fb.get(R('config')), fb.get(R('usuarios')), fb.get(R('registros')), fb.get(R('meta'))]);
       config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; meta = mt.val() || {};
-      horas = {};
-      if (isAdmin()) {
-        try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; }
-        await ocultarHorasAntigas();
-      }
+      try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; }
+      if (isAdmin()) await ocultarHorasAntigas();
       ouvir();
       return {
         usuario: pub(), abas: ABAS, tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
