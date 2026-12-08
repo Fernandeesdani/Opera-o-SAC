@@ -758,7 +758,7 @@ function valorDe(r, k) {
   return r[k] || '';
 }
 function opcoesDe(r, campo) {
-  if (campo === 'SERVIDOR') return [''].concat(S.servidoras);
+  if (campo === 'SERVIDOR') return isAdmin() ? [''].concat(S.servidoras) : ['', S.user.nome];
   if (campo === 'TRATATIVA') { const l = r.ABA === 'PREV' ? S.tratPrev : S.tratGeral; return [''].concat(l, r.TRATATIVA && l.indexOf(r.TRATATIVA) < 0 ? [r.TRATATIVA] : []); }
   if (campo === 'STATUS') return S.status.slice();
   if (campo === 'LOTE_RESP') return ['', S.loteResp];
@@ -1588,7 +1588,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.6</span>';
+  h += '<span class="ver">versão 3.7</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1936,7 +1936,7 @@ function renderConfig() {
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidora</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
-      A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
+      A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos dela ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
         '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidora</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
         '<td><select data-k="ativo"><option value="SIM"' + (u[3] === 'SIM' ? ' selected' : '') + '>Sim</option><option value="NAO"' + (u[3] !== 'SIM' ? ' selected' : '') + '>Não</option></select></td>' +
         '<td>' + esc(String(u[5] || '—').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td class="acoes"><button class="btn btn-sm" data-acao="salvarU">Salvar</button> <button class="btn btn-sm" data-acao="resetU">Redefinir senha</button></td></tr>').join('') +
@@ -2202,7 +2202,7 @@ window.__sessaoEncerrada = function () {
 };
 window.__configMudou = function (c) {
   if (!S.user) return;
-  S.servidoras = c.servidoras; S.contam = c.contam; S.limite = c.limite || 20;
+  S.servidoras = c.servidoras; S.contam = c.contam; if (S.user && !isAdmin() && S.servidoras.indexOf(S.user.nome) < 0) S.servidoras.push(S.user.nome); S.limite = c.limite || 20;
   if (S.view === 'grid') renderProd(); else if ($('#prodBox')) renderProducao();
 };
 window.__erroInicio = function (msg) {
@@ -2412,6 +2412,11 @@ function criarBackend(fb, op) {
   const vigentes = () => Object.keys(usuarios).filter(k => !usuarios[k].substituidoPor);
   const uidDe = u => vigentes().find(k => usuarios[k].usuario === u);
   const servidoras = () => (Array.isArray(config.servidoras) && config.servidoras.length ? config.servidoras.slice() : SERVIDORAS_PADRAO.slice());
+  const servidorasTodas = () => {
+    const l = servidoras();
+    Object.keys(usuarios).forEach(k => { const u = usuarios[k]; if (u && u.perfil === 'SERVIDORA' && u.ativo === true && !u.substituidoPor && u.nome && l.indexOf(u.nome) < 0) l.push(u.nome); });
+    return l;
+  };
   const limite = () => { const n = parseInt(config.limiteAtrib, 10); return n > 0 ? n : 20; };
   const abertosDe = nome => Object.keys(cache).filter(id => { const r = cache[id]; return r.SERVIDOR === nome && !r.TRATATIVA && !r.EXCL && !r.ARQ && r.ABA !== LIXEIRA; }).length;
   const contam = () => (Array.isArray(config.contam) ? config.contam.slice() : TRAT_GERAL.concat(TRAT_PREV, TRAT_LEGADO));
@@ -2473,7 +2478,7 @@ function criarBackend(fb, op) {
       if (eu && (!meu || meu.ativo !== true || meu.substituidoPor)) encerrar();
       else if (eu && meu && meu.perfil !== eu.perfil) encerrar();
     }, () => encerrar()));
-    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidoras(), contam: contam(), limite: limite() }); }, () => {}));
+    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidorasTodas(), contam: contam(), limite: limite() }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
     if (isAdmin()) {
       desligar.push(fb.onValue(R('tratHora'), s => {
@@ -2511,7 +2516,7 @@ function criarBackend(fb, op) {
       case 'NSAC': return normSac(v);
       case 'CPF': { const c = normCpf(v); if (v && !c) throw new Error('CPF inválido: use até 11 dígitos.'); return c; }
       case 'RENACH': return normRenach(v);
-      case 'SERVIDOR': if (v && servidoras().indexOf(v) < 0) throw new Error('Nome não disponível na lista de servidoras: ' + v); return v;
+      case 'SERVIDOR': if (v && servidorasTodas().indexOf(v) < 0 && v !== eu.nome) throw new Error('Nome não disponível na lista de servidoras: ' + v); return v;
       case 'TRATATIVA': {
         const lista = tratativasDa(r && r.ABA);
         if (v && lista.indexOf(v) < 0 && !(r && r.ABA !== 'PREV' && TRAT_LEGADO.indexOf(v) >= 0)) throw new Error('Tratativa inválida para esta aba: ' + v);
@@ -2710,7 +2715,7 @@ function criarBackend(fb, op) {
       ouvir();
       return {
         usuario: pub(), abas: ABAS, tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
-        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, servidoras: servidoras(), contam: contam(), limite: limite(), campos: CAMPOS,
+        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
         ultimoBackup: isAdmin() ? (meta.ultimoBackup || '') : '', agora: agora()
