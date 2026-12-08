@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Controle de Atendimentos | Habilitação</title>
+<title>Operação SAC | Habilitação</title>
 <style>
 :root{
   --marinho:#14365C; --marinho2:#1C4672; --medio:#2F6FA8; --claro:#EAF2FB; --claro2:#F4F8FC; --linha:#DCE4EE; --linha2:#C9D5E3;
   --fundo:#F3F5F8; --txt:#1E2A38; --sub:#5E6E82; --sel:#1D7A46; --verm:#C62828; --lar:#C46A00; --ok:#1F8F4E;
-  --row:22px; --fonte:"Segoe UI","Inter",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --row:30px; --fonte:"Segoe UI","Inter",system-ui,-apple-system,Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:var(--fonte);font-size:13px;color:var(--txt);background:var(--fundo)}
@@ -259,6 +259,71 @@ button{cursor:pointer}
 .carregando{position:fixed;inset:0;background:rgba(255,255,255,.72);z-index:95;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--marinho);font-weight:600}
 .spin{width:30px;height:30px;border:3px solid #CFDDEB;border-top-color:var(--marinho);border-radius:50%;animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
+
+body{background:#F4F6FA}
+.topo-app{height:52px;padding:0 20px}
+.ola{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px 10px}
+.ola .ferr{gap:10px}
+.ola .data{margin-left:6px;white-space:nowrap}
+.ola h1{margin:0;font-size:19px;font-weight:600;color:var(--txt)}
+.ola .data{color:var(--sub);font-size:12.5px}
+.pw{margin:0 20px 12px;border-radius:14px;background:linear-gradient(180deg,#173E6B 0%,#1D4B80 100%);padding:0 0 14px;box-shadow:0 6px 18px rgba(20,54,92,.18)}
+.pw-topo{display:flex;align-items:center;gap:12px;padding:12px 16px 12px}
+.pw-ico{display:flex;align-items:flex-end;gap:3px;height:20px}
+.pw-ico i{width:4px;background:#fff;border-radius:1px}
+.pw-ico i:nth-child(1){height:8px}.pw-ico i:nth-child(2){height:14px}.pw-ico i:nth-child(3){height:20px}
+.pw-topo b{color:#fff;font-size:18px;font-weight:700;letter-spacing:.2px}
+.pw-div{width:1px;height:20px;background:rgba(255,255,255,.35)}
+.pw-sub{color:#DCE8F6;font-size:13px}
+.pw-per{margin-left:auto;position:relative}
+.pw-per>button{display:flex;align-items:center;gap:8px;height:30px;padding:0 14px;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;font-weight:600;font-size:12.5px}
+.pw-per>button:hover{background:rgba(255,255,255,.14)}
+.pw-per svg{width:15px;height:15px}
+.pw-menu{position:absolute;right:0;top:36px;background:#fff;border-radius:8px;box-shadow:0 10px 28px rgba(10,25,45,.25);padding:5px 0;z-index:40;min-width:170px}
+.pw-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 14px;font-size:12.5px;color:var(--txt)}
+.pw-menu button:hover,.pw-menu button.on{background:var(--claro);color:var(--marinho);font-weight:600}
+.pw-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.15fr);gap:9px;padding:0 14px}
+.pw-t{background:color-mix(in srgb,var(--c) 11%,#fff);border-radius:11px;border-bottom:4px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 6px 7px;min-height:96px;text-align:center}
+.pw-t svg{width:26px;height:26px;margin-bottom:3px}
+.pw-t span{font-size:12px;font-weight:600;color:#26364A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pw-t b{font-size:28px;line-height:1.05;font-weight:800;color:#163A63;letter-spacing:.5px}
+.pw-total{background:linear-gradient(180deg,#0F2C4F,#163D69);border:1px solid rgba(255,255,255,.18);border-bottom:4px solid #6FA8DC;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.pw-total span{color:#DCE8F6;letter-spacing:1px}
+.pw-total b{color:#fff;font-size:32px}
+.barra-abas{background:transparent;border:0;padding:4px 20px 10px;align-items:center;gap:12px;flex-wrap:wrap}
+.tit-abas{font-size:14px;font-weight:600;color:var(--txt);white-space:nowrap}
+.abas{gap:6px;align-items:center;flex-wrap:wrap;overflow:visible}
+.aba{height:28px;padding:0 12px;border:0;border-radius:6px;background:var(--c);color:#fff;font-weight:600;font-size:12px;box-shadow:none;opacity:.82}
+.aba:hover{background:var(--c);opacity:1}
+.aba.ativa{height:28px;opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.aba .n{background:rgba(255,255,255,.25);color:#fff}
+.meus{height:30px;padding:0 14px;border:1px solid var(--linha2);border-radius:16px;background:#fff;color:var(--sub);font-weight:600;font-size:12.5px}
+.meus:hover{border-color:#9DB5CF;color:var(--marinho)}
+.meus.on{background:var(--marinho);border-color:var(--marinho);color:#fff}
+.busca input{height:30px;border-radius:16px;width:240px}
+.busca::before{top:9px}.busca::after{top:20px}
+.subabas{margin:0 20px 10px;border:1px solid var(--linha);border-radius:10px}
+#views{margin:0 20px 10px;border:1px solid #DCE3EC;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(20,40,70,.06)}
+#views.livre{margin:0;border:0;border-radius:0;box-shadow:none}
+#grid{font-size:13px}
+#grid th,#grid td{padding:0 12px;border-right:0;border-bottom:1px solid #E8EDF3}
+#grid thead tr.cab th{top:0;background:#1F4A78;color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;height:36px;line-height:35px;text-align:left;border-color:#1F4A78;padding-right:26px}
+#grid thead tr.cab th .fbtn{top:10px;right:6px;border-radius:3px;border-color:#7F9DBF}
+#grid th.rn,#grid td.rn{background:#FAFBFD;color:#A0ABB9;border-right:1px solid #EEF2F6}
+#grid thead tr.cab th.rn{background:#1F4A78;color:#9DB5CF;text-align:center;padding:0}
+#grid tbody tr td.c{text-align:left}
+#grid tbody tr.alt td.c{background:#FBFCFE}
+#grid tbody tr:hover td.c{background:#F2F7FC}
+#grid td.c .trt{font-size:11.5px;letter-spacing:.2px;color:#2A3A4E}
+#grid td.c .ret{font-size:11.5px}
+#grid td.c .st{font-size:11px;padding:2px 11px;border-radius:11px;line-height:16px}
+.st-PENDENTE{background:#FCE3D4;color:#B24E1E}
+.st-ENCERRADO{background:#DCF2E3;color:#1C8743}
+.st-TRAMITADO{background:#E0EBF9;color:#235C9A}
+#grid td.c.sel{box-shadow:inset 0 0 0 2px var(--sel)}
+#grid tr.novo td.rn{background:linear-gradient(225deg,#22A35A 0 7px,#FAFBFD 7px)}
+.status{background:transparent;color:var(--sub);height:22px;padding:0 22px 4px}
+.status a{color:var(--medio)}
 </style>
 </head>
 <body>
@@ -266,7 +331,7 @@ button{cursor:pointer}
 <div class="tela-login" id="telaLogin" hidden>
   <div class="cartao">
     <div class="topo"><div class="ico9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div><b>Controle de Atendimentos</b><small>DETRAN-SP · SAC Habilitação</small></div></div>
+      <div><b>Operação SAC</b><small>DETRAN-SP · Habilitação</small></div></div>
     <form id="fLogin" autocomplete="on">
       <label for="lUsuario">Usuário</label>
       <input id="lUsuario" name="username" autocomplete="username">
@@ -313,7 +378,7 @@ button{cursor:pointer}
 
 <div id="app" hidden>
   <div class="topo-app">
-    <div class="marca"><div class="ico9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>Controle de Atendimentos</b><span>Habilitação · DETRAN-SP</span></div>
+    <div class="marca"><div class="ico9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>Operação SAC</b><span>Habilitação · DETRAN-SP</span></div>
     <div class="admin-ops" id="adminOps" hidden>
       <span class="sep"></span>
       <button class="btn-colar" id="bColar">COLAR</button>
@@ -321,7 +386,6 @@ button{cursor:pointer}
       <button class="nc-aviso" id="bNC" hidden></button>
     </div>
     <span class="esp"></span>
-    <span class="data" id="hojeTxt"></span>
     <span class="salvo off" id="salvo"><i></i><span>Conectando…</span></span>
     <div class="usr">
       <button id="bUsr"><span class="av" id="uAv"></span><span class="nm"><b id="uNome"></b><small id="uPerfil"></small></span></button>
@@ -335,15 +399,19 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div class="prod" id="prodLinha">
-    <div id="prod" style="display:flex;align-items:center;gap:12px"></div>
-    <div class="ferr">
-      <div class="rap" id="rap"></div>
-      <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
+  <div id="prodLinha">
+    <div class="ola"><h1 id="olaTxt"></h1>
+      <div class="ferr">
+        <button class="meus" id="bMeus">Meus atendimentos</button>
+        <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
+        <span class="data" id="hojeTxt"></span>
+      </div>
     </div>
+    <div class="pw" id="prod"></div>
   </div>
 
   <div class="barra-abas" id="barraAbas">
+    <span class="tit-abas">Planilhas de atendimento</span>
     <div class="abas" id="abas"></div>
   </div>
 
@@ -361,7 +429,7 @@ button{cursor:pointer}
 
 <div class="toasts" id="toasts"></div>
 
-<script>const ROW_H = 22;
+<script>const ROW_H = 30;
 const S = {
   token: null, user: null, abas: [], tratGeral: [], tratPrev: [], status: [], loteResp: '', assuntos: [], oqf: {}, a164com: '',
   servidoras: [], contam: [], campos: [], reg: [], porId: {}, ultimoLote: '', ultimaImportacao: null, ultimoBackup: '',
@@ -375,7 +443,7 @@ const isAdmin = () => !!S.user && S.user.perfil === 'ADMIN';
 const ICO_FILTRO = '<svg viewBox="0 0 10 10"><path d="M1 3h8L5 8z" fill="currentColor"/></svg>';
 const ICO_FUNIL = '<svg viewBox="0 0 10 10"><path d="M0.5 1h9L6 5v4L4 8V5z" fill="currentColor"/></svg>';
 const normTxt = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const concluido = r => r.STATUS === 'ENCERRADO' || r.STATUS === 'TRAMITADO';
+const concluido = r => (r.ABA === 'PREV' ? r.TRATATIVA === 'ATUALIZADO' : (r.STATUS === 'ENCERRADO' || r.STATUS === 'TRAMITADO'));
 
 const pad = n => ('0' + n).slice(-2);
 const brDe = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
@@ -555,7 +623,7 @@ async function iniciar() {
     const d = await chamar('carregar');
     Object.assign(S, {
       user: d.usuario, abas: d.abas, tratGeral: d.tratGeral, tratPrev: d.tratPrev, status: d.status, loteResp: d.loteResp,
-      assuntos: d.assuntos, oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, campos: d.campos,
+      assuntos: d.assuntos, assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, campos: d.campos,
       ultimoLote: d.ultimoLote, ultimaImportacao: d.ultimaImportacao, ultimoBackup: d.ultimoBackup
     });
     S.reg = []; S.porId = {}; S.sel.clear(); S.desfazer = [];
@@ -563,6 +631,7 @@ async function iniciar() {
     $('#uNome').textContent = S.user.nome;
     $('#uPerfil').textContent = isAdmin() ? 'Administrador' : 'Servidora';
     $('#uAv').textContent = S.user.nome.charAt(0).toUpperCase();
+    $('#olaTxt').textContent = 'Olá, ' + S.user.nome.split(' ')[0];
     $('#adminOps').hidden = !isAdmin();
     document.querySelectorAll('.soadm').forEach(el => el.hidden = !isAdmin());
     const dias = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
@@ -582,29 +651,30 @@ async function iniciar() {
 const COLS = {
   NSAC: { k: 'NSAC', t: 'Nº DO SAC', w: 118, link: true },
   NSACP: { k: 'NSAC', t: 'Nº DO PROTOCOLO SAC', w: 182 },
+  NSACD: { k: 'NSAC', t: 'Nº DO PROTOCOLO SAC', w: 182, link: true },
   CPF: { k: 'CPF', t: 'CPF', w: 118 },
   SERV: { k: 'SERVIDOR', t: 'SERVIDOR', w: 122, lista: true },
   TRAT: { k: 'TRATATIVA', t: 'TRATATIVA', w: 250, lista: true, esq: true },
-  TRATP: { k: 'TRATATIVA', t: 'TRATATIVA', w: 132, lista: true },
+  TRATP: { k: 'TRATATIVA', t: 'TRATATIVA', w: 300, lista: true, esq: true },
   RET: { k: 'RETORNO', t: 'RETORNO / DESCRIÇÃO', w: 0, esq: true },
   DATA: { k: 'DATA', t: 'DATA', w: 98 },
   OBS: { k: 'OBSERVACOES', t: 'OBSERVAÇÕES', w: 0, esq: true },
-  OQF: { k: 'OQF', t: 'O QUE FAZER', w: 230, ro: true },
-  LOTE: { k: 'LOTE_RESP', t: 'RESPONDIDO EM LOTE', w: 168, lista: true },
+  OQF: { k: 'OQF', t: 'O QUE FAZER', w: 0, ro: true, esq: true },
+  LOTE: { k: 'LOTE_RESP', t: 'RESPONDIDO EM LOTE', w: 196, lista: true },
   STATUS: { k: 'STATUS', t: 'STATUS', w: 112, lista: true }
 };
 function colunasDe(aba, assunto) {
   if (aba === 'PREV') {
-    const c = [COLS.CPF, COLS.SERV, COLS.TRATP, COLS.RET, COLS.DATA, COLS.OQF];
+    const c = [COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA, COLS.OQF];
     if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE);
-    c.push(COLS.STATUS);
     return c;
   }
+  if (aba === 'DSIM') return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA, COLS.OBS, COLS.STATUS];
   return [COLS.NSAC, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA, COLS.OBS, COLS.STATUS];
 }
 const colAtual = () => colunasDe(S.aba, S.assunto);
 const letra = i => String.fromCharCode(65 + i);
-const assuntoDe = r => (S.assuntos.indexOf(r.ASSUNTO) >= 0 ? r.ASSUNTO : '');
+const assuntoDe = r => { const a = S.assuntoAntigo && r.ASSUNTO === S.assuntoAntigo[0] ? S.assuntoAntigo[1] : r.ASSUNTO; return S.assuntos.indexOf(a) >= 0 ? a : ''; };
 function valorDe(r, k) {
   if (k === 'STATUS') return r.STATUS || 'PENDENTE';
   if (k === 'OQF') return r.OQF || S.oqf[r.ASSUNTO] || '';
@@ -631,7 +701,6 @@ function motivoBloqueio(r, campo, valor) {
 }
 
 const chaveVista = () => S.aba === 'PREV' ? 'PREV|' + S.assunto : S.aba;
-const RAPIDOS = [['todos', 'Todos'], ['meus', 'Meus atendimentos'], ['pendentes', 'Pendentes'], ['andamento', 'Em andamento'], ['concluidos', 'Concluídos']];
 function rapidoOk(r) {
   switch (S.rapido) {
     case 'meus': return r.SERVIDOR === S.user.nome;
@@ -665,12 +734,10 @@ function refiltrar() {
 }
 
 function montarRapidos() {
-  $('#rap').innerHTML = RAPIDOS.map(x => '<button data-r="' + x[0] + '" class="' + (S.rapido === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('');
+  $('#bMeus').classList.toggle('on', S.rapido === 'meus');
 }
-$('#rap').addEventListener('click', e => {
-  const b = e.target.closest('[data-r]');
-  if (!b) return;
-  S.rapido = b.dataset.r;
+$('#bMeus').addEventListener('click', () => {
+  S.rapido = S.rapido === 'meus' ? 'todos' : 'meus';
   montarRapidos();
   S.ativo = null; $('#gridWrap').scrollTop = 0;
   refiltrar(); atualizarTudo(true);
@@ -687,7 +754,7 @@ function abrirAba(id, assunto) {
   S.view = 'grid'; S.aba = id;
   if (assunto) S.assunto = assunto;
   S.sel.clear();
-  $('#vCfg').hidden = true; $('#vGrid').hidden = false;
+  $('#vCfg').hidden = true; $('#vGrid').hidden = false; $('#views').classList.remove('livre');
   $('#prodLinha').hidden = false; $('#barraAbas').hidden = false;
   $('#gridWrap').scrollTop = 0;
   S.ativo = null;
@@ -736,8 +803,7 @@ function renderCab() {
   $('#grid').style.width = 'max(100%, ' + total + 'px)';
   $('#grid colgroup').innerHTML = '<col style="width:46px">' + cols.map(c => '<col' + (c.w ? ' style="width:' + c.w + 'px"' : '') + '>').join('');
   $('#grid thead').innerHTML =
-    '<tr class="letras"><th class="rn"></th>' + cols.map((c, j) => '<th data-col="' + c.k + '">' + letra(j) + '</th>').join('') + '</tr>' +
-    '<tr class="cab"><th class="rn">1</th>' + cols.map(c => {
+    '<tr class="cab"><th class="rn">#</th>' + cols.map(c => {
       const on = f[c.k] || (so && so.col === c.k);
       return '<th title="' + esc(c.t) + '">' + esc(c.t) + '<button class="fbtn' + (on ? ' on' : '') + '" data-col="' + c.k + '" title="Filtrar / classificar">' + (f[c.k] ? ICO_FUNIL : ICO_FILTRO) + '</button></th>';
     }).join('') + '</tr>';
@@ -745,7 +811,8 @@ function renderCab() {
 function celula(r, c) {
   const v = valorDe(r, c.k);
   if (c.k === 'STATUS') return '<span class="st st-' + v + '">' + esc(v) + '</span>';
-  if (c.k === 'TRATATIVA' && v === 'RETORNO') return '<span class="ret">RETORNO' + (r.ABA !== 'PREV' && r.RETORNO ? ' · ' + esc(r.RETORNO) : '') + '</span>';
+  if (c.k === 'TRATATIVA' && v === 'RETORNO') return '<span class="ret">RETORNO' + (r.RETORNO ? ' · ' + esc(r.RETORNO) : '') + '</span>';
+  if (c.k === 'TRATATIVA' && v) return '<span class="trt">' + esc(v) + '</span>';
   if (c.k === 'LOTE_RESP' && v) return '<span class="lote">' + esc(v) + '</span>';
   if (c.link && v) return '<a class="lk" data-det="1">' + esc(v) + '</a>';
   return esc(v);
@@ -771,7 +838,7 @@ function renderCorpo() {
     const novo = S.ultimoLote && r.LOTE === S.ultimoLote && !r.TRATATIVA;
     const ativa = S.ativo && S.ativo.i === i;
     h += '<tr data-i="' + i + '" class="' + (i % 2 ? 'alt' : '') + (novo ? ' novo' : '') + (S.sel.has(r.ID) ? ' marcada' : '') + '">' +
-      '<td class="rn' + (ativa ? ' rnsel' : '') + '" title="' + (novo ? 'Recém-importado · ' : '') + 'Clique para ver os detalhes">' + (i + 2) + '</td>';
+      '<td class="rn' + (ativa ? ' rnsel' : '') + '" title="' + (novo ? 'Recém-importado · ' : '') + 'Clique para ver os detalhes">' + (i + 1) + '</td>';
     for (const c of cols) {
       let cls = 'c';
       if (c.esq) cls += ' esq';
@@ -809,7 +876,7 @@ function selecionar(i, col, rolar) {
 }
 function garantirVisivel(i) {
   const w = $('#gridWrap');
-  const topo = i * ROW_H, cab = 45;
+  const topo = i * ROW_H, cab = 36;
   if (topo < w.scrollTop) w.scrollTop = topo;
   else if (topo + ROW_H + cab > w.scrollTop + w.clientHeight) w.scrollTop = topo + ROW_H + cab - w.clientHeight;
 }
@@ -1140,6 +1207,7 @@ document.addEventListener('mousedown', e => {
   if (!e.target.closest('.fmenu') && !e.target.closest('.fbtn')) document.querySelectorAll('.fmenu').forEach(x => x.remove());
   if (!e.target.closest('.cmenu')) document.querySelectorAll('.cmenu').forEach(x => x.remove());
   if (!e.target.closest('.usr')) $('#menuUsr').hidden = true;
+  if (!e.target.closest('.pw-per') && $('#perMenu')) $('#perMenu').hidden = true;
   if (!e.target.closest('.busca')) $('#resBusca').hidden = true;
   if (Date.now() - (S.abriuEm || 0) > 500) {
     if (!e.target.closest('#lista')) fecharLista();
@@ -1166,7 +1234,7 @@ function mostrarResultados() {
   const box = $('#resBusca');
   const m = resultadosBusca();
   if (!S.busca || S.busca.replace(/[.\-\s]/g, '').length < 3) { box.hidden = true; return; }
-  box.innerHTML = m.length ? m.map(r => '<div data-id="' + esc(r.ID) + '"><span><b>' + esc(r.NSAC || '—') + '</b></span><span>' + esc(r.CPF) + '</span><span>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (r.ASSUNTO || 'sem assunto') : '')) + '</span></div>').join('') : '<p>Nenhum protocolo encontrado.</p>';
+  box.innerHTML = m.length ? m.map(r => '<div data-id="' + esc(r.ID) + '"><span><b>' + esc(r.NSAC || '—') + '</b></span><span>' + esc(r.CPF) + '</span><span>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</span></div>').join('') : '<p>Nenhum protocolo encontrado.</p>';
   box.hidden = false;
 }
 $('#resBusca').addEventListener('mousedown', e => {
@@ -1189,8 +1257,8 @@ async function abrirDetalhes(r) {
   const campo = (rot, v) => '<div><span>' + rot + '</span><b>' + (v ? esc(v) : '<span style="color:#AAB5C2">—</span>') + '</b></div>';
   let h = '<div class="det">' +
     campo('Nº do SAC', r.NSAC) + campo('CPF', r.CPF) + campo('Tipo Renach / origem', r.TEXTO_ORIGEM) +
-    campo('Categoria', nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (r.ASSUNTO || 'sem assunto') : '')) + campo('Servidor', r.SERVIDOR) + campo('Tratativa', r.TRATATIVA) +
-    campo('Descrição do retorno', r.TRATATIVA === 'RETORNO' ? r.RETORNO : '') + campo('Data', r.DATA) + campo('Status', valorDe(r, 'STATUS')) +
+    campo('Categoria', nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + campo('Servidor', r.SERVIDOR) + campo('Tratativa', r.TRATATIVA) +
+    campo('Descrição do retorno', r.TRATATIVA === 'RETORNO' ? r.RETORNO : '') + campo('Data', r.DATA) + (r.ABA === 'PREV' ? '' : campo('Status', valorDe(r, 'STATUS'))) +
     (r.ABA === 'PREV' ? campo('O que fazer', valorDe(r, 'OQF')) + campo('Respondido em lote', r.LOTE_RESP) : campo('Observações', r.OBSERVACOES)) +
     campo('Incluído em', (r.CRIADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + campo('Última alteração', (r.ATUALIZADO_POR ? r.ATUALIZADO_POR + ' · ' : '') + (r.ATUALIZADO_EM || '').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) +
     '</div><div class="sec" style="margin:0"><h3>Histórico de alterações</h3><div class="cnt rolar" id="detHist"><p class="obs">Carregando…</p></div></div>';
@@ -1215,18 +1283,36 @@ function contar(de, ate, nome) {
   });
   return c;
 }
+const ICONES = {
+  HAB1: '<path d="M5 16l1.6-5.2A2 2 0 0 1 8.5 9.4h7a2 2 0 0 1 1.9 1.4L19 16"/><rect x="3.5" y="16" width="17" height="4" rx="1.5"/><circle cx="7.5" cy="20.5" r="1.3"/><circle cx="16.5" cy="20.5" r="1.3"/>',
+  VIA2: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 16c.6-1.5 1.6-2.2 2.7-2.2s2.1.7 2.7 2.2M14 10h4M14 13.5h4"/>',
+  RENOV: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4.5V9h-4.5"/><path d="M12 8v4l2.5 2"/>',
+  ADIC: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+  REAB: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  PREV: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M12 8.5v4.5M12 16.2v.3"/>',
+  DSIM: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.9-.8"/><circle cx="12" cy="15.5" r="1.3"/>',
+  TOT: '<path d="M12 3.5l8.5 4.5-8.5 4.5-8.5-4.5z"/><path d="M3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>'
+};
+const ico = (k, cor) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONES[k] + '</svg>';
+const PERIODOS_BAR = [['hoje', 'Hoje'], ['semana', 'Esta semana'], ['mes', 'Este mês'], ['tudo', 'Todo o histórico']];
 function renderProd() {
   const [de, ate] = periodo(S.periodoBar);
   const admin = isAdmin();
   const c = contar(de, ate, admin ? null : S.user.nome);
   const total = Object.values(c).reduce((s, n) => s + n, 0);
-  const pers = [['hoje', 'Hoje'], ['semana', 'Semana'], ['mes', 'Mês'], ['tudo', 'Tudo']];
-  $('#prod').innerHTML = '<div class="rot"><b>' + (admin ? 'Produção da equipe' : 'Minha produção · ' + esc(S.user.nome)) + '</b><div class="per">' +
-    pers.map(x => '<button data-p="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div>' +
-    '<table class="mini"><tr>' + S.abas.map(a => '<th style="--c:' + a.cor + '" title="' + esc(a.nome) + '"><i></i>' + esc(a.curto) + '</th>').join('') + '<th class="tot">TOTAL</th></tr>' +
-    '<tr>' + S.abas.map(a => '<td>' + c[a.id] + '</td>').join('') + '<td class="tot">' + total + '</td></tr></table>';
+  const dois = n => (n < 10 ? '0' : '') + n;
+  const rotulo = (PERIODOS_BAR.find(x => x[0] === S.periodoBar) || PERIODOS_BAR[0])[1] + (S.periodoBar === 'hoje' ? ', ' + hojeBR() : '');
+  $('#prod').innerHTML = '<div class="pw-topo"><span class="pw-ico"><i></i><i></i><i></i></span><b>' + (admin ? 'Produção da Equipe' : 'Minha Produção') + '</b><span class="pw-div"></span><span class="pw-sub">Atendimentos realizados</span>' +
+    '<div class="pw-per"><button id="bPer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>' + esc(rotulo) + '</button>' +
+    '<div class="pw-menu" id="perMenu" hidden>' + PERIODOS_BAR.map(x => '<button data-p="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div></div></div>' +
+    '<div class="pw-tiles">' + S.abas.map(a => '<div class="pw-t" style="--c:' + a.cor + '" title="' + esc(a.nome) + '">' + ico(a.id, a.cor) + '<span>' + esc(a.curto) + '</span><b>' + dois(c[a.id]) + '</b></div>').join('') +
+    '<div class="pw-t pw-total">' + ico('TOT', '#fff') + '<span>TOTAL</span><b>' + dois(total) + '</b></div></div>';
 }
-$('#prod').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { S.periodoBar = b.dataset.p; renderProd(); } });
+$('#prod').addEventListener('click', e => {
+  if (e.target.closest('#bPer')) { $('#perMenu').hidden = !$('#perMenu').hidden; return; }
+  const b = e.target.closest('[data-p]');
+  if (b) { S.periodoBar = b.dataset.p; renderProd(); }
+});
 
 function renderStatus() {
   if (!S.user) return;
@@ -1243,7 +1329,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.0</span>';
+  h += '<span class="ver">versão 2.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1262,7 +1348,7 @@ function menuLinha(r, x, y) {
   let h = '<div class="tit">' + esc(r.NSAC || r.CPF) + '</div><div class="it" data-a="det">Ver detalhes e histórico</div>';
   if (isAdmin()) {
     h += '<div class="tit">Mover para</div>' + S.abas.filter(a => a.id !== 'PREV' && a.id !== r.ABA).map(a => '<div class="it" data-mover="' + a.id + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + a.cor + ';margin-right:8px"></span>' + esc(a.nome) + '</div>').join('') +
-      S.assuntos.filter(a => !(r.ABA === 'PREV' && r.ASSUNTO === a)).map(a => '<div class="it" data-mover="PREV" data-as="' + esc(a) + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#14A6D8;margin-right:8px"></span>Preventivo › ' + esc(a) + '</div>').join('') +
+      S.assuntos.filter(a => !(r.ABA === 'PREV' && assuntoDe(r) === a)).map(a => '<div class="it" data-mover="PREV" data-as="' + esc(a) + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#14A6D8;margin-right:8px"></span>Preventivo › ' + esc(a) + '</div>').join('') +
       '<div class="tit"></div><div class="it" data-a="excluir" style="color:#C62828">Excluir linha (vai para a lixeira)</div>';
   }
   el.innerHTML = h;
@@ -1417,7 +1503,7 @@ $('#bExportar').onclick = async () => {
     ws['!cols'] = cols.map(c => ({ wch: Math.max(12, Math.round((c.w || 300) / 7)) }));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, nomeAba(S.aba).replace(/[^A-Za-z0-9À-ú ]/g, ' ').slice(0, 30));
-    const nome = 'Atendimentos ' + nomeAba(S.aba).replace(/[^A-Za-z0-9À-ú ]/g, ' ').replace(/\s+/g, ' ').trim() + (S.aba === 'PREV' ? ' ' + S.assunto.replace(/[^A-Za-z0-9À-ú ]/g, ' ').replace(/\s+/g, ' ').trim() : '') + ' ' + hojeBR().replace(/\//g, '-') + '.xlsx';
+    const nome = 'Operacao SAC ' + nomeAba(S.aba).replace(/[^A-Za-z0-9À-ú ]/g, ' ').replace(/\s+/g, ' ').trim() + (S.aba === 'PREV' ? ' ' + S.assunto.replace(/[^A-Za-z0-9À-ú ]/g, ' ').replace(/\s+/g, ' ').trim() : '') + ' ' + hojeBR().replace(/\//g, '-') + '.xlsx';
     XLSX.writeFile(wb, nome);
     toast(S.ordem.length + ' registro(s) exportados.', 'ok');
   } catch (e) { toast(e.message, 'erro'); }
@@ -1427,7 +1513,7 @@ async function abrirConfig() {
   if (!isAdmin()) return;
   fecharFlutuantes();
   S.view = 'cfg';
-  $('#vGrid').hidden = true; $('#vCfg').hidden = false;
+  $('#vGrid').hidden = true; $('#vCfg').hidden = false; $('#views').classList.add('livre');
   $('#prodLinha').hidden = true; $('#barraAbas').hidden = true; $('#subabas').hidden = true;
   $('#vCfg').innerHTML = '<div class="pagina"><p class="obs">Carregando…</p></div>';
   renderStatus();
@@ -1494,7 +1580,7 @@ function renderProducao() {
       : '<tr><td colspan="' + (S.abas.length + 2) + '" style="text-align:center;color:#8A95A3;height:32px">Sem produção no período.</td></tr>') + '</tbody></table></div>' +
     '<div><table class="ptab"><thead><tr><th class="ptit peq" colspan="4">SITUAÇÃO DOS PROTOCOLOS</th></tr><tr class="ph"><th>ABA</th><th>Recebidos</th><th>Em andamento</th><th>Concluídos</th></tr></thead><tbody>' +
     S.abas.map(a => '<tr><td>' + esc(a.nome) + '</td><td>' + sit[a.id].rec + '</td><td>' + sit[a.id].and + '</td><td>' + sit[a.id].con + '</td></tr>').join('') +
-    '</tbody></table><p class="obs" style="margin-top:8px">Recebidos: sem tratativa. Em andamento: com tratativa e status PENDENTE. Concluídos: status ENCERRADO ou TRAMITADO.</p></div></div>';
+    '</tbody></table><p class="obs" style="margin-top:8px">Recebidos: sem tratativa. Em andamento: com tratativa e ainda não concluídos. Concluídos: status ENCERRADO ou TRAMITADO; no Preventivo, tratativa ATUALIZADO.</p></div></div>';
   box.innerHTML = h;
 }
 $('#vCfg').addEventListener('click', async e => {
@@ -1543,7 +1629,7 @@ $('#vCfg').addEventListener('change', e => {
 });
 function irPara(aba, nome, per) {
   if (!aba) { const c = contar(per.de, per.ate, nome); aba = (S.abas.find(a => c[a.id] > 0) || S.abas[0]).id; }
-  const assunto = aba === 'PREV' ? (S.assuntos.find(a => S.reg.some(r => r.ABA === 'PREV' && r.ASSUNTO === a && r.SERVIDOR === nome && r.TRATATIVA)) || S.a164com) : null;
+  const assunto = aba === 'PREV' ? (S.assuntos.find(a => S.reg.some(r => r.ABA === 'PREV' && assuntoDe(r) === a && r.SERVIDOR === nome && r.TRATATIVA)) || S.a164com) : null;
   const chv = aba === 'PREV' ? 'PREV|' + assunto : aba;
   const rows = S.reg.filter(r => r.ABA === aba);
   const f = {};
@@ -1599,7 +1685,7 @@ async function baixarBackup() {
     const blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'Backup Controle de Atendimentos ' + hojeBR().replace(/\//g, '-') + '.json';
+    a.download = 'Backup Operacao SAC ' + hojeBR().replace(/\//g, '-') + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('Backup gerado.', 'ok');
@@ -1657,7 +1743,9 @@ const ABAS = [
 const LIXEIRA = 'LIXEIRA';
 const SERVIDORAS_PADRAO = ['Clarita', 'Sabrina', 'Claudia'];
 const A164_COM = 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)';
-const A164_SEM = 'A164 + MBCA + TEVE (SEM NÚMERO DE SAC)';
+const A164_SEM = 'A164 + MBCA + TEVE';
+const A164_SEM_ANTIGO = 'A164 + MBCA + TEVE (SEM NÚMERO DE SAC)';
+const assuntoAtual = a => (a === A164_SEM_ANTIGO ? A164_SEM : a);
 const TRAT_GERAL = ['EMITIDA - FÍSICA', 'EMITIDA - DIGITAL', 'PID EM EMISSÃO', 'DESBLOQUEADO', 'RETORNO'];
 const TRAT_PREV = ['ATUALIZADO', 'RETORNO'];
 const TRAT_LEGADO = ['EMISSÃO PID'];
@@ -1668,6 +1756,7 @@ const OQF = {};
 ASSUNTOS.forEach(a => { OQF[a] = a; });
 OQF[A164_COM] = 'A164 + MBCA + TEVE';
 OQF[A164_SEM] = 'A164 + MBCA + TEVE';
+OQF[A164_SEM_ANTIGO] = 'A164 + MBCA + TEVE';
 const REGRAS_PADRAO = [
   ['DESBLOQUEIO + VIA SIM', 'Desbloqueio via SIM', ''],
   ['CCAB + A164 + MBCA + TEVE', 'Preventivo', 'CCAB + A164 + MBCA + TEVE'],
@@ -1706,6 +1795,7 @@ function normCpf(v) {
   return ('00000000000' + d).slice(-11);
 }
 const chaveDe = (nsac, cpf, assunto) => nsac ? nsac : 'CPF:' + cpf + '|' + (assunto || '');
+const chavesDe = (nsac, cpf, assunto) => assunto === A164_SEM && !nsac ? [chaveDe(nsac, cpf, assunto), chaveDe(nsac, cpf, A164_SEM_ANTIGO)] : [chaveDe(nsac, cpf, assunto)];
 const chaveParaId = c => String(c).replace(/[.$#[\]/\s]/g, '_').slice(0, 700);
 const abaId = x => { const n = norm(x); if (!n) return ''; const a = ABAS.find(a => norm(a.id) === n || norm(a.nome) === n || norm(a.curto) === n); return a ? a.id : ''; };
 const nomeAba = id => { const a = ABAS.find(a => a.id === id); return a ? a.nome : (id === 'NC' ? 'Não classificado' : ''); };
@@ -1886,7 +1976,7 @@ function criarBackend(fb, op) {
         if (v && lista.indexOf(v) < 0 && !(r && r.ABA !== 'PREV' && TRAT_LEGADO.indexOf(v) >= 0)) throw new Error('Tratativa inválida para esta aba: ' + v);
         return v;
       }
-      case 'ASSUNTO': if (v && ASSUNTOS.indexOf(v) < 0) throw new Error('Assunto inválido: ' + v); return v;
+      case 'ASSUNTO': v = assuntoAtual(v); if (v && ASSUNTOS.indexOf(v) < 0) throw new Error('Assunto inválido: ' + v); return v;
       case 'STATUS': if (STATUS_OPCOES.indexOf(v) < 0) throw new Error('Status inválido: ' + v); return v;
       case 'LOTE_RESP': if (v && v !== LOTE_RESP_OPCAO) throw new Error('Opção inválida.'); return v;
       case 'DATA': {
@@ -2027,7 +2117,7 @@ function criarBackend(fb, op) {
       ouvir();
       return {
         usuario: pub(), abas: ABAS, tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
-        assuntos: ASSUNTOS, oqf: OQF, a164com: A164_COM, servidoras: servidoras(), contam: contam(), campos: CAMPOS,
+        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, servidoras: servidoras(), contam: contam(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
         ultimoBackup: isAdmin() ? (meta.ultimoBackup || '') : '', agora: agora()
@@ -2081,7 +2171,7 @@ function criarBackend(fb, op) {
           return { conflito: true, registro: arr(d.id, atualReg), msg: 'Esta célula foi alterada por ' + (resultado.por || 'outra pessoa') + ' enquanto você editava. Valor atual: "' + resultado.atual + '".' };
         }
         if (!tx.committed && !(resultado && resultado.igual)) throw new Error('Registro não encontrado (pode ter sido excluído).');
-        if (tx.committed && mud) registrarHistorico(d.id, atualReg, mud, antes);
+        if (tx.committed && mud) await registrarHistorico(d.id, atualReg, mud, antes);
         return { registro: arr(d.id, atualReg) };
       } catch (e) { throw erroFirebase(e); }
     },
@@ -2090,7 +2180,7 @@ function criarBackend(fb, op) {
       exigirLogin(true);
       const aba = abaId(d.aba), r = cache[d.id];
       if (!aba || !r) throw new Error('Registro ou aba inválida.');
-      const assunto = aba === 'PREV' ? (ASSUNTOS.indexOf(d.assunto) >= 0 ? d.assunto : (r.ASSUNTO || ASSUNTOS[0])) : '';
+      const assunto = aba === 'PREV' ? (ASSUNTOS.indexOf(assuntoAtual(d.assunto)) >= 0 ? assuntoAtual(d.assunto) : (assuntoAtual(r.ASSUNTO) || ASSUNTOS[0])) : '';
       const mud = { ABA: aba, ASSUNTO: assunto, OQF: OQF[assunto] || '', ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
       if (aba !== 'PREV' && ['ATUALIZADO'].indexOf(r.TRATATIVA) >= 0) mud.TRATATIVA = '';
       if (aba === 'PREV' && r.TRATATIVA && TRAT_PREV.indexOf(r.TRATATIVA) < 0) mud.TRATATIVA = '';
@@ -2185,7 +2275,7 @@ function criarBackend(fb, op) {
         const id = chaveParaId(chave);
         if (vistos[id]) { repetidos++; previa.push([nsac, cpf, tipo, nomeAba(aba) + (assunto ? ' › ' + assunto : ''), 'Repetido na colagem']); return; }
         vistos[id] = 1;
-        const exId = cache[id] ? id : (porChave[chave] || (nsac && porSac[nsac]));
+        const exId = cache[id] ? id : (chavesDe(nsac, cpf, assunto).map(c => porChave[c]).find(Boolean) || (nsac && porSac[nsac]));
         if (exId) {
           duplicados.push(nsac || cpf);
           previa.push([nsac, cpf, tipo, nomeAba(cache[exId].ABA), 'Já cadastrado']);
@@ -2221,7 +2311,7 @@ function criarBackend(fb, op) {
 
     async inserirPreventivo(d) {
       exigirLogin(true);
-      const assunto = String(d.assunto || '');
+      const assunto = assuntoAtual(String(d.assunto || ''));
       if (ASSUNTOS.indexOf(assunto) < 0) throw new Error('Assunto inválido.');
       const linhas = (d.linhas || []).slice(0, 5000);
       const { porChave, porSac } = indices();
@@ -2239,7 +2329,7 @@ function criarBackend(fb, op) {
         if (l.DATA) { try { data = validar('DATA', l.DATA) || data; } catch (e) { } }
         const chave = chaveDe(nsac, cpf, assunto);
         const id = chaveParaId(chave);
-        if (vistos[id] || cache[id] || porChave[chave] || (nsac && porSac[nsac])) { duplicados++; continue; }
+        if (vistos[id] || cache[id] || chavesDe(nsac, cpf, assunto).some(c => porChave[c]) || (nsac && porSac[nsac])) { duplicados++; continue; }
         vistos[id] = 1;
         novos[id] = novoRegistro({
           ABA: 'PREV', ASSUNTO: assunto, NSAC: nsac, CPF: cpf, SERVIDOR: serv, TRATATIVA: trat,
