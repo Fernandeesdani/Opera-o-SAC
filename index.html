@@ -1338,7 +1338,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.3</span>';
+  h += '<span class="ver">versão 2.4</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1936,10 +1936,11 @@ function criarBackend(fb, op) {
   const servidoras = () => (Array.isArray(config.servidoras) && config.servidoras.length ? config.servidoras.slice() : SERVIDORAS_PADRAO.slice());
   const contam = () => (Array.isArray(config.contam) ? config.contam.slice() : TRAT_GERAL.concat(TRAT_PREV, TRAT_LEGADO));
 
+  const MSG_REGRAS = 'O Firebase recusou a operação (permissão negada). As regras publicadas no Firebase não são as desta versão: abra Realtime Database › Regras, cole o conteúdo do arquivo database.rules.json e clique em Publicar.';
   function erroFirebase(e) {
     const c = (e && e.code) || '';
     const m = String((e && e.message) || e);
-    if (/PERMISSION_DENIED|permission_denied|permission-denied/i.test(c + m)) return new Error('Sem permissão para esta operação.');
+    if (/permission[ _-]?denied/i.test(c + ' ' + m)) return new Error(isAdmin() ? MSG_REGRAS : 'Sem permissão para esta operação.');
     if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-email') return new Error('Usuário ou senha inválidos.');
     if (c === 'auth/too-many-requests') return new Error('Muitas tentativas. Aguarde alguns minutos e tente de novo.');
     if (c === 'auth/user-disabled') return new Error('Usuário desativado. Fale com o administrador.');
@@ -2093,10 +2094,12 @@ function criarBackend(fb, op) {
       try { await fb.update(R(''), upd); gravados += bloco.length; bloco.forEach(id => { cache[id] = novos[id]; }); }
       catch (e) {
         if (/denied/i.test(String(e && e.message)) && !isAdmin()) throw erroFirebase(e);
+        let negados = 0;
         for (const id of bloco) {
           try { await fb.set(R('registros/' + id), novos[id]); cache[id] = novos[id]; gravados++; }
-          catch (e2) { falhas.push(id); }
+          catch (e2) { falhas.push(id); if (/denied/i.test(String(e2 && e2.message))) negados++; }
         }
+        if (negados && negados === bloco.length && !gravados) throw new Error(MSG_REGRAS);
       }
     }
     return { gravados, falhas };
@@ -2308,7 +2311,8 @@ function criarBackend(fb, op) {
       const itens = (d.itens || []).slice(0, 20000);
       if (!itens.length) throw new Error('Nenhum registro encontrado na área de transferência.');
       const regras = compilarRegras(REGRAS_PADRAO);
-      const mapa = (await fb.get(R('mapaRenach'))).val() || {};
+      let mapa = {};
+      try { mapa = (await fb.get(R('mapaRenach'))).val() || {}; } catch (e) { mapa = {}; }
       const { porChave, porSac } = indices();
       const q = agora(), L = lote(), dia = hoje();
       const destino = d.destino ? abaId(d.destino) : '';
