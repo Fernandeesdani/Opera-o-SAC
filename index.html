@@ -282,6 +282,8 @@ button{cursor:pointer}
 .pw-kpi svg{width:16px;height:16px}
 .pw-kpi-eq{background:rgba(255,255,255,.08);border-color:rgba(242,184,75,.65)}
 #prod .pw-equipe{background:linear-gradient(180deg,#24507F,#2C5E92);border-bottom-color:#F2B84B}
+.ptab th.hh,.ptab td.hh{width:30px;min-width:30px;padding:0 2px;text-align:center}
+.ptab td.hh i{display:block;margin:2px auto;width:24px;height:20px;line-height:20px;border-radius:4px;background:#1F6FC5;color:#fff;font-style:normal;font-size:11px;font-weight:700}
 .cmenu{position:fixed;z-index:70;background:#fff;border:1px solid #A9B6C5;border-radius:5px;box-shadow:0 8px 22px rgba(20,54,92,.22);min-width:230px;padding:4px 0;font-size:12.5px;max-height:80vh;overflow:auto}
 .cmenu .it{padding:6px 14px;cursor:pointer;white-space:nowrap}
 .cmenu .it:hover{background:var(--claro)}
@@ -427,6 +429,7 @@ body{background:#F4F6FA}
       <span class="sep"></span>
       <button class="btn-colar" id="bColar">COLAR</button>
       <button class="btn" id="bExportar">Exportar</button>
+      <button class="btn" id="bLimpar">Limpar concluídos</button>
       <button class="nc-aviso" id="bNC" hidden></button>
     </div>
     <span class="esp"></span>
@@ -645,16 +648,17 @@ function mesclar(arr) {
   S.reg.push(o); S.porId[o.ID] = o;
   return o;
 }
-function naVista(o) { return o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
+function naVista(o) { return !o.ARQ && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
 function aplicarRemoto(lista) {
   if (!S.user) return;
-  let novos = 0;
+  let novos = 0, entrou = 0;
   lista.forEach(a => {
     const antes = S.porId[a[0]];
     const o = mesclar(a);
-    if (o && S.ordem.indexOf(o) < 0 && naVista(o) && passa(o)) { S.ordem.push(o); if (!antes) novos++; }
+    if (o && S.ordem.indexOf(o) < 0 && naVista(o) && passa(o)) { S.ordem.push(o); entrou++; if (!antes) novos++; }
     if (o && S.ordem.indexOf(o) >= 0 && !naVista(o)) S.ordem.splice(S.ordem.indexOf(o), 1);
   });
+  if (entrou) refiltrar();
   if (S.editando) { S.redesenhar = true; return; }
   atualizarTudo(false);
   if (novos && !S.importando) toast(novos + ' registro(s) novo(s) nesta planilha.', 'ok');
@@ -780,11 +784,12 @@ function cmpCampo(a, b, k) {
   if (k === 'HORA_TRAT') return (Number(a.HORA_TS) || 0) - (Number(b.HORA_TS) || 0);
   return valorDe(a, k).localeCompare(valorDe(b, k), 'pt-BR', { numeric: true, sensitivity: 'base' });
 }
+function chaveOrdem(r) { return r.ORD || (String(r.CRIADO_EM || r.IMPORTADO_EM || '').replace(/\D/g, '') + '-00000'); }
 function refiltrar() {
   const rows = linhasVista().filter(r => passa(r));
   const so = S.ordenacao[chaveVista()];
   if (so) rows.sort((a, b) => cmpCampo(a, b, so.col) * so.dir);
-  else rows.sort((a, b) => (concluido(a) - concluido(b)) || ((!!a.TRATATIVA) - (!!b.TRATATIVA)) || cmpCampo(a, b, 'NSAC') || cmpCampo(a, b, 'CPF'));
+  else rows.sort((a, b) => chaveOrdem(a).localeCompare(chaveOrdem(b)) || String(a.ID).localeCompare(String(b.ID)));
   S.ordem = rows;
 }
 
@@ -799,7 +804,7 @@ $('#bMeus').addEventListener('click', () => {
 });
 function montarAbas() {
   const cont = {};
-  S.reg.forEach(r => { if (!r.TRATATIVA && !concluido(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
+  S.reg.forEach(r => { if (!r.ARQ && !r.TRATATIVA && !concluido(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
   $('#abas').innerHTML = S.abas.map(a => '<button class="aba' + (S.view === 'grid' && S.aba === a.id ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (cont[a.id] || 0) + ' sem tratativa">' +
     esc(a.nome) + (cont[a.id] ? '<span class="n">' + cont[a.id] + '</span>' : '') + '</button>').join('');
 }
@@ -831,7 +836,7 @@ function atualizarTudo(cabecalho) {
 }
 
 function renderSubabas() {
-  const prev = S.reg.filter(r => r.ABA === 'PREV');
+  const prev = S.reg.filter(r => r.ABA === 'PREV' && !r.ARQ);
   const pend = {};
   prev.forEach(r => { if (!concluido(r)) { const a = assuntoDe(r); pend[a] = (pend[a] || 0) + 1; } });
   const np = pend[S.a164com] || 0;
@@ -1332,6 +1337,7 @@ function abrirResultado(r) {
   if (!r) return;
   if (r.ABA !== 'NC' && (r.ABA !== S.aba || (r.ABA === 'PREV' && assuntoDe(r) !== S.assunto))) { S.rapido = 'todos'; montarRapidos(); abrirAba(r.ABA, r.ABA === 'PREV' ? assuntoDe(r) : null); }
   const i = S.ordem.indexOf(r);
+  if (r.ARQ) { toast('Protocolo ' + (r.NSAC || r.CPF) + ' foi arquivado em ' + r.ARQ + ' (' + nomeAba(r.ABA) + ').' + (isAdmin() ? ' Para trazer de volta, use "Limpar concluídos" › Restaurar arquivados.' : ''), 'aviso', 7000); return; }
   if (i >= 0) selecionar(i, colAtual()[0].k);
   else toast('Protocolo ' + (r.NSAC || r.CPF) + ' está em ' + nomeAba(r.ABA) + '.', 'aviso');
 }
@@ -1545,7 +1551,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.0</span>';
+  h += '<span class="ver">versão 3.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1787,6 +1793,38 @@ function colagemPreventivo(txt, assunto) {
   }).catch(e => toast(e.message, 'erro'));
 }
 
+$('#bLimpar').onclick = () => abrirLimpar();
+function abrirLimpar() {
+  if (!isAdmin()) return;
+  if (S.view !== 'grid') abrirAba(S.aba);
+  const prev = S.aba === 'PREV';
+  const vista = S.reg.filter(r => r.ABA === S.aba && (!prev || assuntoDe(r) === S.assunto));
+  const ativos = vista.filter(r => !r.ARQ), arq = vista.filter(r => r.ARQ);
+  const grupos = prev ? [{ k: 'ATUALIZADO', t: 'Tratativa ATUALIZADO', f: r => r.TRATATIVA === 'ATUALIZADO' }]
+    : [{ k: 'ENCERRADO', t: 'Status ENCERRADO', f: r => r.STATUS === 'ENCERRADO' }, { k: 'TRAMITADO', t: 'Status TRAMITADO', f: r => r.STATUS === 'TRAMITADO' }];
+  grupos.forEach(g => g.n = ativos.filter(g.f).length);
+  const onde = nomeAba(S.aba) + (prev ? ' › ' + S.assunto : '');
+  const h = '<p class="obs">Planilha: <b>' + esc(onde) + '</b>. Os registros escolhidos saem da planilha para todos os perfis, mas <b>continuam contando na produção</b>, continuam no banco de dados e não são importados de novo pelo COLAR. Nada é apagado.</p>' +
+    '<div class="dest">' + grupos.map((g, i) => '<label class="dest-op" style="--c:' + (g.k === 'TRAMITADO' ? '#8A5CC0' : '#1F8F4E') + ';cursor:pointer"><input type="checkbox" data-g="' + i + '"' + (g.n ? ' checked' : ' disabled') + ' style="margin-right:4px"><span class="dtx"><b>' + g.t + '</b><small>' + g.n + ' registro(s)</small></span></label>').join('') + '</div>' +
+    (arq.length ? '<div class="lin" style="margin-top:12px"><span class="obs" style="margin:0">' + arq.length + ' registro(s) já arquivado(s) nesta planilha.</span><button class="btn btn-sm" id="bRestArq">Restaurar arquivados</button></div>' : '');
+  const m = modal('Limpar concluídos', h, [{ t: 'Cancelar' }, { t: 'Limpar da planilha', pri: true, f: async () => {
+    const esc_ = grupos.filter((g, i) => m.querySelector('input[data-g="' + i + '"]').checked);
+    const ids = ativos.filter(r => esc_.some(g => g.f(r))).map(r => r.ID);
+    if (!ids.length) throw new Error('Nenhum registro para limpar.');
+    const res = await chamar('arquivar', { ids: ids });
+    res.registros.forEach(a => mesclar(a)); S.sel.clear(); refiltrar(); atualizarTudo(false);
+    toast(res.n + ' registro(s) retirados da planilha.', 'ok');
+  } }], 560);
+  const rb = m.querySelector('#bRestArq');
+  if (rb) rb.onclick = async () => {
+    try {
+      const res = await chamar('arquivar', { ids: arq.map(r => r.ID), restaurar: true });
+      res.registros.forEach(a => mesclar(a)); m.remove(); refiltrar(); atualizarTudo(false);
+      toast(res.n + ' registro(s) restaurados na planilha.', 'ok');
+    } catch (e) { toast(e.message, 'erro'); }
+  };
+}
+
 $('#bExportar').onclick = async () => {
   if (!isAdmin()) return;
   const cols = colAtual();
@@ -1875,8 +1913,46 @@ function renderProducao() {
     '<div><table class="ptab"><thead><tr><th class="ptit peq" colspan="4">SITUAÇÃO DOS PROTOCOLOS</th></tr><tr class="ph"><th>ABA</th><th>Recebidos</th><th>Em andamento</th><th>Concluídos</th></tr></thead><tbody>' +
     S.abas.map(a => '<tr><td>' + esc(a.nome) + '</td><td>' + sit[a.id].rec + '</td><td>' + sit[a.id].and + '</td><td>' + sit[a.id].con + '</td></tr>').join('') +
     '</tbody></table><p class="obs" style="margin-top:8px">Recebidos: sem tratativa. Em andamento: com tratativa e ainda não concluídos. Concluídos: status ENCERRADO ou TRAMITADO; no Preventivo, tratativa ATUALIZADO.</p></div></div>';
+  h += tempoAtuacaoHTML();
   box.innerHTML = h;
 }
+function minDeHora(t) { const m = String(t || '').match(/(\d{2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function fmtDur(min) { if (min == null) return '—'; const hh = Math.floor(min / 60), mm = min % 60; return hh ? hh + 'h ' + ('0' + mm).slice(-2) + 'min' : mm + 'min'; }
+function tempoAtuacaoHTML() {
+  const iso = S.diaAtu || isoDeChave(periodo('hoje')[0]);
+  S.diaAtu = iso;
+  const br = iso.split('-').reverse().join('/');
+  const por = {};
+  S.reg.forEach(r => {
+    if (!r.HORA_TRAT || !r.HORA_POR || r.HORA_TRAT.slice(0, 10) !== br) return;
+    const m = minDeHora(r.HORA_TRAT.slice(11));
+    if (m == null) return;
+    (por[r.HORA_POR] = por[r.HORA_POR] || []).push(m);
+  });
+  const nomes = S.servidoras.slice(); Object.keys(por).forEach(n => { if (nomes.indexOf(n) < 0) nomes.push(n); });
+  const H0 = 7, H1 = 19;
+  const horas = []; for (let x = H0; x <= H1; x++) horas.push(x);
+  let maxH = 1;
+  const linhas = nomes.map(n => {
+    const ts = (por[n] || []).sort((a, b) => a - b);
+    const ph = {}; ts.forEach(t => { const x = Math.min(H1, Math.max(H0, Math.floor(t / 60))); ph[x] = (ph[x] || 0) + 1; maxH = Math.max(maxH, ph[x]); });
+    return { n: n, ts: ts, ph: ph };
+  });
+  const hm = t => ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + t % 60).slice(-2);
+  let h = '<table class="ptab" style="margin-top:14px"><thead><tr><th class="ptit peq" colspan="' + (6 + horas.length) + '">TEMPO DE ATUAÇÃO NO DIA <input type="date" id="pDiaAtu" value="' + iso + '" style="margin-left:10px;font-size:12px;height:22px"></th></tr>' +
+    '<tr class="ph"><th>SERVIDORA</th><th>1ª TRATATIVA</th><th>ÚLTIMA</th><th>TEMPO DE ATUAÇÃO</th><th>TRATATIVAS</th><th>MÉDIA ENTRE TRATATIVAS</th>' + horas.map(x => '<th class="hh">' + x + 'h</th>').join('') + '</tr></thead><tbody>';
+  h += linhas.map(l => {
+    const t = l.ts, n = t.length;
+    const dur = n ? t[n - 1] - t[0] : null;
+    return '<tr><td>' + esc(l.n) + '</td><td>' + (n ? hm(t[0]) : '—') + '</td><td>' + (n ? hm(t[n - 1]) : '—') + '</td><td><b>' + (n ? fmtDur(dur) : '—') + '</b></td><td>' + n + '</td><td>' + (n > 1 ? fmtDur(Math.round(dur / (n - 1))) : '—') + '</td>' +
+      horas.map(x => { const v = l.ph[x] || 0; return '<td class="hh" title="' + x + 'h: ' + v + ' tratativa(s)">' + (v ? '<i style="opacity:' + (0.25 + 0.75 * v / maxH).toFixed(2) + '">' + v + '</i>' : '') + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  h += '</tbody></table><p class="obs" style="margin-top:6px">Baseado na coluna TRATADO EM do dia escolhido. Tempo de atuação: intervalo entre a primeira e a última tratativa do dia. Cada célula de hora mostra quantas tratativas a servidora registrou naquela hora.</p>';
+  return h;
+}
+$('#vCfg').addEventListener('change', e => {
+  if (e.target.id === 'pDiaAtu') { S.diaAtu = e.target.value || ''; renderProducao(); }
+});
 $('#vCfg').addEventListener('click', async e => {
   const cf = e.target.closest('[data-cfg]');
   if (cf) { S.cfgAba = cf.dataset.cfg; renderConfig(); return; }
@@ -2067,7 +2143,7 @@ const REGRAS_PADRAO = [
   ['PREVENTIVO', 'Preventivo', '']
 ];
 const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
-  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS'];
+  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ'];
 const EDITAVEIS = ['NSAC', 'CPF', 'RENACH', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
 const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA', 'LOTE_RESP'];
 const temA164 = a => /A164/.test(String(a || ''));
@@ -2106,6 +2182,7 @@ const chavesDe = (nsac, cpf, assunto) => assunto === A164_SEM && !nsac ? [chaveD
 const chaveParaId = c => String(c).replace(/[.$#[\]/\s]/g, '_').slice(0, 700);
 const abaId = x => { const n = norm(x); if (!n) return ''; const a = ABAS.find(a => norm(a.id) === n || norm(a.nome) === n || norm(a.curto) === n); return a ? a.id : ''; };
 const nomeAba = id => { const a = ABAS.find(a => a.id === id); return a ? a.nome : (id === 'NC' ? 'Não classificado' : ''); };
+const ordem = (q, n) => String(q).replace(/\D/g, '') + '-' + ('00000' + n).slice(-5);
 const lote = () => { const p = partesSP(); return 'L' + p.year + p.month + p.day + '-' + p.hour + p.minute + p.second; };
 const concluido = r => r.STATUS === 'ENCERRADO' || r.STATUS === 'TRAMITADO';
 const tratativasDa = aba => (aba === 'PREV' ? TRAT_PREV : TRAT_GERAL);
@@ -2561,6 +2638,25 @@ function criarBackend(fb, op) {
       return { registro: arr(d.id, cache[d.id]) };
     },
 
+    async arquivar(d) {
+      exigirLogin(true);
+      const voltar = !!d.restaurar;
+      const ids = (d.ids || []).filter(id => cache[id] && cache[id].ABA !== LIXEIRA && (voltar ? !!cache[id].ARQ : !cache[id].ARQ));
+      if (!ids.length) return { n: 0, registros: [] };
+      const marca = voltar ? '' : hoje(), q = agora();
+      for (let i = 0; i < ids.length; i += 400) {
+        const upd = {};
+        ids.slice(i, i + 400).forEach(id => { upd['registros/' + id + '/ARQ'] = marca; upd['registros/' + id + '/ATUALIZADO_POR'] = eu.nome; });
+        try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+      }
+      for (const id of ids) {
+        const antes = Object.assign({}, cache[id]);
+        cache[id] = Object.assign({}, cache[id], { ARQ: marca, ATUALIZADO_POR: eu.nome });
+        fb.push(R('hist/' + id), { DATAHORA: q, USUARIO: eu.nome, NSAC: antes.NSAC || '', CPF: antes.CPF || '', ABA: antes.ABA || '', CAMPO: 'ARQUIVO', ANTES: antes.ARQ ? 'Arquivado' : 'Na planilha', DEPOIS: marca ? 'Arquivado' : 'Na planilha' }).catch(() => {});
+      }
+      return { n: ids.length, registros: ids.map(id => arr(id, cache[id])) };
+    },
+
     async excluirLinha(d) {
       exigirLogin(true);
       const r = cache[d.id];
@@ -2668,6 +2764,7 @@ function criarBackend(fb, op) {
           return;
         }
         novos[id] = novoRegistro({
+          ORD: ordem(q, Object.keys(novos).length + 1),
           ABA: aba, ASSUNTO: assunto, NSAC: nsac, CPF: cpf, DATA: dia, LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q.slice(0, 10),
           CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: OQF[assunto] || '', OBSERVACOES: obs || (aba === 'DSIM' ? 'DESBLOQUEIO VIA SIM' : '')
         });
@@ -2718,6 +2815,7 @@ function criarBackend(fb, op) {
         if (vistos[id] || cache[id] || chavesDe(nsac, cpf, assunto).some(c => porChave[c]) || (nsac && porSac[nsac])) { duplicados++; continue; }
         vistos[id] = 1;
         novos[id] = novoRegistro({
+          ORD: ordem(q, Object.keys(novos).length + 1),
           ABA: 'PREV', ASSUNTO: assunto, NSAC: nsac, CPF: cpf, SERVIDOR: serv, TRATATIVA: trat,
           RETORNO: trat === 'RETORNO' ? String(l.RETORNO || '').trim().slice(0, 2000) : '', DATA: data, ORIGEM: 'MANUAL', LOTE: L,
           CHAVE: chave, OQF: OQF[assunto] || '', LOTE_RESP: assunto === A164_COM && norm(l.LOTE_RESP) === norm(LOTE_RESP_OPCAO) ? LOTE_RESP_OPCAO : '',
