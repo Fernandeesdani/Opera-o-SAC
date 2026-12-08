@@ -253,6 +253,7 @@ button{cursor:pointer}
 .toasts{position:fixed;right:18px;bottom:36px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .toast{background:#1E2F44;color:#fff;padding:10px 14px;max-width:460px;border-radius:5px;box-shadow:0 8px 22px rgba(0,0,0,.25);font-size:12.5px;border-left:4px solid #8FBCE6}
 .toast.erro{border-left-color:#FF7676}.toast.aviso{border-left-color:#FFC94D}.toast.ok{border-left-color:#5FD08A}
+.lim-cheio{color:#C62828;font-weight:600}
 .selbar{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;background:#14365C;color:#fff;border-radius:12px;padding:7px 10px 7px 16px;box-shadow:0 10px 28px rgba(10,25,45,.35);font-size:12.5px;white-space:nowrap}
 .selbar .sb-n b{font-size:15px}
 .selbar .sb-div{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px}
@@ -671,7 +672,7 @@ async function iniciar() {
     const d = await chamar('carregar');
     Object.assign(S, {
       user: d.usuario, abas: d.abas, tratGeral: d.tratGeral, tratPrev: d.tratPrev, status: d.status, loteResp: d.loteResp,
-      assuntos: d.assuntos, assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, campos: d.campos,
+      assuntos: d.assuntos, assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, limite: d.limite || 20, campos: d.campos,
       ultimoLote: d.ultimoLote, ultimaImportacao: d.ultimaImportacao, ultimoBackup: d.ultimoBackup
     });
     S.reg = []; S.porId = {}; S.sel.clear(); S.desfazer = [];
@@ -743,6 +744,7 @@ function opcoesDe(r, campo) {
   if (campo === 'LOTE_RESP') return ['', S.loteResp];
   return [];
 }
+function meusAbertos() { return S.user ? S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.TRATATIVA && !r.EXCL && !r.ARQ).length : 0; }
 function motivoBloqueio(r, campo, valor) {
   if (campo === 'OQF') return 'O QUE FAZER é preenchido automaticamente pelo assunto.';
   if (campo === 'HORA_TRAT') return 'TRATADO EM é registrado automaticamente quando a servidora coloca a tratativa e não pode ser alterado.';
@@ -754,6 +756,7 @@ function motivoBloqueio(r, campo, valor) {
   if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
   if (r.SERVIDOR && r.SERVIDOR !== S.user.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
   if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesma.';
+  if (campo === 'SERVIDOR' && valor === S.user.nome && r.SERVIDOR !== S.user.nome && !r.TRATATIVA && meusAbertos() >= S.limite) return 'Você já tem ' + meusAbertos() + ' atendimento(s) sem tratativa no seu nome (limite de ' + S.limite + '). Finalize os que estão com você para pegar mais.';
   if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
   return '';
 }
@@ -1106,6 +1109,17 @@ function abrirLista() {
   }
 }
 function aplicarEmLote(alvos, campo, v, retorno) {
+  if (alvos.length > 1 && campo === 'SERVIDOR' && !isAdmin() && v === S.user.nome) {
+    const novos = alvos.filter(x => x.SERVIDOR !== S.user.nome && !x.TRATATIVA && !x.SERVIDOR);
+    const livres = Math.max(0, S.limite - meusAbertos());
+    if (novos.length > livres) {
+      const pegar = novos.slice(0, livres);
+      if (!pegar.length) { toast('Você já tem ' + meusAbertos() + ' atendimento(s) sem tratativa no seu nome (limite de ' + S.limite + '). Finalize os que estão com você para pegar mais.', 'aviso', 7000); return; }
+      pegar.forEach(x => salvar(x, campo, v));
+      toast('Atribuídos ' + pegar.length + ' de ' + novos.length + ': o limite é de ' + S.limite + ' atendimentos sem tratativa por vez.', 'aviso', 7000);
+      return;
+    }
+  }
   if (alvos.length > 1) {
     const permitidos = alvos.filter(x => !motivoBloqueio(x, campo, v));
     if (permitidos.length < alvos.length) toast((alvos.length - permitidos.length) + ' linha(s) ignorada(s) por falta de permissão.', 'aviso');
@@ -1549,11 +1563,12 @@ function renderStatus() {
     h += '<span>Sem tratativa: ' + todas.filter(r => !r.TRATATIVA && !concluido(r)).length + '</span>';
     h += semServ ? '<a data-st="semserv">Sem servidor: ' + semServ + '</a>' : '<span>Sem servidor: 0</span>';
     h += '<span>Com retorno: ' + ret + '</span>';
+    if (!isAdmin()) { const ab = meusAbertos(); h += '<span class="' + (ab >= S.limite ? 'lim-cheio' : '') + '" title="Atendimentos no seu nome ainda sem tratativa">Comigo sem tratativa: <b>' + ab + '/' + S.limite + '</b></span>'; }
     if (S.sel.size) h += '<span><b>' + S.sel.size + ' selecionado(s)</b> · Esc limpa</span>';
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.3</span>';
+  h += '<span class="ver">versão 3.4</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1867,6 +1882,8 @@ function renderConfig() {
         '<td>' + esc(String(u[5] || '—').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td class="acoes"><button class="btn btn-sm" data-acao="salvarU">Salvar</button> <button class="btn btn-sm" data-acao="resetU">Redefinir senha</button></td></tr>').join('') +
       '</table><div class="lin"><b style="color:#14365C">Novo usuário:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:160px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:170px">' +
       '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:150px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidora</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" data-acao="novoU">Adicionar</button></div></div></div>';
+    h += '<div class="sec"><h3>Limite de atendimentos por servidora</h3><div class="cnt"><p class="obs">Quantos atendimentos <b>sem tratativa</b> cada servidora pode ter no próprio nome ao mesmo tempo. Quando ela coloca a tratativa, a vaga é liberada e ela pode pegar outro. O administrador pode atribuir sem limite.</p>' +
+      '<div class="lin"><input type="number" id="limAtrib" min="1" max="500" value="' + (A.limite || 20) + '" style="width:90px"><button class="btn-pri" data-acao="salvarLimite">Salvar limite</button></div></div></div>';
     h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login da servidora deve ser igual ao nome desta lista.</p>' +
       '<div class="chips">' + A.servidoras.map((n, i) => '<span class="chip">' + esc(n) + '<button data-acao="remServ" data-i="' + i + '" title="Remover">×</button></span>').join('') + '</div>' +
       '<div class="lin"><input type="text" id="novoServ" placeholder="Novo nome" style="width:200px"><button class="btn" data-acao="addServ">Adicionar nome</button></div></div></div>';
@@ -2027,6 +2044,10 @@ $('#vCfg').addEventListener('click', async e => {
       S.admin = await chamar('salvarServidoras', { lista: l });
       S.servidoras = S.admin.servidoras;
       renderConfig(); toast('Lista de nomes salva.', 'ok');
+    } else if (ac === 'salvarLimite') {
+      S.admin = await chamar('salvarLimite', { limite: $('#limAtrib').value });
+      S.limite = S.admin.limite;
+      renderConfig(); toast('Limite salvo: ' + S.limite + ' atendimentos sem tratativa por servidora.', 'ok');
     } else if (ac === 'salvarContam') {
       const l = Array.from(document.querySelectorAll('[data-contam]')).filter(x => x.checked).map(x => x.dataset.contam);
       S.admin = await chamar('salvarContam', { lista: l });
@@ -2121,7 +2142,7 @@ window.__sessaoEncerrada = function () {
 };
 window.__configMudou = function (c) {
   if (!S.user) return;
-  S.servidoras = c.servidoras; S.contam = c.contam;
+  S.servidoras = c.servidoras; S.contam = c.contam; S.limite = c.limite || 20;
   if (S.view === 'grid') renderProd(); else if ($('#prodBox')) renderProducao();
 };
 window.__erroInicio = function (msg) {
@@ -2321,6 +2342,8 @@ function criarBackend(fb, op) {
   const vigentes = () => Object.keys(usuarios).filter(k => !usuarios[k].substituidoPor);
   const uidDe = u => vigentes().find(k => usuarios[k].usuario === u);
   const servidoras = () => (Array.isArray(config.servidoras) && config.servidoras.length ? config.servidoras.slice() : SERVIDORAS_PADRAO.slice());
+  const limite = () => { const n = parseInt(config.limiteAtrib, 10); return n > 0 ? n : 20; };
+  const abertosDe = nome => Object.keys(cache).filter(id => { const r = cache[id]; return r.SERVIDOR === nome && !r.TRATATIVA && !r.EXCL && !r.ARQ && r.ABA !== LIXEIRA; }).length;
   const contam = () => (Array.isArray(config.contam) ? config.contam.slice() : TRAT_GERAL.concat(TRAT_PREV, TRAT_LEGADO));
 
   const MSG_REGRAS = 'O Firebase recusou a operação (permissão negada). As regras publicadas no Firebase não são as desta versão: abra Realtime Database › Regras, cole o conteúdo do arquivo database.rules.json e clique em Publicar.';
@@ -2380,7 +2403,7 @@ function criarBackend(fb, op) {
       if (eu && (!meu || meu.ativo !== true || meu.substituidoPor)) encerrar();
       else if (eu && meu && meu.perfil !== eu.perfil) encerrar();
     }, () => encerrar()));
-    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidoras(), contam: contam() }); }, () => {}));
+    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidoras(), contam: contam(), limite: limite() }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
     if (isAdmin()) {
       desligar.push(fb.onValue(R('tratHora'), s => {
@@ -2513,7 +2536,7 @@ function criarBackend(fb, op) {
       usuarios: vigentes().map(k => usuarios[k]).sort((a, b) => (a.perfil === 'ADMIN' ? -1 : 0) - (b.perfil === 'ADMIN' ? -1 : 0) || a.usuario.localeCompare(b.usuario))
         .map(u => [u.usuario, u.nome, u.perfil, u.ativo ? 'SIM' : 'NAO', u.trocarSenha ? 'SIM' : 'NAO', u.ultimoAcesso || '']),
       servidoras: servidoras(),
-      contam: contam(),
+      contam: contam(), limite: limite(),
       tratativasTodas: TRAT_GERAL.concat(TRAT_PREV.filter(t => TRAT_GERAL.indexOf(t) < 0)),
       ultimoBackup: meta.ultimoBackup || ''
     };
@@ -2617,7 +2640,7 @@ function criarBackend(fb, op) {
       ouvir();
       return {
         usuario: pub(), abas: ABAS, tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
-        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, servidoras: servidoras(), contam: contam(), campos: CAMPOS,
+        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, servidoras: servidoras(), contam: contam(), limite: limite(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
         ultimoBackup: isAdmin() ? (meta.ultimoBackup || '') : '', agora: agora()
@@ -2632,6 +2655,10 @@ function criarBackend(fb, op) {
       if (!base || base.ABA === LIXEIRA) throw new Error('Registro não encontrado (pode ter sido excluído).');
       if (base.EXCL) throw new Error('Este registro foi excluído. Restaure-o em Configurações › Excluídos para alterá-lo.');
       if (SO_ADMIN.indexOf(campo) >= 0 && !isAdmin()) throw new Error(motivoBloqueio(base, campo, d.valor) || 'Acesso restrito ao administrador.');
+      if (campo === 'SERVIDOR' && !isAdmin() && String(d.valor || '').trim() === eu.nome && base.SERVIDOR !== eu.nome && !base.TRATATIVA) {
+        const n = abertosDe(eu.nome), lim = limite();
+        if (n >= lim) throw new Error('Você já tem ' + n + ' atendimento(s) sem tratativa no seu nome (limite de ' + lim + '). Finalize os que estão com você para pegar mais.');
+      }
       if (campo === 'RENACH' && !(base.ABA === 'PREV' && temA164(assuntoAtual(base.ASSUNTO)))) throw new Error('O RENACH é usado somente nas planilhas A164.');
       const valor = validar(campo, d.valor, base);
       const m0 = motivoBloqueio(base, campo, valor);
@@ -2992,6 +3019,15 @@ function criarBackend(fb, op) {
       config.servidoras = unicos;
       return adminDados();
     },
+    async salvarLimite(d) {
+      exigirLogin(true);
+      const n = parseInt(d.limite, 10);
+      if (!(n >= 1 && n <= 500)) throw new Error('Informe um limite entre 1 e 500.');
+      try { await fb.set(R('config/limiteAtrib'), n); } catch (e) { throw erroFirebase(e); }
+      config.limiteAtrib = n;
+      return adminDados();
+    },
+
     async salvarContam(d) {
       exigirLogin(true);
       const validas = TRAT_GERAL.concat(TRAT_PREV, TRAT_LEGADO);
