@@ -715,7 +715,7 @@ const COLS = {
 };
 function colunasDe(aba, assunto) {
   const adm = isAdmin();
-  const hora = [COLS.HORA];
+  const hora = adm ? [COLS.HORA] : [];
   if (aba === 'PREV') {
     const c = [/A164/.test(assunto || '') ? COLS.CPFA : COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
     if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE);
@@ -1553,7 +1553,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.2</span>';
+  h += '<span class="ver">versão 3.3</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2312,7 +2312,7 @@ function criarBackend(fb, op) {
   const arr = (id, r) => CAMPOS.map(c => {
     if (c === 'ID') return id;
     if (c === 'HORA_TRAT' || c === 'HORA_POR' || c === 'HORA_TS') {
-      const h = horas[id];
+      const h = isAdmin() && horas[id];
       if (!h) return '';
       return c === 'HORA_TRAT' ? horaBR(h.QUANDO) : c === 'HORA_POR' ? String(h.USUARIO || '') : String(h.QUANDO || '');
     }
@@ -2382,7 +2382,7 @@ function criarBackend(fb, op) {
     }, () => encerrar()));
     desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidoras(), contam: contam() }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
-    {
+    if (isAdmin()) {
       desligar.push(fb.onValue(R('tratHora'), s => {
         const novo = s.val() || {}, mud = [];
         new Set(Object.keys(novo).concat(Object.keys(horas))).forEach(id => { if (JSON.stringify(novo[id] || null) !== JSON.stringify(horas[id] || null)) mud.push(id); });
@@ -2453,7 +2453,6 @@ function criarBackend(fb, op) {
       if (isAdmin()) { await fb.push(R('tratHoraHist/' + id), v); return; }
       if (!v.TRATATIVA) { await fb.push(R('tratHoraHist/' + id), v); return; }
       await Promise.all([fb.set(R('tratHora/' + id), v), fb.push(R('tratHoraHist/' + id), v)]);
-      horas[id] = { QUANDO: Date.now(), USUARIO: eu.nome, TRATATIVA: v.TRATATIVA };
     } catch (e) { console.warn('horário da tratativa', e); }
   }
   async function migrarLixeira() {
@@ -2612,7 +2611,8 @@ function criarBackend(fb, op) {
       exigirLogin();
       const [c, u, rg, mt] = await Promise.all([fb.get(R('config')), fb.get(R('usuarios')), fb.get(R('registros')), fb.get(R('meta'))]);
       config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; meta = mt.val() || {};
-      try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; }
+      horas = {};
+      if (isAdmin()) { try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; } }
       if (isAdmin()) { await migrarLixeira(); await ocultarHorasAntigas(); }
       ouvir();
       return {
