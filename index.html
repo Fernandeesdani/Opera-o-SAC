@@ -327,6 +327,12 @@ body{background:#F4F6FA}
 #grid tr.novo td.rn{background:linear-gradient(225deg,#22A35A 0 7px,#FAFBFD 7px)}
 .status{background:transparent;color:var(--sub);height:22px;padding:0 22px 4px}
 .status a{color:var(--medio)}
+.dest{display:grid;grid-template-columns:1fr;gap:6px}
+.dest-op{display:flex;align-items:center;gap:10px;text-align:left;height:40px;padding:0 14px;border:1px solid var(--linha2);border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:var(--txt)}
+.dest-op:hover{background:var(--claro2);border-color:#9DB5CF}
+.dest-op.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent);background:color-mix(in srgb,var(--c) 7%,#fff)}
+.dest-op .pt{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.dest-op .cod{background:var(--c);color:#fff;font-size:10.5px;font-weight:700;height:18px;min-width:24px;padding:0 4px;border-radius:3px;display:grid;place-items:center;flex:none}
 </style>
 </head>
 <body>
@@ -1136,8 +1142,8 @@ document.addEventListener('paste', e => {
   if (!txt) return;
   e.preventDefault();
   if (!isAdmin()) { toast('A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
-  if (S.aba === 'PREV') colagemPreventivo(txt);
-  else previaColar(txt);
+  if (S.aba === 'PREV') colagemPreventivo(txt, S.assunto);
+  else previaColar(txt, S.aba);
 });
 
 function abrirFiltro(col, btn) {
@@ -1332,7 +1338,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 2.2</span>';
+  h += '<span class="ver">versão 2.3</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1376,59 +1382,78 @@ function menuLinha(r, x, y) {
   });
 }
 
-$('#bColar').onclick = async () => {
-  let txt = null;
-  try { txt = await navigator.clipboard.readText(); } catch (e) { txt = null; }
-  if (txt === null) { colagemManual(previaColar); return; }
-  previaColar(txt);
-};
-function colagemManual(fn) {
-  const m = modal('Colar', '<p class="obs">O navegador não liberou a leitura automática da área de transferência. Clique na caixa abaixo e pressione <b>Ctrl+V</b>.</p><textarea id="colTxt" rows="7" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #C9D5E3;border-radius:4px;padding:8px"></textarea>', [{ t: 'Cancelar' }], 600);
+const EMISSAO = ['HAB1', 'VIA2', 'RENOV', 'ADIC', 'REAB'];
+$('#bColar').onclick = () => abrirColar();
+function abrirColar() {
+  if (!isAdmin()) return;
+  if (S.view !== 'grid') abrirAba(S.aba);
+  if (S.aba === 'DSIM') { passoColagem({ tipo: 'aba', aba: 'DSIM', rotulo: 'Desbloqueio via SIM' }); return; }
+  const prev = S.aba === 'PREV';
+  const ops = prev
+    ? S.assuntos.map((a, i) => ({ tipo: 'prev', assunto: a, rotulo: a, cod: 'P' + (i + 1), cor: i === 0 ? '#C62828' : '#14365C' }))
+    : EMISSAO.map(id => { const a = S.abas.find(x => x.id === id); return { tipo: 'aba', aba: id, rotulo: a.nome, cor: a.cor }; });
+  let sel = prev ? Math.max(0, S.assuntos.indexOf(S.assunto)) : Math.max(0, EMISSAO.indexOf(S.aba));
+  const h = '<p class="obs">' + (prev ? 'Escolha o assunto do Preventivo que receberá os registros.' : 'Escolha o tipo de RENACH dos registros que serão colados. Todos irão somente para a aba escolhida.') + '</p>' +
+    '<div class="dest">' + ops.map((o, i) => '<button class="dest-op' + (i === sel ? ' on' : '') + '" data-i="' + i + '" style="--c:' + o.cor + '">' + (o.cod ? '<span class="cod">' + o.cod + '</span>' : '<span class="pt"></span>') + esc(o.rotulo) + '</button>').join('') + '</div>';
+  const m = modal(prev ? 'COLAR no Preventivo · escolha o assunto' : 'COLAR · escolha o tipo de RENACH', h, [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => passoColagem(ops[sel]), 0); } }], 560);
+  m.querySelector('.dest').addEventListener('click', e => {
+    const b = e.target.closest('.dest-op');
+    if (!b) return;
+    sel = Number(b.dataset.i);
+    m.querySelectorAll('.dest-op').forEach(x => x.classList.toggle('on', Number(x.dataset.i) === sel));
+  });
+  m.querySelector('.dest').addEventListener('dblclick', e => { const b = e.target.closest('.dest-op'); if (b) { m.remove(); passoColagem(ops[Number(b.dataset.i)]); } });
+}
+function passoColagem(dest) {
+  const m = modal('Colar em ' + (dest.tipo === 'prev' ? 'Preventivo › ' : '') + dest.rotulo,
+    '<p class="obs">Copie as linhas da base (com ou sem cabeçalho) e cole na caixa abaixo com <b>Ctrl+V</b>. ' + (dest.tipo === 'prev' ? 'Colunas reconhecidas: CPF' + (dest.assunto === S.a164com ? ', Nº do protocolo SAC, Respondido em lote' : '') + ', Servidor, Tratativa e Data.' : 'Colunas reconhecidas: Protocolo, CPF e Tipo Renach (ou Observação).') + '</p>' +
+    '<textarea id="colTxt" rows="8" placeholder="Clique aqui e pressione Ctrl+V" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #C9D5E3;border-radius:6px;padding:10px"></textarea>' +
+    '<div class="lin"><button class="btn btn-sm" id="colLer">Ler da área de transferência</button></div>',
+    [{ t: 'Voltar' , f: async () => { if (dest.aba !== 'DSIM') setTimeout(abrirColar, 0); } }, { t: 'Ver prévia', pri: true, f: async () => { const t = m.querySelector('#colTxt').value; if (!t.trim()) throw new Error('Cole as linhas na caixa antes de continuar.'); setTimeout(() => processar(t), 0); } }], 640);
   const ta = m.querySelector('#colTxt');
   ta.focus();
-  ta.addEventListener('paste', ev => { const t = ev.clipboardData.getData('text'); ev.preventDefault(); m.remove(); fn(t); });
+  const processar = t => { if (dest.tipo === 'prev') colagemPreventivo(t, dest.assunto); else previaColar(t, dest.aba); };
+  ta.addEventListener('paste', ev => { ev.stopPropagation(); const t = ev.clipboardData.getData('text'); if (!t) return; ev.preventDefault(); m.remove(); processar(t); });
+  m.querySelector('#colLer').onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (!t || !t.trim()) { toast('A área de transferência está vazia.', 'aviso'); return; } m.remove(); processar(t); }
+    catch (e) { toast('O navegador não liberou a leitura automática. Use Ctrl+V na caixa.', 'aviso'); ta.focus(); }
+  };
 }
-async function previaColar(txt) {
+async function previaColar(txt, destino) {
   if (!isAdmin()) return;
   const itens = window.BACK.lerColagem(txt || '');
-  if (!itens.length) { toast('Nenhum registro encontrado. Copie as linhas com Protocolo, CPF e Tipo Renach (ou Observação) e clique em COLAR.', 'aviso', 7000); return; }
+  if (!itens.length) { toast('Nenhum registro encontrado. Copie as linhas com Protocolo e CPF.', 'aviso', 7000); return; }
   carregando(true, 'Analisando ' + itens.length + ' registro(s)…');
   let p;
-  try { p = await chamar('colar', { itens: itens, previa: true }); } catch (e) { carregando(false); toast(e.message, 'erro'); return; }
+  try { p = await chamar('colar', { itens: itens, previa: true, destino: destino }); } catch (e) { carregando(false); toast(e.message, 'erro'); return; }
   carregando(false);
-  const tagDe = s => s === 'Novo' ? 'tag-novo' : s === 'Já cadastrado' ? 'tag-dup' : s === 'Não classificado' ? 'tag-nc' : 'tag-rep';
+  const tagDe = s => s === 'Novo' ? 'tag-novo' : s === 'Já cadastrado' ? 'tag-dup' : s === 'Outra categoria' ? 'tag-nc' : 'tag-rep';
   let h = '<div class="resumo">' +
     '<div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div>' +
     '<div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + p.duplicados + '</b></div>' +
     '<div style="--c:#8A95A3"><span>Repetidos na colagem</span><b>' + p.repetidos + '</b></div>' +
-    '<div style="--c:#C62828"><span>Não classificados</span><b>' + p.naoClassificados + '</b></div></div>';
-  h += '<div class="grid2"><div><table class="tb"><tr><th>Destino</th><th style="text-align:right">Novos</th></tr>' +
-    S.abas.map(a => '<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + a.cor + ';margin-right:7px"></span>' + esc(a.nome) + '</td><td style="text-align:right"><b>' + (p.porAba[a.id] || 0) + '</b></td></tr>').join('') +
-    '<tr><td>Não classificados</td><td style="text-align:right"><b>' + (p.porAba.NC || 0) + '</b></td></tr></table></div>' +
-    '<div><p class="obs" style="margin-top:0">Nada é gravado antes da confirmação. Protocolos já cadastrados não serão duplicados nem alterados. Os não classificados ficam guardados para você definir a aba depois.</p></div></div>';
-  h += '<div class="rolar" style="margin-top:12px;max-height:260px"><table class="tb"><tr><th>Protocolo</th><th>CPF</th><th>Tipo Renach / Observação</th><th>Destino</th><th>Situação</th></tr>' +
-    p.linhas.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td><td>' + esc(l[3]) + '</td><td><span class="tag ' + tagDe(l[4]) + '">' + esc(l[4]) + '</span></td></tr>').join('') + '</table>' +
+    '<div style="--c:#C62828"><span>De outra categoria</span><b>' + (p.outraCategoria || 0) + '</b></div></div>' +
+    '<p class="obs">Destino: <b>' + esc(nomeAba(destino)) + '</b>. Nada é gravado antes da confirmação. Já cadastrados não são duplicados nem alterados.' + (p.outraCategoria ? ' Linhas cujo Tipo Renach pertence a outra categoria <b>não serão importadas</b> aqui.' : '') + (destino === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '') + '</p>';
+  h += '<div class="rolar" style="max-height:300px"><table class="tb"><tr><th>Protocolo</th><th>CPF</th><th>Tipo Renach / Observação</th><th>Situação</th></tr>' +
+    p.linhas.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td><td><span class="tag ' + tagDe(l[4]) + '">' + esc(l[4] === 'Outra categoria' ? 'Outra categoria (' + l[3] + ')' : l[4]) + '</span></td></tr>').join('') + '</table>' +
     (p.linhas.length > 300 ? '<p class="obs" style="margin-top:6px">Mostrando 300 de ' + p.linhas.length + ' linhas.</p>' : '') + '</div>';
-  modal('Pré-visualização da importação · ' + p.lidos + ' linha(s)', h, [{ t: 'Cancelar' }, { t: p.novos ? 'Confirmar importação (' + p.novos + ')' : 'Nada novo para importar', pri: true, f: async () => {
+  modal('Prévia · ' + nomeAba(destino) + ' · ' + p.lidos + ' linha(s)', h, [{ t: 'Cancelar' }, { t: p.novos ? 'Confirmar importação (' + p.novos + ')' : 'Nada novo para importar', pri: true, f: async () => {
     if (!p.novos) return;
-    setTimeout(() => importar(itens), 0);
-  } }], 900);
+    setTimeout(() => importar(itens, destino), 0);
+  } }], 860);
 }
-async function importar(itens) {
+async function importar(itens, destino) {
   $('#bColar').disabled = true;
   carregando(true, 'Importando…');
   S.importando = true;
   try {
-    const r = await chamar('colar', { itens: itens });
+    const r = await chamar('colar', { itens: itens, destino: destino });
     S.ultimoLote = r.lote; S.ultimaImportacao = r.ultimaImportacao;
     await new Promise(ok => setTimeout(ok, 250));
-    if (S.view === 'grid') refiltrar();
-    atualizarTudo(true);
-    let h = '<div class="resumo"><div style="--c:#1F8F4E"><span>Inseridos</span><b>' + r.inseridos + '</b></div><div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + r.duplicados + '</b></div><div style="--c:#8A95A3"><span>Repetidos</span><b>' + r.repetidos + '</b></div><div style="--c:#C62828"><span>Não classificados</span><b>' + r.naoClassificados + '</b></div></div>';
-    h += '<table class="tb"><tr><th>Aba</th><th style="text-align:right">Inseridos</th></tr>' + S.abas.map(a => '<tr><td>' + esc(a.nome) + '</td><td style="text-align:right"><b>' + (r.porAba[a.id] || 0) + '</b></td></tr>').join('') + '</table>';
-    const bt = [{ t: 'OK', pri: !r.naoClassificados }];
-    if (r.naoClassificados) bt.push({ t: 'Classificar agora', pri: true, f: async () => { setTimeout(abrirNaoClassificados, 0); } });
-    modal('Importação concluída', h, bt, 560);
+    abrirAba(destino);
+    const h = '<div class="resumo"><div style="--c:#1F8F4E"><span>Inseridos</span><b>' + r.inseridos + '</b></div><div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + r.duplicados + '</b></div><div style="--c:#8A95A3"><span>Repetidos</span><b>' + r.repetidos + '</b></div><div style="--c:#C62828"><span>Outra categoria</span><b>' + (r.outraCategoria || 0) + '</b></div></div>' +
+      '<p class="obs" style="margin:0">Registros inseridos em <b>' + esc(nomeAba(destino)) + '</b>. Os novos aparecem com um triângulo verde no número da linha.</p>';
+    modal('Importação concluída', h, [{ t: 'OK', pri: true }], 560);
   } catch (e) { toast(e.message, 'erro', 8000); }
   S.importando = false;
   carregando(false);
@@ -1464,36 +1489,58 @@ function abrirNaoClassificados() {
   } }], 760);
 }
 
-const CAMPOS_PREV_COLA = ['CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'NSAC', 'LOTE_RESP'];
-function colagemPreventivo(txt) {
-  const t = window.BACK.lerTabelaTexto('x\n' + txt);
-  let linhas = t.linhas.filter(l => l.some(v => String(v).trim()));
-  if (!linhas.length) return;
-  const cols = colAtual().filter(c => CAMPOS_PREV_COLA.indexOf(c.k) >= 0);
-  const titulos = colAtual().map(c => normTxt(c.t));
-  let mapa;
-  const primeira = linhas[0].map(normTxt);
-  if (primeira.some(v => titulos.indexOf(v) >= 0)) {
-    mapa = primeira.map(v => { const c = colAtual().find(c => normTxt(c.t) === v); return c && CAMPOS_PREV_COLA.indexOf(c.k) >= 0 ? c.k : null; });
-    linhas = linhas.slice(1);
-  } else {
-    const ini = Math.max(0, cols.findIndex(c => S.ativo && c.k === S.ativo.col));
-    mapa = linhas[0].map((v, j) => cols[ini + j] ? cols[ini + j].k : null);
+function lerLinhasPrev(txt) {
+  const t = window.BACK.lerTabelaTexto(txt);
+  if (!t.cab.length) return [];
+  const nrm = v => normTxt(v).replace(/\s+/g, ' ').trim();
+  const mapaCab = t.cab.map(c => {
+    const n = nrm(c);
+    if (/protocolo|n.? ?do sac|^sac$|nsac/.test(n)) return 'NSAC';
+    if (/^cpf/.test(n)) return 'CPF';
+    if (/servidor/.test(n)) return 'SERVIDOR';
+    if (/tratativa/.test(n)) return 'TRATATIVA';
+    if (/^data/.test(n)) return 'DATA';
+    if (/respondido|lote/.test(n)) return 'LOTE_RESP';
+    return null;
+  });
+  if (mapaCab.indexOf('CPF') >= 0 || mapaCab.indexOf('NSAC') >= 0) {
+    return t.linhas.map(l => { const o = {}; mapaCab.forEach((k, j) => { if (k) o[k] = String(l[j] == null ? '' : l[j]).trim(); }); return o; });
   }
-  const regs = linhas.map(l => { const o = {}; mapa.forEach((k, j) => { if (k) o[k] = String(l[j] == null ? '' : l[j]).trim(); }); return o; }).filter(o => o.CPF || o.NSAC);
-  if (!regs.length) { toast('Nenhuma linha com CPF' + (S.assunto === S.a164com ? ' ou Nº do protocolo' : '') + ' para inserir.', 'aviso'); return; }
-  const usados = Array.from(new Set(mapa.filter(Boolean))).map(k => COLS[Object.keys(COLS).find(x => COLS[x].k === k && (k !== 'NSAC' || x === 'NSACP'))].t);
-  const h = '<p class="obs">Inserção manual em <b>Preventivo › ' + esc(S.assunto) + '</b>. As colunas reconhecidas foram: <b>' + usados.map(esc).join(', ') + '</b>. O QUE FAZER será preenchido automaticamente.</p>' +
-    '<div class="rolar"><table class="tb"><tr>' + usados.map(u => '<th>' + esc(u) + '</th>').join('') + '</tr>' +
-    regs.slice(0, 200).map(o => '<tr>' + Array.from(new Set(mapa.filter(Boolean))).map(k => '<td>' + esc(o[k] || '') + '</td>').join('') + '</tr>').join('') + '</table></div>' +
-    '<p class="obs" style="margin-top:8px">Registros já cadastrados (mesmo CPF neste assunto' + (S.assunto === S.a164com ? ' ou mesmo protocolo' : '') + ') não serão duplicados.</p>';
-  modal('Colar no Preventivo · ' + regs.length + ' linha(s)', h, [{ t: 'Cancelar' }, { t: 'Inserir registros', pri: true, f: async () => {
-    const res = await chamar('inserirPreventivo', { assunto: S.assunto, linhas: regs });
-    res.registros.forEach(a => { const o = mesclar(a); if (o && naVista(o) && S.ordem.indexOf(o) < 0) S.ordem.unshift(o); });
-    $('#gridWrap').scrollTop = 0;
-    atualizarTudo(false);
-    toast(res.inseridos + ' inserido(s)' + (res.duplicados ? ', ' + res.duplicados + ' já existente(s)' : '') + (res.invalidos ? ', ' + res.invalidos + ' sem CPF' : '') + '.', 'ok', 5000);
-  } }], 760);
+  return [t.cab].concat(t.linhas).map(l => {
+    const cel = l.map(v => String(v == null ? '' : v).trim());
+    const o = {};
+    const usado = new Set();
+    const achar = (k, teste) => { const i = cel.findIndex((v, j) => !usado.has(j) && v && teste(v)); if (i >= 0) { o[k] = cel[i]; usado.add(i); } };
+    achar('NSAC', v => /^[A-Z]{2,6}\d+$/i.test(v.replace(/\s+/g, '')));
+    achar('DATA', v => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v));
+    achar('CPF', v => /^[\d.\-\s]+$/.test(v) && v.replace(/\D/g, '').length <= 15);
+    achar('SERVIDOR', v => S.servidoras.some(n => normTxt(n) === normTxt(v)));
+    achar('TRATATIVA', v => S.tratPrev.some(n => normTxt(n) === normTxt(v)));
+    achar('LOTE_RESP', v => normTxt(v) === normTxt(S.loteResp));
+    return o;
+  });
+}
+function colagemPreventivo(txt, assunto) {
+  if (!isAdmin()) return;
+  assunto = assunto || S.assunto;
+  const com = assunto === S.a164com;
+  const regs = lerLinhasPrev(txt).map(o => { if (!com) { delete o.NSAC; delete o.LOTE_RESP; } return o; }).filter(o => o.CPF || o.NSAC);
+  if (!regs.length) { toast('Nenhuma linha com CPF' + (com ? ' ou Nº do protocolo' : '') + ' para inserir.', 'aviso'); return; }
+  const campos = (com ? ['CPF', 'NSAC', 'SERVIDOR', 'TRATATIVA', 'DATA', 'LOTE_RESP'] : ['CPF', 'SERVIDOR', 'TRATATIVA', 'DATA']).filter(k => regs.some(o => o[k]));
+  const rot = { CPF: 'CPF', NSAC: 'Nº DO PROTOCOLO SAC', SERVIDOR: 'SERVIDOR', TRATATIVA: 'TRATATIVA', DATA: 'DATA', LOTE_RESP: 'RESPONDIDO EM LOTE' };
+  chamar('inserirPreventivo', { assunto: assunto, linhas: regs, previa: true }).then(p => {
+    const h = '<div class="resumo" style="grid-template-columns:repeat(3,1fr)"><div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div><div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + p.duplicados + '</b></div><div style="--c:#8A95A3"><span>Sem CPF</span><b>' + p.invalidos + '</b></div></div>' +
+      '<p class="obs">Destino: <b>Preventivo › ' + esc(assunto) + '</b>. O QUE FAZER será preenchido automaticamente. Já cadastrados não são duplicados nem alterados.</p>' +
+      '<div class="rolar"><table class="tb"><tr>' + campos.map(k => '<th>' + rot[k] + '</th>').join('') + '</tr>' +
+      regs.slice(0, 300).map(o => '<tr>' + campos.map(k => '<td>' + esc(o[k] || '') + '</td>').join('') + '</tr>').join('') + '</table></div>';
+    modal('Prévia · Preventivo · ' + regs.length + ' linha(s)', h, [{ t: 'Cancelar' }, { t: p.novos ? 'Inserir registros (' + p.novos + ')' : 'Nada novo para inserir', pri: true, f: async () => {
+      if (!p.novos) return;
+      const res = await chamar('inserirPreventivo', { assunto: assunto, linhas: regs });
+      res.registros.forEach(a => mesclar(a));
+      abrirAba('PREV', assunto);
+      toast(res.inseridos + ' inserido(s) em ' + assunto + (res.duplicados ? ', ' + res.duplicados + ' já existente(s)' : '') + '.', 'ok', 5000);
+    } }], 760);
+  }).catch(e => toast(e.message, 'erro'));
 }
 
 $('#bExportar').onclick = async () => {
@@ -2264,8 +2311,10 @@ function criarBackend(fb, op) {
       const mapa = (await fb.get(R('mapaRenach'))).val() || {};
       const { porChave, porSac } = indices();
       const q = agora(), L = lote(), dia = hoje();
+      const destino = d.destino ? abaId(d.destino) : '';
+      if (d.destino && (!destino || destino === 'PREV')) throw new Error('Destino inválido para o COLAR.');
       const novos = {}, vistos = {}, porAba = { NC: 0 }, complementar = {}, duplicados = [], previa = [];
-      let repetidos = 0;
+      let repetidos = 0, outra = 0;
       ABAS.forEach(a => porAba[a.id] = 0);
       itens.forEach(it => {
         const nsac = normSac(it.nsac), cpf = normCpf(it.cpf), tipo = String(it.tipo || '').trim().slice(0, 300);
@@ -2273,6 +2322,10 @@ function criarBackend(fb, op) {
         const aprendida = tipo ? mapa[chaveParaId(norm(tipo))] : '';
         let cls = aprendida && ABAS.some(a => a.id === aprendida) ? { aba: aprendida, assunto: '' } : classificar({ texto: tipo }, regras, nsac);
         if (cls && cls.aba === 'PREV' && !cls.assunto) { const c2 = classificar({ texto: tipo, aba: 'PREV' }, regras, nsac); cls = c2 && c2.assunto ? c2 : { aba: 'PREV', assunto: nsac ? A164_COM : A164_SEM }; }
+        if (destino) {
+          if (cls && cls.aba !== destino) { outra++; previa.push([nsac, cpf, tipo, nomeAba(cls.aba), 'Outra categoria']); return; }
+          cls = { aba: destino, assunto: '' };
+        }
         const aba = cls ? cls.aba : 'NC', assunto = cls ? cls.assunto : '';
         const chave = chaveDe(nsac, cpf, assunto);
         const id = chaveParaId(chave);
@@ -2294,7 +2347,7 @@ function criarBackend(fb, op) {
         previa.push([nsac, cpf, tipo, nomeAba(aba) + (assunto ? ' › ' + assunto : ''), aba === 'NC' ? 'Não classificado' : 'Novo']);
       });
       if (d.previa) {
-        return { previa: true, lidos: itens.length, novos: Object.keys(novos).length, duplicados: duplicados.length, repetidos: repetidos, naoClassificados: porAba.NC, porAba: porAba, linhas: previa.slice(0, 2000) };
+        return { previa: true, lidos: itens.length, novos: Object.keys(novos).length, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra, naoClassificados: porAba.NC, porAba: porAba, linhas: previa.slice(0, 2000) };
       }
       const g = await gravarNovos(novos);
       g.falhas.forEach(id => { porAba[novos[id].ABA]--; duplicados.push(novos[id].NSAC || novos[id].CPF); });
@@ -2306,7 +2359,7 @@ function criarBackend(fb, op) {
         meta.ultimoLote = L; meta.ultimaImportacao = { quando: q, usuario: eu.nome, n: g.gravados };
       }
       return {
-        lidos: itens.length, inseridos: g.gravados, duplicados: duplicados.length, repetidos: repetidos,
+        lidos: itens.length, inseridos: g.gravados, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra,
         naoClassificados: porAba.NC, porAba: porAba, amostraDup: duplicados.slice(0, 30), lote: meta.ultimoLote || '',
         ultimaImportacao: meta.ultimaImportacao || null
       };
