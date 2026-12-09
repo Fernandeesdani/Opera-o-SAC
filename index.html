@@ -811,7 +811,7 @@ function notificarSistema() {
       body: ks.sort((a, b) => p[b] - p[a]).map(k => nomePend(k) + ': ' + p[k]).join('\n'),
       icon: $('#favLogo') ? $('#favLogo').href : undefined, tag: 'novos-processos', renotify: true, requireInteraction: true
     });
-    n.onclick = () => { window.focus(); n.close(); const k = ks[0]; const el = $('#alertaNovos'); if (el) el.hidden = true; S.novosPend = {}; if (k.indexOf('PREV|') === 0) abrirAba('PREV', k.slice(5) || undefined); else abrirAba(k); };
+    n.onclick = () => { n.close(); };
   } catch (e) { }
 }
 window.addEventListener('focus', () => { if (/^\(\d+\) /.test(document.title)) document.title = document.title.replace(/^\(\d+\) /, ''); });
@@ -832,13 +832,10 @@ function mostrarAlertaNovos() {
   const nome = k => k.indexOf('PREV|') === 0 ? 'Preventivo › ' + (k.slice(5) || 'sem assunto') : nomeAba(k);
   const maior = ks.sort((a, b) => p[b] - p[a])[0];
   el.innerHTML = '<button class="an-x" title="Fechar">×</button><div class="an-tit"><span class="an-sino">🔔</span>' + tot + ' processo(s) novo(s)</div>' +
-    '<div class="an-lst">' + ks.map(k => '<div><span>' + esc(nome(k)) + '</span><b>' + p[k] + '</b></div>').join('') + '</div>' +
-    '<button class="btn-pri an-ver" data-k="' + esc(maior) + '">Ver ' + esc(nome(maior)) + '</button>';
+    '<div class="an-lst">' + ks.map(k => '<div><span>' + esc(nome(k)) + '</span><b>' + p[k] + '</b></div>').join('') + '</div>';
   el.classList.remove('saindo'); el.hidden = false;
   el.onclick = e => {
     if (e.target.closest('.an-x')) { el.hidden = true; S.novosPend = {}; return; }
-    const v = e.target.closest('.an-ver');
-    if (v) { const k = v.dataset.k; el.hidden = true; S.novosPend = {}; if (k.indexOf('PREV|') === 0) abrirAba('PREV', k.slice(5) || undefined); else abrirAba(k); }
   };
 }
 
@@ -1952,7 +1949,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.6</span>';
+  h += '<span class="ver">versão 4.7</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
