@@ -413,6 +413,23 @@ body{background:#F4F6FA}
 .resumo-abas{grid-template-columns:repeat(6,1fr)}
 .resumo-abas span{min-height:26px}
 .dest-op .cod{background:var(--c);color:#fff;font-size:10.5px;font-weight:700;height:18px;min-width:24px;padding:0 4px;border-radius:3px;display:grid;place-items:center;flex:none}
+#barraAbas.barra-abas{display:block;padding:2px 20px 12px}
+#barraAbas .tit-abas{display:block;font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px}
+#abas{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+#abas .aba.aba-t{height:64px;padding:0 12px;border-radius:12px;border:1px solid #E1E8F0;border-bottom:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);color:var(--txt);opacity:1;box-shadow:0 1px 2px rgba(10,25,45,.06);display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s;font-weight:400}
+#abas .aba.aba-t:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(10,25,45,.12);background:color-mix(in srgb,var(--c) 14%,#fff)}
+#abas .aba.aba-t.ativa{background:var(--c);color:#fff;border-color:var(--c);box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent)}
+#abas .at-ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 25%,transparent)}
+#abas .ativa .at-ico{background:rgba(255,255,255,.18);box-shadow:none}
+#abas .at-ico svg{width:21px;height:21px}
+#abas .at-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+#abas .at-nome{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#abas .at-sub{font-size:11.5px;color:var(--sub)}
+#abas .at-sub b{color:var(--c);font-size:13px}
+#abas .ativa .at-sub,#abas .ativa .at-sub b{color:rgba(255,255,255,.92)}
+#abas .aba-t .aba-ed{margin-left:auto;align-self:flex-start;margin-top:6px}
+#abas .aba-t.aba-vazia{border:1.5px dashed #9AA8B8 !important;background:#F7F9FB !important}
+#abas .aba-t.aba-vazia.ativa{background:#8A95A3 !important;color:#fff !important}
 </style>
 </head>
 <body>
@@ -911,8 +928,11 @@ function montarAbas() {
   S.reg.forEach(r => { if (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
   $('#abas').innerHTML = S.abas.filter(abaVisivel).map(a => {
     const extra = a.id === 'DSIM', vazia = extra && !S.nomeExtra;
-    return '<button class="aba' + (vazia ? ' aba-vazia' : '') + (S.view === 'grid' && S.aba === a.id ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (vazia ? 'Aba extra para emergências (sem nome)' : (cont[a.id] || 0) + ' sem tratativa') + '">' +
-      (vazia ? '<i>sem nome</i>' : esc(a.nome)) + (cont[a.id] ? '<span class="n">' + cont[a.id] + '</span>' : '') +
+    const ativa = S.view === 'grid' && S.aba === a.id, n = cont[a.id] || 0;
+    return '<button class="aba aba-t' + (vazia ? ' aba-vazia' : '') + (ativa ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (vazia ? 'Aba extra para emergências (sem nome)' : esc(a.nome) + ' · ' + n + ' sem tratativa') + '">' +
+      '<span class="at-ico">' + ico(a.id, ativa ? '#fff' : a.cor) + '</span>' +
+      '<span class="at-txt"><span class="at-nome">' + (vazia ? '<i>sem nome</i>' : esc(a.nome)) + '</span>' +
+      '<span class="at-sub">' + (n ? '<b>' + n + '</b> sem tratativa' : 'tudo tratado') + '</span></span>' +
       (extra && isAdmin() ? '<span class="aba-ed" data-renomear="1" title="Editar o nome desta aba">✎</span>' : '') + '</button>';
   }).join('');
 }
@@ -1216,7 +1236,9 @@ function abrirLista() {
   function escolher(v) {
     if (bloqueada(v)) return;
     fecharLista();
-    const alvos = S.sel.size > 1 && S.sel.has(r.ID) ? S.ordem.filter(x => S.sel.has(x.ID)) : [r];
+    const umPorVez = !isAdmin() && (campo === 'TRATATIVA' || campo === 'RETORNO');
+    const alvos = !umPorVez && S.sel.size > 1 && S.sel.has(r.ID) ? S.ordem.filter(x => S.sel.has(x.ID)) : [r];
+    if (umPorVez && S.sel.size > 1 && S.sel.has(r.ID)) toast('A tratativa é registrada em um processo por vez: aplicada só nesta linha.', 'aviso', 4500);
     if (campo === 'TRATATIVA' && v === 'RETORNO') { abrirRetorno(alvos, td); return; }
     if (campo === 'STATUS' && (v === 'ENCERRADO' || v === 'TRAMITADO') && alvos.some(x => valorDe(x, 'STATUS') !== v)) {
       modal('Confirmar status', '<p>Marcar <b>' + alvos.length + '</b> atendimento(s) como <b>' + v + '</b>? O histórico registrará a data, o usuário e o status anterior.</p>',
@@ -1227,6 +1249,7 @@ function abrirLista() {
   }
 }
 function aplicarEmLote(alvos, campo, v, retorno) {
+  if (alvos.length > 1 && !isAdmin() && (campo === 'TRATATIVA' || campo === 'RETORNO')) { toast('A tratativa deve ser registrada em um processo por vez.', 'aviso'); return; }
   if (alvos.length > 1 && campo === 'SERVIDOR' && !isAdmin() && v === S.user.nome) {
     const novos = alvos.filter(x => x.SERVIDOR !== S.user.nome && !x.TRATATIVA && !x.SERVIDOR);
     const livres = Math.max(0, S.limite - meusAbertos());
@@ -1614,7 +1637,7 @@ function renderSelBar() {
   const adm = isAdmin(), prev = S.aba === 'PREV';
   let h = '<span class="sb-n"><b>' + n + '</b> ' + (n === 1 ? 'SAC selecionado' : 'SACs selecionados') + '</span><span class="sb-div"></span>';
   h += adm ? '<button data-l="SERVIDOR">Servidor ▾</button>' : '<button data-l="meu">Atribuir a mim</button>';
-  h += '<button data-l="TRATATIVA">Tratativa ▾</button>';
+  if (adm) h += '<button data-l="TRATATIVA">Tratativa ▾</button>';
   if (adm && !prev) h += '<button data-l="STATUS">Status ▾</button>';
   if (adm && prev && S.assunto === S.a164com) h += '<button data-l="LOTE_RESP">Respondido em lote ▾</button>';
   if (adm) h += '<button data-l="mover">Mover ▾</button>';
@@ -1704,7 +1727,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.0</span>';
+  h += '<span class="ver">versão 4.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
