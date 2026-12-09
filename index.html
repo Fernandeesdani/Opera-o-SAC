@@ -293,6 +293,14 @@ button{cursor:pointer}
 .alerta-novos .an-ver{margin-top:10px;width:100%;height:30px}
 .meus-tb tr[data-ir]{cursor:pointer}
 .meus-tb tr[data-ir]:hover td{background:#EEF4FB}
+#bMeus .mn{display:inline-block;min-width:18px;height:18px;line-height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#C62828;color:#fff;font-size:11px;font-weight:700}
+#bMeus.on{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+#bMeus.on .mn{background:#fff;color:var(--marinho)}
+.meus-info{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%}
+.meus-info>b{font-size:14px;color:var(--marinho)}
+.meus-info>span{font-size:12.5px;color:var(--sub)}
+.meus-info .mi-n{margin-left:auto;color:var(--txt)}
+.meus-info .mi-n b{color:#C62828;font-size:14px}
 .seg{display:inline-flex;border:1px solid #D5DEE9;border-radius:8px;overflow:hidden}
 .seg button{height:28px;padding:0 12px;border:0;background:#fff;font-size:12.5px;color:var(--txt)}
 .seg button.on{background:var(--marinho);color:#fff}
@@ -709,7 +717,7 @@ function mesclar(arr) {
   S.reg.push(o); S.porId[o.ID] = o;
   return o;
 }
-function naVista(o) { return !o.ARQ && !o.EXCL && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
+function naVista(o) { if (S.aba === 'MEUS') return !o.ARQ && !o.EXCL && !!S.user && o.SERVIDOR === S.user.nome; return !o.ARQ && !o.EXCL && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
 function aplicarRemoto(lista) {
   if (!S.user) return;
   let novos = 0, entrou = 0;
@@ -794,6 +802,8 @@ const COLS = {
   NSACD: { k: 'NSAC', t: 'Nº DO PROTOCOLO SAC', w: 182, link: true },
   CPF: { k: 'CPF', t: 'CPF', w: 118 },
   CPFA: { k: 'CPF', t: 'CPF', w: 168 },
+  NSACM: { k: 'NSAC', t: 'Nº DO SAC', w: 128 },
+  PLAN: { k: 'PLANILHA', t: 'PLANILHA', w: 300, ro: true },
   SERV: { k: 'SERVIDOR', t: 'SERVIDOR', w: 122, lista: true },
   TRAT: { k: 'TRATATIVA', t: 'TRATATIVA', w: 250, lista: true, esq: true },
   TRATP: { k: 'TRATATIVA', t: 'TRATATIVA', w: 220, lista: true, esq: true },
@@ -807,6 +817,7 @@ const COLS = {
 };
 function colunasDe(aba, assunto) {
   const adm = isAdmin();
+  if (aba === 'MEUS') return [COLS.NSACM, COLS.CPFA, COLS.PLAN, COLS.TRAT, COLS.DATA, COLS.OBS];
   const hora = adm ? [COLS.HORA] : [];
   if (aba === 'PREV') {
     const c = [/A164/.test(assunto || '') ? COLS.CPFA : COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
@@ -825,6 +836,7 @@ function valorDe(r, k) {
   if (k === 'STATUS') return r.STATUS || 'PENDENTE';
   if (k === 'OQF') return r.OQF || S.oqf[r.ASSUNTO] || '';
   if (k === 'CPF' && r.RENACH && ehA164(r)) return (r.CPF || '') + ' ' + r.RENACH;
+  if (k === 'PLANILHA') return nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '');
   if (k === 'HORA_TRAT') return r.HORA_TRAT ? r.HORA_TRAT + (r.HORA_POR ? ' · ' + r.HORA_POR : '') : '';
   return r[k] || '';
 }
@@ -838,6 +850,8 @@ function opcoesDe(r, campo) {
 function meusAbertos() { return S.user ? S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.TRATATIVA && !r.EXCL && !r.ARQ).length : 0; }
 function motivoBloqueio(r, campo, valor) {
   if (campo === 'OQF') return 'O QUE FAZER é preenchido automaticamente pelo assunto.';
+  if (campo === 'PLANILHA') return 'A planilha de origem não pode ser alterada aqui.';
+  if (campo === 'OBSERVACOES' && r.ABA === 'PREV') return 'Processos do Preventivo não usam a coluna OBSERVAÇÕES.';
   if (campo === 'HORA_TRAT') return 'TRATADO EM é registrado automaticamente quando o servidor coloca a tratativa e não pode ser alterado.';
   if (campo === 'RETORNO' && r.TRATATIVA !== 'RETORNO') return 'A descrição do retorno é preenchida quando a tratativa for RETORNO.';
   if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === S.a164com)) return 'Campo exclusivo de A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
@@ -883,33 +897,17 @@ function refiltrar() {
   const rows = linhasVista().filter(r => passa(r));
   const so = S.ordenacao[chaveVista()];
   if (so) rows.sort((a, b) => cmpCampo(a, b, so.col) * so.dir);
+  else if (S.aba === 'MEUS') rows.sort((a, b) => ((!!a.TRATATIVA) - (!!b.TRATATIVA)) || chaveOrdem(a).localeCompare(chaveOrdem(b)) || String(a.ID).localeCompare(String(b.ID)));
   else rows.sort((a, b) => chaveOrdem(a).localeCompare(chaveOrdem(b)) || String(a.ID).localeCompare(String(b.ID)));
   S.ordem = rows;
 }
 
 function montarRapidos() {
-  $('#bMeus').classList.toggle('on', S.rapido === 'meus');
+  $('#bMeus').classList.toggle('on', S.aba === 'MEUS' && S.view === 'grid');
+  const n = meusAbertos();
+  $('#bMeus').innerHTML = 'Meus atendimentos' + (n ? ' <span class="mn">' + n + '</span>' : '');
 }
-$('#bMeus').addEventListener('click', () => abrirMeus());
-function abrirMeus() {
-  const so = S.meusFiltro || 'abertos';
-  const todos = S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.EXCL && !r.ARQ);
-  const ab = todos.filter(r => !r.TRATATIVA);
-  const lista = (so === 'abertos' ? ab : todos).slice().sort((a, b) => ((!!a.TRATATIVA) - (!!b.TRATATIVA)) || chaveOrdem(a).localeCompare(chaveOrdem(b)));
-  const onde = r => nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '');
-  const h = '<div class="lin" style="margin:0 0 10px"><div class="seg"><button data-mf="abertos" class="' + (so === 'abertos' ? 'on' : '') + '">Sem tratativa (' + ab.length + ')</button><button data-mf="todos" class="' + (so === 'todos' ? 'on' : '') + '">Todos (' + todos.length + ')</button></div>' +
-    (isAdmin() ? '' : '<span class="obs" style="margin:0 0 0 auto">Limite: ' + ab.length + '/' + S.limite + ' sem tratativa</span>') + '</div>' +
-    (lista.length ? '<div class="rolar" style="max-height:60vh"><table class="tb meus-tb"><tr><th>Nº do SAC</th><th>CPF</th><th>Planilha</th><th>Tratativa</th><th>Data</th></tr>' +
-      lista.map(r => '<tr data-ir="' + esc(r.ID) + '" title="Clique para ir até o processo"><td><b>' + esc(r.NSAC || '—') + '</b></td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(onde(r)) + '</td><td>' + (r.TRATATIVA ? esc(r.TRATATIVA) : '<span class="tag tag-nc">sem tratativa</span>') + '</td><td>' + esc(r.TRATATIVA ? r.DATA || '' : '') + '</td></tr>').join('') + '</table></div>'
-      : '<p class="obs">' + (so === 'abertos' ? 'Nenhum processo sem tratativa no seu nome.' : 'Nenhum processo no seu nome.') + '</p>');
-  const m = modal('Meus atendimentos · ' + esc(S.user.nome), h, [{ t: 'Fechar', pri: true }], 820);
-  m.addEventListener('click', e => {
-    const f = e.target.closest('[data-mf]');
-    if (f) { S.meusFiltro = f.dataset.mf; m.remove(); abrirMeus(); return; }
-    const tr = e.target.closest('[data-ir]');
-    if (tr) { const r = S.porId[tr.dataset.ir]; if (!r) return; m.remove(); irParaRegistro(r); }
-  });
-}
+$('#bMeus').addEventListener('click', () => { if (S.aba === 'MEUS' && S.view === 'grid') abrirAba(S.abaAntes || 'HAB1', S.abaAntes === 'PREV' ? S.assunto : undefined); else { S.abaAntes = S.aba === 'MEUS' ? S.abaAntes : S.aba; abrirAba('MEUS'); } });
 function irParaRegistro(r) {
   S.rapido = 'todos'; montarRapidos();
   abrirAba(r.ABA, r.ABA === 'PREV' ? assuntoDe(r) : undefined);
@@ -965,10 +963,12 @@ function abrirAba(id, assunto) {
 }
 function atualizarTudo(cabecalho) {
   montarAbas();
+  montarRapidos();
   renderNC();
   if (S.view === 'grid') {
-    $('#subabas').hidden = S.aba !== 'PREV';
+    $('#subabas').hidden = S.aba !== 'PREV' && S.aba !== 'MEUS';
     if (S.aba === 'PREV') renderSubabas();
+    if (S.aba === 'MEUS') renderInfoMeus();
     if (cabecalho) renderCab();
     renderCorpo();
     renderProd();
@@ -977,6 +977,13 @@ function atualizarTudo(cabecalho) {
   renderStatus();
 }
 
+function renderInfoMeus() {
+  const todos = S.reg.filter(naVista), ab = todos.filter(r => !r.TRATATIVA).length;
+  $('#subabas').innerHTML = '<div class="meus-info"><b>Meus atendimentos</b><span>Todos os processos no seu nome, de todas as planilhas. Clique na coluna TRATATIVA para resolver.</span>' +
+    '<span class="mi-n"><b>' + ab + '</b> sem tratativa de ' + todos.length + (isAdmin() ? '' : ' · limite ' + ab + '/' + S.limite) + '</span>' +
+    '<button class="btn btn-sm" id="bVoltarMeus">Voltar às planilhas</button></div>';
+  $('#bVoltarMeus').onclick = () => abrirAba(S.abaAntes && S.abaAntes !== 'MEUS' ? S.abaAntes : 'HAB1');
+}
 function renderSubabas() {
   const prev = S.reg.filter(r => r.ABA === 'PREV' && !r.ARQ && !r.EXCL);
   const pend = {};
@@ -1027,7 +1034,7 @@ function renderCorpo() {
   if (!total) {
     const temAlgum = linhasVista().length;
     tb.innerHTML = '<tr><td class="rn"></td><td colspan="' + cols.length + '" class="vazio">' +
-      (temAlgum ? 'Nenhum registro corresponde aos filtros selecionados.' : (isAdmin() ? 'Nenhum atendimento nesta planilha. ' + (S.aba === 'PREV' ? 'Cole os registros aqui com Ctrl+V.' : 'Copie a extração e clique em COLAR.') : 'Nenhum atendimento nesta planilha no momento.')) + '</td></tr>';
+      (temAlgum ? 'Nenhum registro corresponde aos filtros selecionados.' : S.aba === 'MEUS' ? 'Nenhum processo no seu nome. Escolha processos numa planilha e use "Atribuir a mim".' : (isAdmin() ? 'Nenhum atendimento nesta planilha. ' + (S.aba === 'PREV' ? 'Cole os registros aqui com Ctrl+V.' : 'Copie a extração e clique em COLAR.') : 'Nenhum atendimento nesta planilha no momento.')) + '</td></tr>';
     return;
   }
   const vis = Math.ceil((wrap.clientHeight || 600) / ROW_H) + 20;
@@ -1066,7 +1073,7 @@ $('#gridWrap').addEventListener('scroll', () => {
     const w = $('#gridWrap');
     const ini = Math.max(0, Math.floor(w.scrollTop / ROW_H) - 10);
     if (!S.janela || ini < S.janela[0] + 2 || ini + Math.ceil(w.clientHeight / ROW_H) + 10 > S.janela[1]) renderCorpo();
-    fecharLista();
+    if (Date.now() - (S.abriuEm || 0) > 600) fecharLista();
   });
 });
 window.addEventListener('resize', () => { if (S.view === 'grid' && S.user) renderCorpo(); });
@@ -1377,6 +1384,7 @@ document.addEventListener('paste', e => {
   if (!txt) return;
   e.preventDefault();
   if (!isAdmin()) { toast('A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
+  if (S.aba === 'MEUS') { toast('Abra uma planilha ou use o botão COLAR para incluir registros.', 'aviso'); return; }
   if (S.aba === 'PREV') colagemPreventivo(txt, S.assunto);
   else previaColar(txt, 'EMISSAO');
 });
@@ -1385,7 +1393,7 @@ function abrirFiltro(col, btn) {
   fecharFlutuantes();
   const titulo = colAtual().find(c => c.k === col).t;
   const base = linhasVista().filter(r => passa(r, col));
-  const fixos = col === 'SERVIDOR' ? S.servidoras : col === 'TRATATIVA' ? (S.aba === 'PREV' ? S.tratPrev : S.tratGeral) : col === 'STATUS' ? S.status : col === 'LOTE_RESP' ? [S.loteResp] : [];
+  const fixos = col === 'SERVIDOR' ? S.servidoras : col === 'TRATATIVA' ? (S.aba === 'PREV' ? S.tratPrev : S.aba === 'MEUS' ? S.tratGeral.concat(S.tratPrev.filter(x => S.tratGeral.indexOf(x) < 0)) : S.tratGeral) : col === 'STATUS' ? S.status : col === 'LOTE_RESP' ? [S.loteResp] : [];
   let vals = Array.from(new Set(base.map(r => valorDe(r, col)).concat(fixos, fixos.length && col !== 'STATUS' ? [''] : [])));
   if (col === 'DATA') vals.sort((a, b) => chaveBR(b).localeCompare(chaveBR(a)));
   else if (fixos.length) vals.sort((a, b) => { const ia = fixos.indexOf(a), ib = fixos.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b, 'pt-BR'); });
@@ -1727,7 +1735,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.1</span>';
+  h += '<span class="ver">versão 4.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2012,6 +2020,7 @@ function colagemPreventivo(txt, assunto) {
 $('#bLimpar').onclick = () => abrirLimpar();
 function abrirLimpar() {
   if (!isAdmin()) return;
+  if (S.aba === 'MEUS') { toast('Abra uma planilha para limpar os concluídos dela.', 'aviso'); return; }
   if (S.view !== 'grid') abrirAba(S.aba);
   const prev = S.aba === 'PREV';
   const vista = S.reg.filter(r => r.ABA === S.aba && (!prev || assuntoDe(r) === S.assunto));
