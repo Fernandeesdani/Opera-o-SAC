@@ -485,6 +485,18 @@ body{background:#F4F6FA}
 #grid td.c.fxr{border-right:2px solid #1F6FC5}
 #grid tbody{user-select:none}
 .faixa-info{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:59;background:#1F6FC5;color:#fff;border-radius:10px;padding:7px 14px;font-size:12.5px;box-shadow:0 8px 22px rgba(10,25,45,.3)}
+.zona-perigo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid #F1C4C4;background:#FFF7F7;border-radius:10px}
+.zona-perigo>div{display:flex;flex-direction:column;flex:1;min-width:260px}
+.zona-perigo>div b{color:#9B1C1C}
+.zona-perigo>div span{font-size:12px;color:var(--sub)}
+.btn-perigo{border-color:#E3A3A3 !important;color:#B42318 !important;background:#fff !important}
+.btn-perigo.forte{background:#B42318 !important;color:#fff !important;border-color:#B42318 !important}
+.btn-perigo:disabled{opacity:.5}
+.btn-perigo-pri{background:#B42318 !important;border-color:#B42318 !important}
+.perigo-box{padding:10px 12px;border-radius:8px;background:#FFF1F1;border:1px solid #F1C4C4;color:#7A1A1A;font-size:13px;line-height:1.45}
+.parado-aviso{height:30px;padding:0 12px;border-radius:15px;border:1px solid #F2B84B;background:#FFF5DE;color:#7A5300;font-size:12px;font-weight:700;cursor:pointer}
+.par-resumo{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.par-resumo span{padding:4px 10px;border-radius:12px;background:#FFF5DE;border:1px solid #F2D49B;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -546,6 +558,7 @@ body{background:#F4F6FA}
       <button class="btn" id="bExportar">Exportar</button>
       <button class="btn" id="bLimpar">Limpar concluídos</button>
       <button class="nc-aviso" id="bNC" hidden></button>
+      <button class="parado-aviso" id="bParados" hidden title="Processos parados no nome de um servidor sem tratativa"></button>
     </div>
     <span class="esp"></span>
     <span class="salvo off" id="salvo"><i></i><span>Conectando…</span></span>
@@ -867,6 +880,7 @@ async function iniciar() {
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
     S.iniciado = false; S.novosPend = {};
     montarBotaoAvisos();
+    if (isAdmin()) setTimeout(() => carregarParados(false), 1500);
     window.BACK.assinar(aplicarRemoto);
     setTimeout(() => { S.iniciado = true; }, 2500);
     marcarSalvo('');
@@ -1949,7 +1963,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.7</span>';
+  h += '<span class="ver">versão 4.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2293,7 +2307,7 @@ async function abrirConfig() {
 function renderConfig() {
   const A = S.admin;
   let h = '<div class="pagina"><div class="topo-pag"><button class="btn" data-acao="voltar">‹ Voltar à planilha</button><h2>Configurações</h2>' +
-    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button></div></div>';
+    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button><button data-cfg="parados" class="' + (S.cfgAba === 'parados' ? 'on' : '') + '">Parados' + (S.paradosN ? ' <span class="tag tag-nc">' + S.paradosN + '</span>' : '') + '</button></div></div>';
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
@@ -2308,6 +2322,8 @@ function renderConfig() {
     h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login do servidor deve ser igual ao nome desta lista.</p>' +
       '<div class="chips">' + A.servidoras.map((n, i) => '<span class="chip">' + esc(n) + '<button data-acao="remServ" data-i="' + i + '" title="Remover">×</button></span>').join('') + '</div>' +
       '<div class="lin"><input type="text" id="novoServ" placeholder="Novo nome" style="width:200px"><button class="btn" data-acao="addServ">Adicionar nome</button></div></div></div>';
+  } else if (S.cfgAba === 'parados') {
+    h += '<div class="sec"><h3>Processos parados sem tratativa</h3><div class="cnt" id="parBox"><p class="obs">Carregando…</p></div></div>';
   } else if (S.cfgAba === 'excluidos') {
     h += '<div class="sec"><h3>Histórico de excluídos</h3><div class="cnt" id="exclBox"></div></div>';
   } else {
@@ -2320,6 +2336,71 @@ function renderConfig() {
   $('#vCfg').innerHTML = h;
   if (S.cfgAba === 'producao') renderProducao();
   if (S.cfgAba === 'excluidos') renderExcluidos();
+  if (S.cfgAba === 'parados') carregarParados(true);
+}
+async function carregarParados(render) {
+  if (!isAdmin()) return;
+  try {
+    const r = await chamar('parados');
+    S.parados = r.lista; S.minParado = r.limite; S.paradosN = r.lista.filter(x => S.porId[x[0]]).length;
+  } catch (e) { if (render && $('#parBox')) $('#parBox').innerHTML = '<p class="obs">' + esc(e.message) + '</p>'; return; }
+  const b = $('#bParados');
+  if (b) { b.hidden = !S.paradosN; b.innerHTML = '⏱ ' + S.paradosN + ' parado' + (S.paradosN === 1 ? '' : 's') + ' há +' + S.minParado + ' min'; }
+  if ($('#parBox')) renderParados();
+}
+function renderParados() {
+  const box = $('#parBox');
+  if (!box) return;
+  const lista = (S.parados || []).filter(x => S.porId[x[0]]);
+  const por = {}; lista.forEach(x => { por[x[1]] = (por[x[1]] || 0) + 1; });
+  const fmtMin = m => m >= 60 ? Math.floor(m / 60) + 'h ' + ('0' + (m % 60)).slice(-2) + 'min' : m + ' min';
+  const onde = r => nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '');
+  let h = '<div class="lin" style="margin:0 0 10px;flex-wrap:wrap;gap:10px"><span class="obs" style="margin:0">Mostra os processos que estão no nome de um servidor há mais de</span>' +
+    '<input type="number" id="minPar" min="5" max="1440" value="' + S.minParado + '" style="width:70px"><span class="obs" style="margin:0">minutos sem tratativa.</span><button class="btn btn-sm" id="bMinPar">Salvar tempo</button>' +
+    '<span style="flex:1"></span><button class="btn btn-sm" id="bAtuPar">Atualizar</button>' + (lista.length ? '<button class="btn btn-sm" id="bLibTodos">Liberar todos (' + lista.length + ')</button>' : '') + '</div>';
+  if (!lista.length) h += '<p class="obs">Nenhum processo parado há mais de ' + S.minParado + ' minutos. 👍</p>';
+  else {
+    h += '<div class="par-resumo">' + Object.keys(por).sort((a, b) => por[b] - por[a]).map(n => '<span><b>' + por[n] + '</b> ' + esc(n) + '</span>').join('') + '</div>' +
+      '<div class="rolar" style="max-height:58vh"><table class="tb"><tr><th>Servidor</th><th>Nº do SAC</th><th>CPF</th><th>Planilha</th><th>Parado há</th><th>No nome desde</th><th></th></tr>' +
+      lista.map(x => { const r = S.porId[x[0]]; return '<tr><td><b>' + esc(x[1]) + '</b></td><td>' + esc(r.NSAC || '—') + '</td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(onde(r)) + '</td><td><span class="tag ' + (x[2] >= S.minParado * 2 ? 'tag-nc' : 'tag-dup') + '">' + fmtMin(x[2]) + '</span></td><td>' + esc(String(x[3]).replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/, '$3/$2/$1 $4')) + '</td><td><button class="btn btn-sm" data-lib="' + esc(x[0]) + '" title="Tirar o processo do nome do servidor">Liberar</button></td></tr>'; }).join('') + '</table></div>' +
+      '<p class="obs" style="margin-top:6px">"Liberar" tira o processo do nome do servidor e ele volta a ficar disponível na planilha. A lista é atualizada a cada minuto.</p>';
+  }
+  box.innerHTML = h;
+  box.querySelector('#bAtuPar').onclick = () => carregarParados(true);
+  box.querySelector('#bMinPar').onclick = async () => { try { await chamar('salvarMinParado', { minutos: box.querySelector('#minPar').value }); toast('Tempo salvo.', 'ok'); carregarParados(true); } catch (e) { toast(e.message, 'erro'); } };
+  const lt = box.querySelector('#bLibTodos');
+  if (lt) lt.onclick = () => modal('Liberar processos', '<p>Tirar os <b>' + lista.length + '</b> processos parados do nome dos servidores?</p>', [{ t: 'Cancelar' }, { t: 'Liberar', pri: true, f: async () => { lista.forEach(x => { const r = S.porId[x[0]]; if (r) salvar(r, 'SERVIDOR', ''); }); setTimeout(() => carregarParados(true), 1500); } }]);
+  box.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { const r = S.porId[b.dataset.lib]; if (r) { salvar(r, 'SERVIDOR', ''); setTimeout(() => carregarParados(true), 1200); } });
+}
+setInterval(() => { if (S.user && isAdmin()) carregarParados(false); }, 60000);
+$('#bParados').addEventListener('click', () => { S.cfgAba = 'parados'; abrirConfig(); });
+function removerLocais(ids) {
+  const set = new Set(ids);
+  S.reg = S.reg.filter(r => !set.has(r.ID));
+  ids.forEach(id => { delete S.porId[id]; S.sel.delete(id); if (S.exclSel) S.exclSel.delete(id); });
+  S.ordem = S.ordem.filter(r => !set.has(r.ID));
+}
+function confirmarApagar(tudo, n) {
+  if (!isAdmin() || !n) return;
+  const palavra = tudo ? 'ZERAR' : 'APAGAR';
+  const m = modal(tudo ? 'Zerar o sistema' : 'Apagar excluídos de vez',
+    '<div class="perigo-box"><b>' + (tudo ? 'Todos os ' + n + ' processos do sistema serão apagados definitivamente' : 'Os ' + n + ' registros excluídos serão apagados definitivamente') + '.</b> ' +
+    (tudo ? 'Isso inclui os processos das planilhas, os arquivados e os excluídos, além do histórico de alterações e dos horários das tratativas. A produção de todos os servidores volta a zero. Usuários, nomes, limites e demais configurações são mantidos.' : 'Eles e o histórico deles deixam de existir e a produção desses registros deixa de ser contada.') +
+    ' Esta ação não pode ser desfeita.</div>' +
+    '<label class="lin" style="margin:12px 0 6px"><input type="checkbox" id="apBkp" checked> Baixar um backup (arquivo .json) antes de apagar — recomendado</label>' +
+    '<p class="obs" style="margin:8px 0 4px">Para confirmar, digite <b>' + palavra + '</b>:</p><input type="text" id="apConf" autocomplete="off" style="width:200px">',
+    [{ t: 'Cancelar' }, { t: tudo ? 'Zerar o sistema' : 'Apagar de vez', pri: true, f: async () => {
+      if (m.querySelector('#apConf').value.trim().toUpperCase() !== palavra) throw new Error('Digite ' + palavra + ' para confirmar.');
+      if (m.querySelector('#apBkp').checked) await baixarBackup();
+      carregando(true, 'Apagando ' + n + ' registro(s)…');
+      try {
+        const r = await chamar('apagarDefinitivo', tudo ? { tudo: true } : { ids: S.reg.filter(x => x.EXCL).map(x => x.ID) });
+        removerLocais(r.ids); refiltrar(); atualizarTudo(false); renderConfig();
+        toast(r.n + ' registro(s) apagado(s) definitivamente.' + (tudo ? ' O sistema está zerado.' : ''), 'ok', 7000);
+      } finally { carregando(false); }
+    } }], 560);
+  const btn = [...m.querySelectorAll('.rod button')].pop();
+  btn.classList.add('btn-perigo-pri');
 }
 function renderExcluidos() {
   const box = $('#exclBox');
@@ -2336,7 +2417,10 @@ function renderExcluidos() {
     '<div class="lin" style="margin:0 0 10px"><input type="text" id="exBusca" placeholder="Filtrar por Nº do SAC, CPF, servidor ou quem excluiu" value="' + esc(f.t) + '" style="width:380px">' +
     '<select id="exAba"><option value="">Todas as abas</option>' + S.abas.concat([{ id: 'NC', nome: 'Não classificado' }]).map(a => '<option value="' + a.id + '"' + (f.aba === a.id ? ' selected' : '') + '>' + esc(a.nome) + '</option>').join('') + '</select>' +
     '<span class="obs" style="margin:0 0 0 6px">' + lista.length + ' de ' + todos.length + ' excluído(s) · ' + contam + ' contando na produção</span>' +
-    '<span class="esp" style="flex:1"></span><button class="btn-pri" id="exRest"' + (S.exclSel.size ? '' : ' disabled') + '>Restaurar selecionados' + (S.exclSel.size ? ' (' + S.exclSel.size + ')' : '') + '</button></div>';
+    '<span class="esp" style="flex:1"></span><button class="btn-pri" id="exRest"' + (S.exclSel.size ? '' : ' disabled') + '>Restaurar selecionados' + (S.exclSel.size ? ' (' + S.exclSel.size + ')' : '') + '</button></div>' +
+    '<div class="zona-perigo"><div><b>Apagar de vez</b><span>Remove do banco de dados, sem possibilidade de restaurar. Os registros apagados <b>saem também da produção</b>.</span></div>' +
+    '<button class="btn btn-perigo" id="exApagar"' + (todos.length ? '' : ' disabled') + '>Apagar os ' + todos.length + ' excluídos de vez</button>' +
+    '<button class="btn btn-perigo forte" id="exZerar">Zerar o sistema (todos os processos)</button></div>';
   h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidor</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' +
     lista.slice(0, 2000).map(r => '<tr><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + esc(r.NSAC || '—') + '</b></td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
     : '<p class="obs">Nenhum registro excluído' + (todos.length ? ' com esse filtro.' : '.') + '</p>';
@@ -2347,6 +2431,8 @@ function renderExcluidos() {
   const tod = box.querySelector('#exTodos');
   if (tod) tod.onchange = () => { lista.forEach(r => tod.checked ? S.exclSel.add(r.ID) : S.exclSel.delete(r.ID)); renderExcluidos(); };
   box.querySelectorAll('[data-ex]').forEach(c => c.onchange = () => { c.checked ? S.exclSel.add(c.dataset.ex) : S.exclSel.delete(c.dataset.ex); renderExcluidos(); });
+  box.querySelector('#exApagar').onclick = () => confirmarApagar(false, todos.length);
+  box.querySelector('#exZerar').onclick = () => confirmarApagar(true, S.reg.length);
   box.querySelector('#exRest').onclick = () => {
     const ids = [...S.exclSel];
     if (!ids.length) return;
@@ -2780,6 +2866,7 @@ function criarBackend(fb, op) {
     Object.keys(usuarios).forEach(k => { const u = usuarios[k]; if (u && u.perfil === 'SERVIDORA' && u.ativo === true && !u.substituidoPor && u.nome && l.indexOf(u.nome) < 0) l.push(u.nome); });
     return l;
   };
+  const minParado = () => { const n = parseInt(config.minParado, 10); return n >= 5 ? n : 30; };
   const limite = () => { const n = parseInt(config.limiteAtrib, 10); return n > 0 ? n : 20; };
   const abertosDe = nome => Object.keys(cache).filter(id => { const r = cache[id]; return r.SERVIDOR === nome && !r.TRATATIVA && !r.EXCL && !r.ARQ && r.ABA !== LIXEIRA; }).length;
   const contam = () => (Array.isArray(config.contam) ? config.contam.slice() : TRAT_GERAL.concat(TRAT_PREV, TRAT_LEGADO));
@@ -3474,6 +3561,50 @@ function criarBackend(fb, op) {
       config.servidoras = unicos;
       return adminDados();
     },
+    async apagarDefinitivo(d) {
+      exigirLogin(true);
+      const tudo = !!d.tudo;
+      const ids = tudo ? Object.keys(cache) : (d.ids || []).filter(id => cache[id] && cache[id].EXCL);
+      if (!ids.length) return { n: 0, ids: [] };
+      for (let i = 0; i < ids.length; i += 150) {
+        const upd = {};
+        ids.slice(i, i + 150).forEach(id => { ['registros', 'hist', 'tratHora', 'tratHoraHist'].forEach(n => { upd[n + '/' + id] = null; }); });
+        try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+      }
+      ids.forEach(id => { delete cache[id]; delete horas[id]; });
+      if (tudo) await fb.update(R('meta'), { ultimaImportacao: null, zeradoEm: agora(), zeradoPor: eu.nome }).catch(() => {});
+      return { n: ids.length, ids: ids };
+    },
+
+    async parados() {
+      exigirLogin(true);
+      let hs = {};
+      try { hs = (await fb.get(R('hist'))).val() || {}; } catch (e) { hs = {}; }
+      const t = s => Date.parse(String(s || '').replace(' ', 'T') + 'Z');
+      const agoraT = t(agora()), lim = minParado(), out = [];
+      Object.keys(cache).forEach(id => {
+        const r = cache[id];
+        if (!r.SERVIDOR || r.TRATATIVA || r.EXCL || r.ARQ || r.ABA === LIXEIRA) return;
+        let desde = '';
+        Object.keys(hs[id] || {}).forEach(k => { const h = hs[id][k]; if (h && h.CAMPO === 'SERVIDOR' && h.DEPOIS === r.SERVIDOR && String(h.DATAHORA) > desde) desde = String(h.DATAHORA); });
+        if (!desde) desde = String(r.CRIADO_EM || r.IMPORTADO_EM || '');
+        const min = Math.floor((agoraT - t(desde)) / 60000);
+        if (!(min >= lim)) return;
+        out.push([id, r.SERVIDOR, min, desde]);
+      });
+      out.sort((a, b) => b[2] - a[2]);
+      return { limite: lim, lista: out };
+    },
+
+    async salvarMinParado(d) {
+      exigirLogin(true);
+      const n = parseInt(d.minutos, 10);
+      if (!(n >= 5 && n <= 1440)) throw new Error('Informe um tempo entre 5 e 1440 minutos.');
+      try { await fb.set(R('config/minParado'), n); } catch (e) { throw erroFirebase(e); }
+      config.minParado = n;
+      return { minutos: n };
+    },
+
     async salvarNomeExtra(d) {
       exigirLogin(true);
       const nome = String(d.nome || '').replace(/\s+/g, ' ').trim().slice(0, 40);
