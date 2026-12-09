@@ -438,6 +438,28 @@ body{background:#F4F6FA}
 #abas .aba-t .aba-ed{margin-left:auto;align-self:flex-start;margin-top:6px}
 #abas .aba-t.aba-vazia{border:1.5px dashed #9AA8B8 !important;background:#F7F9FB !important}
 #abas .aba-t.aba-vazia.ativa{background:#8A95A3 !important;color:#fff !important}
+#subabas:has(.sc-grade){display:block;padding:10px 12px 12px}
+.sc-cab{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.sc-tit{font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
+.sc-cab .aviso-prio{margin:0}
+.sc-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sub.sc{height:auto;min-height:74px;padding:8px 10px 7px;border-radius:10px;border:1px solid #DCE4EE;background:#F7FAFD;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;cursor:pointer;box-shadow:none;transition:background .12s,border-color .12s}
+.sub.sc:hover{background:#EEF4FB;border-color:#C3D3E6}
+.sub.sc .sc-top{display:flex;align-items:center;justify-content:space-between}
+.sub.sc .cod{height:19px;min-width:26px;font-size:10.5px;border-radius:5px}
+.sub.sc .sc-n{font-size:20px;font-weight:800;color:var(--marinho);line-height:1}
+.sub.sc .sc-nome{font-size:11.5px;font-weight:600;color:var(--txt);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub.sc .sc-rod{font-size:10.5px;color:var(--sub);font-weight:400}
+.sub.sc.zero .sc-n{color:#A3AEBB}
+.sub.sc.prio.tem{background:#FFF4F4;border-color:#E8B4B4;box-shadow:inset 3px 0 0 var(--verm)}
+.sub.sc.prio.tem .sc-n{color:var(--verm)}
+.sub.sc.prio.tem .q{display:none}
+.sub.sc.on{background:var(--marinho);border-color:var(--marinho);box-shadow:0 4px 12px rgba(20,54,92,.25)}
+.sub.sc.on .sc-n,.sub.sc.on .sc-nome{color:#fff}
+.sub.sc.on .sc-rod{color:rgba(255,255,255,.75)}
+.sub.sc.on .cod{background:#fff;color:var(--marinho)}
+.sub.sc.on.prio .cod{background:#fff;color:var(--verm)}
+.sub.sc.on.prio.tem{background:var(--verm);border-color:var(--verm)}
 </style>
 </head>
 <body>
@@ -989,11 +1011,17 @@ function renderSubabas() {
   const pend = {};
   prev.forEach(r => { if (!concluido(r)) { const a = assuntoDe(r); pend[a] = (pend[a] || 0) + 1; } });
   const np = pend[S.a164com] || 0;
-  let h = S.assuntos.map((a, i) => '<button class="sub' + (a === S.assunto ? ' on' : '') + (a === S.a164com ? ' prio' + (np ? ' tem' : '') : '') + '" data-as="' + esc(a) + '"><span class="cod">P' + (i + 1) + '</span>' + esc(a) + ' <span class="q">' + (pend[a] || 0) + '</span></button>').join('');
-  if (prev.some(r => !assuntoDe(r))) h += '<button class="sub' + (S.assunto === '' ? ' on' : '') + '" data-as=""><span class="cod">?</span>Sem assunto <span class="q">' + (pend[''] || 0) + '</span></button>';
-  h += np ? '<span class="aviso-prio"><i></i>Prioridade máxima: ' + np + (np === 1 ? ' caso pendente' : ' casos pendentes') + ' em A164 + MBCA + TEVE (COM Nº DE SAC)</span>'
+  const card = (a, cod, nome, prio) => {
+    const n = pend[a] || 0;
+    return '<button class="sub sc' + (a === S.assunto ? ' on' : '') + (prio ? ' prio' + (n ? ' tem' : '') : '') + (n ? '' : ' zero') + '" data-as="' + esc(a) + '" title="' + esc(nome) + ' · ' + n + ' pendente(s)">' +
+      '<span class="sc-top"><span class="cod">' + cod + '</span><span class="sc-n">' + n + '</span></span>' +
+      '<span class="sc-nome">' + esc(nome) + '</span><span class="sc-rod">' + (n ? (n === 1 ? 'pendente' : 'pendentes') : 'nada pendente') + '</span></button>';
+  };
+  let cards = S.assuntos.map((a, i) => card(a, 'P' + (i + 1), a, a === S.a164com)).join('');
+  if (prev.some(r => !assuntoDe(r))) cards += card('', '?', 'Sem assunto', false);
+  const aviso = np ? '<span class="aviso-prio"><i></i>Prioridade máxima: ' + np + (np === 1 ? ' caso pendente' : ' casos pendentes') + ' em P1</span>'
     : '<span class="aviso-prio ok"><i></i>Sem pendências prioritárias</span>';
-  $('#subabas').innerHTML = h;
+  $('#subabas').innerHTML = '<div class="sc-cab"><span class="sc-tit">Assuntos do Preventivo</span>' + aviso + '</div><div class="sc-grade">' + cards + '</div>';
 }
 $('#subabas').addEventListener('click', e => {
   const b = e.target.closest('[data-as]');
@@ -1735,7 +1763,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.2</span>';
+  h += '<span class="ver">versão 4.3</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
