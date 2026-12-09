@@ -280,6 +280,7 @@ button{cursor:pointer}
 .mprod .mp-per{height:24px;padding:0 8px;border-radius:12px;border:1px solid #D5DEE9;background:#F4F7FB;font-size:12px;color:var(--txt)}
 .mprod b{min-width:34px;height:24px;line-height:24px;padding:0 10px;border-radius:12px;background:var(--marinho);color:#fff;font-size:14px;text-align:center}
 .mprod .pw-menu{top:36px;left:120px}
+#bAvisos{border-color:#F2B84B;background:#FFF8E6;color:#7A5300}
 .pm-dia{border-top:1px solid #E4EAF1;margin-top:4px;padding:8px 10px 6px;display:flex;flex-direction:column;gap:6px}
 .pm-dia span{font-size:12px;color:var(--sub);font-weight:600}
 .pm-dia input{height:30px;border:1px solid #C9D5E3;border-radius:6px;padding:0 8px;font-size:13px;color:var(--txt)}
@@ -439,7 +440,8 @@ body{background:#F4F6FA}
 #abas .at-sub b{color:var(--c);font-size:13px}
 #abas .ativa .at-sub,#abas .ativa .at-sub b{color:rgba(255,255,255,.92)}
 #abas .aba-t .aba-ed{margin-left:auto;align-self:flex-start;margin-top:6px}
-#abas .aba-t.pm-dia{border-top:1px solid #E4EAF1;margin-top:4px;padding:8px 10px 6px;display:flex;flex-direction:column;gap:6px}
+#abas .aba-t#bAvisos{border-color:#F2B84B;background:#FFF8E6;color:#7A5300}
+.pm-dia{border-top:1px solid #E4EAF1;margin-top:4px;padding:8px 10px 6px;display:flex;flex-direction:column;gap:6px}
 .pm-dia span{font-size:12px;color:var(--sub);font-weight:600}
 .pm-dia input{height:30px;border:1px solid #C9D5E3;border-radius:6px;padding:0 8px;font-size:13px;color:var(--txt)}
 .aba-vazia{border:1.5px dashed #9AA8B8 !important;background:#F7F9FB !important}
@@ -475,6 +477,14 @@ body{background:#F4F6FA}
 .sub.sc.on .cod{background:#fff;color:var(--marinho)}
 .sub.sc.on.prio .cod{background:#fff;color:var(--verm)}
 .sub.sc.on.prio.tem{background:var(--verm);border-color:var(--verm)}
+#grid td.c.fx{background:#DCEBFA !important}
+#grid td.c.fxt{box-shadow:inset 0 2px 0 #1F6FC5}
+#grid td.c.fxb{box-shadow:inset 0 -2px 0 #1F6FC5}
+#grid td.c.fxt.fxb{box-shadow:inset 0 2px 0 #1F6FC5,inset 0 -2px 0 #1F6FC5}
+#grid td.c.fxl{border-left:2px solid #1F6FC5}
+#grid td.c.fxr{border-right:2px solid #1F6FC5}
+#grid tbody{user-select:none}
+.faixa-info{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:59;background:#1F6FC5;color:#fff;border-radius:10px;padding:7px 14px;font-size:12.5px;box-shadow:0 8px 22px rgba(10,25,45,.3)}
 </style>
 </head>
 <body>
@@ -554,6 +564,7 @@ body{background:#F4F6FA}
   <div id="prodLinha">
     <div class="ola"><div class="ola-esq"><h1 id="olaTxt"></h1><div class="mprod" id="prodMini"></div></div>
       <div class="ferr">
+        <button class="meus aviso-btn" id="bAvisos" hidden title="Receber aviso no computador quando chegarem processos novos">🔔 Ativar avisos</button>
         <button class="meus" id="bMeus">Meus atendimentos</button>
         <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
         <span class="data" id="hojeTxt"></span>
@@ -773,12 +784,44 @@ function aplicarRemoto(lista) {
   atualizarTudo(false);
   if (novos && !S.importando) toast(novos + ' registro(s) novo(s) nesta planilha.', 'ok');
 }
+const temNotif = () => typeof Notification !== 'undefined';
+function montarBotaoAvisos() {
+  const b = $('#bAvisos');
+  if (!b) return;
+  b.hidden = !S.user || isAdmin() || !temNotif() || Notification.permission === 'granted';
+  if (temNotif() && Notification.permission === 'denied') b.textContent = '🔕 Avisos bloqueados';
+}
+$('#bAvisos').addEventListener('click', async () => {
+  if (!temNotif()) return;
+  if (Notification.permission === 'denied') { toast('Os avisos foram bloqueados neste navegador. Clique no cadeado ao lado do endereço do site e permita "Notificações".', 'aviso', 9000); return; }
+  const r = await Notification.requestPermission();
+  montarBotaoAvisos();
+  if (r === 'granted') { toast('Avisos ativados: você será avisado mesmo com o sistema minimizado ou em outra aba.', 'ok', 6000); try { new Notification('Operação SAC', { body: 'Avisos ativados com sucesso.', icon: $('#favLogo') ? $('#favLogo').href : undefined, tag: 'teste-aviso' }); } catch (e) { } }
+});
+function nomePend(k) { return k.indexOf('PREV|') === 0 ? 'Preventivo › ' + (k.slice(5) || 'sem assunto') : nomeAba(k); }
+function notificarSistema() {
+  const p = S.novosPend || {}, ks = Object.keys(p).filter(k => p[k]);
+  const fora = document.hidden || !document.hasFocus();
+  if (!ks.length || !fora) return;
+  const tot = ks.reduce((s, k) => s + p[k], 0);
+  document.title = '(' + tot + ') Operação SAC';
+  if (!temNotif() || Notification.permission !== 'granted') return;
+  try {
+    const n = new Notification('Operação SAC · ' + tot + ' processo(s) novo(s)', {
+      body: ks.sort((a, b) => p[b] - p[a]).map(k => nomePend(k) + ': ' + p[k]).join('\n'),
+      icon: $('#favLogo') ? $('#favLogo').href : undefined, tag: 'novos-processos', renotify: true, requireInteraction: true
+    });
+    n.onclick = () => { window.focus(); n.close(); const k = ks[0]; const el = $('#alertaNovos'); if (el) el.hidden = true; S.novosPend = {}; if (k.indexOf('PREV|') === 0) abrirAba('PREV', k.slice(5) || undefined); else abrirAba(k); };
+  } catch (e) { }
+}
+window.addEventListener('focus', () => { if (/^\(\d+\) /.test(document.title)) document.title = document.title.replace(/^\(\d+\) /, ''); });
 function avisarNovos(lista) {
   if (!S.user || isAdmin() || !S.iniciado) return;
   S.novosPend = S.novosPend || {};
   lista.forEach(o => { if (!o || o.ARQ || o.EXCL) return; const k = o.ABA === 'PREV' ? 'PREV|' + (assuntoDe(o) || '') : o.ABA; S.novosPend[k] = (S.novosPend[k] || 0) + 1; });
   clearTimeout(S.novosT);
-  S.novosT = setTimeout(mostrarAlertaNovos, 1200);
+  if (document.hidden) { mostrarAlertaNovos(); notificarSistema(); return; }
+  S.novosT = setTimeout(() => { mostrarAlertaNovos(); notificarSistema(); }, 1200);
 }
 function mostrarAlertaNovos() {
   const p = S.novosPend || {}, ks = Object.keys(p).filter(k => p[k]);
@@ -826,6 +869,7 @@ async function iniciar() {
     aplicarNomeExtra();
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
     S.iniciado = false; S.novosPend = {};
+    montarBotaoAvisos();
     window.BACK.assinar(aplicarRemoto);
     setTimeout(() => { S.iniciado = true; }, 2500);
     marcarSalvo('');
@@ -988,7 +1032,7 @@ function renomearExtra() {
 }
 function abrirAba(id, assunto) {
   fecharFlutuantes();
-  S.view = 'grid'; S.aba = id;
+  S.view = 'grid'; S.aba = id; S.faixa = null;
   if (assunto) S.assunto = assunto;
   S.sel.clear();
   $('#vCfg').hidden = true; $('#vGrid').hidden = false; $('#views').classList.remove('livre');
@@ -1092,8 +1136,11 @@ function renderCorpo() {
     const ativa = S.ativo && S.ativo.i === i;
     h += '<tr data-i="' + i + '" class="' + (i % 2 ? 'alt' : '') + (novo ? ' novo' : '') + (S.sel.has(r.ID) ? ' marcada' : '') + '">' +
       '<td class="rn' + (ativa ? ' rnsel' : '') + '"><span class="ckb' + (S.sel.has(r.ID) ? ' on' : '') + '" title="Clique para marcar · arraste para marcar várias"></span><span class="rnn" title="' + (novo ? 'Recém-importado · ' : '') + 'Arraste para selecionar várias linhas">' + (i + 1) + '</span></td>';
-    for (const c of cols) {
+    const fx = faixaRet();
+    for (let ci = 0; ci < cols.length; ci++) {
+      const c = cols[ci];
       let cls = 'c';
+      if (fx && i >= fx.i0 && i <= fx.i1 && ci >= fx.c0 && ci <= fx.c1) cls += ' fx' + (i === fx.i0 ? ' fxt' : '') + (i === fx.i1 ? ' fxb' : '') + (ci === fx.c0 ? ' fxl' : '') + (ci === fx.c1 ? ' fxr' : '');
       if (c.esq) cls += ' esq';
       if (c.ro) cls += ' ro';
       if (c.k === 'RETORNO' && r.TRATATIVA !== 'RETORNO') cls += ' dis';
@@ -1178,6 +1225,20 @@ $('#grid').addEventListener('mousedown', e => {
   if (S.editando) confirmarEdicao();
   if (!e.ctrlKey && !e.shiftKey && S.sel.size && !S.sel.has(S.ordem[i].ID) && !S.selFixa) { S.sel.clear(); renderStatus(); }
   const col = colAtual().find(c => c.k === td.dataset.col);
+  if (isAdmin()) {
+    const ci = colAtual().findIndex(c => c.k === td.dataset.col);
+    if (e.shiftKey && S.ativo) {
+      e.preventDefault();
+      const ca = colAtual().findIndex(c => c.k === S.ativo.col);
+      S.faixa = { ai: S.ativo.i, ac: ca, bi: i, bc: ci };
+      renderCorpo(); return;
+    }
+    const tinhaFaixa = !!faixaRet();
+    S.faixa = { ai: i, ac: ci, bi: i, bc: ci };
+    S.faixaArr = { moveu: false, lista: !!(col && col.lista), i: i, k: td.dataset.col };
+    if (tinhaFaixa) renderCorpo();
+    if (col && col.lista) { e.preventDefault(); selecionar(i, td.dataset.col, false); return; }
+  }
   if (col && col.lista) { e.preventDefault(); selecionar(i, td.dataset.col, false); abrirLista(); return; }
   const agora = Date.now(), chave = i + '|' + td.dataset.col;
   const duplo = S.ultClique && S.ultClique.k === chave && agora - S.ultClique.t < 450;
@@ -1406,8 +1467,10 @@ document.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   const k = e.key;
   if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); desfazer(); return; }
+  if (k === 'Escape' && faixaRet()) { S.faixa = null; renderCorpo(); renderStatus(); return; }
   if (k === 'Escape' && S.sel.size) { S.sel.clear(); renderCorpo(); renderStatus(); return; }
   if (!S.ativo) return;
+  if (/^Arrow|^Tab$|^Page/.test(k) && S.faixa) { if (e.shiftKey && isAdmin() && /^Arrow/.test(k)) { e.preventDefault(); const f = S.faixa, n = colAtual().length; if (k === 'ArrowDown') f.bi = Math.min(S.ordem.length - 1, f.bi + 1); if (k === 'ArrowUp') f.bi = Math.max(0, f.bi - 1); if (k === 'ArrowRight') f.bc = Math.min(n - 1, f.bc + 1); if (k === 'ArrowLeft') f.bc = Math.max(0, f.bc - 1); renderCorpo(); return; } S.faixa = null; }
   if (k === 'ArrowDown') { e.preventDefault(); mover(1, 0); }
   else if (k === 'ArrowUp') { e.preventDefault(); mover(-1, 0); }
   else if (k === 'ArrowRight' || (k === 'Tab' && !e.shiftKey)) { e.preventDefault(); mover(0, 1); }
@@ -1415,7 +1478,9 @@ document.addEventListener('keydown', e => {
   else if (k === 'PageDown') { e.preventDefault(); mover(Math.floor($('#gridWrap').clientHeight / ROW_H) - 2, 0); }
   else if (k === 'PageUp') { e.preventDefault(); mover(-(Math.floor($('#gridWrap').clientHeight / ROW_H) - 2), 0); }
   else if (k === 'Enter' || k === 'F2' || (e.altKey && k === 'ArrowDown')) { e.preventDefault(); iniciarEdicao(); }
+  else if ((k === 'Delete' || k === 'Backspace') && faixaRet()) { e.preventDefault(); colarNasCelulas('', true); }
   else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); const r = ativoReg(); if (r && S.ativo.col !== 'STATUS') salvar(r, S.ativo.col, ''); }
+  else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'c' && faixaRet()) { const fx = faixaRet(); if (navigator.clipboard) navigator.clipboard.writeText(textoFaixa(fx)).then(() => toast((fx.i1 - fx.i0 + 1) * (fx.c1 - fx.c0 + 1) + ' célula(s) copiada(s).', 'ok', 1500)).catch(() => {}); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'c') { const r = ativoReg(); if (r && navigator.clipboard) navigator.clipboard.writeText(valorDe(r, S.ativo.col)).then(() => toast('Copiado.', 'ok', 1200)).catch(() => {}); }
   else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); const col = colAtual().find(c => c.k === S.ativo.col); if (col.lista) abrirLista(); else iniciarEdicao(k); }
 });
@@ -1442,11 +1507,14 @@ function importarColagem(txt) {
   if (S.aba === 'PREV') colagemPreventivo(txt, S.assunto);
   else previaColar(txt, 'EMISSAO');
 }
-function colarNasCelulas(txt) {
+function colarNasCelulas(txt, apagar) {
   const linhas = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t'));
-  const cols = colAtual(), c0 = cols.findIndex(c => c.k === S.ativo.col), i0 = S.ativo.i;
+  const cols = colAtual(), fx = faixaRet();
+  let c0 = cols.findIndex(c => c.k === S.ativo.col), i0 = S.ativo.i;
+  if (fx) { c0 = fx.c0; i0 = fx.i0; }
   if (c0 < 0) return;
   const unico = linhas.length === 1 && linhas[0].length === 1;
+  const preencherFaixa = fx && (unico || apagar);
   const alvosSel = unico && S.sel.size > 1 && S.sel.has(S.ordem[i0].ID) ? S.ordem.filter(x => S.sel.has(x.ID)) : null;
   const mud = [], ignor = [];
   const normOp = (r, col, v) => {
@@ -1465,21 +1533,23 @@ function colarNasCelulas(txt) {
     if (bruto(r, col.k) === val) return;
     mud.push({ r: r, k: col.k, v: val, t: col.t });
   };
-  if (alvosSel) alvosSel.forEach(r => avaliar(r, cols[c0], linhas[0][0]));
+  if (preencherFaixa) { for (let i = fx.i0; i <= fx.i1; i++) for (let c = fx.c0; c <= fx.c1; c++) { if (apagar && cols[c].k === 'STATUS') continue; avaliar(S.ordem[i], cols[c], apagar ? '' : linhas[0][0]); } }
+  else if (alvosSel) alvosSel.forEach(r => avaliar(r, cols[c0], linhas[0][0]));
   else linhas.forEach((l, a) => l.forEach((v, b) => avaliar(S.ordem[i0 + a], cols[c0 + b], v)));
-  const sobra = alvosSel ? 0 : Math.max(0, i0 + linhas.length - S.ordem.length);
+  const sobra = alvosSel || preencherFaixa ? 0 : Math.max(0, i0 + linhas.length - S.ordem.length);
   const aplicar = () => {
     mud.forEach(x => { if (x.k === 'TRATATIVA' && x.v === 'RETORNO') salvar(x.r, x.k, x.v, x.r.RETORNO || ''); else salvar(x.r, x.k, x.v); });
     if (mud.length) toast(mud.length + ' célula(s) atualizada(s).' + (ignor.length ? ' ' + ignor.length + ' ignorada(s).' : ''), ignor.length ? 'aviso' : 'ok', 5000);
   };
   if (!mud.length && !sobra) { toast(ignor.length ? 'Nada foi colado: ' + ignor[0] + '.' : 'Os valores colados já estão iguais nas células.', 'aviso', 6000); return; }
-  if (mud.length === 1 && !ignor.length && !sobra) { aplicar(); return; }
+  if (mud.length === 1 && !ignor.length && !sobra && !apagar) { aplicar(); return; }
   const tab = '<div class="rolar" style="max-height:240px"><table class="tb"><tr><th>Linha</th><th>Coluna</th><th>Valor atual</th><th>Novo valor</th></tr>' +
     mud.slice(0, 200).map(x => '<tr><td>' + esc(x.r.NSAC || x.r.CPF) + '</td><td>' + esc(x.t) + '</td><td>' + esc(bruto(x.r, x.k) || '—') + '</td><td><b>' + esc(x.v || '(em branco)') + '</b></td></tr>').join('') + '</table></div>';
-  modal('Colar nas células', '<p class="obs">Você colou <b>' + linhas.length + '</b> linha(s) a partir da célula selecionada. <b>' + mud.length + '</b> célula(s) serão alteradas.' +
+  modal(apagar ? 'Apagar células' : 'Colar nas células', '<p class="obs">' + (apagar ? 'Apagar o conteúdo das células selecionadas.' : preencherFaixa ? 'O valor colado será repetido em todas as células selecionadas.' : 'Você colou <b>' + linhas.length + '</b> linha(s) a partir da célula selecionada.') + ' <b>' + mud.length + '</b> célula(s) serão alteradas.' +
     (ignor.length ? ' ' + ignor.length + ' valor(es) serão ignorados (ex.: ' + esc(ignor[0]) + ').' : '') +
     (sobra ? ' <b>' + sobra + '</b> linha(s) passam do fim da planilha e não serão coladas; para incluir processos novos, use "Importar como novos".' : '') + '</p>' + (mud.length ? tab : ''),
-    [{ t: 'Cancelar' }, { t: 'Importar como novos', f: async () => { setTimeout(() => importarColagem(txt), 0); } }, { t: mud.length ? 'Colar nas células (' + mud.length + ')' : 'OK', pri: true, f: async () => aplicar() }], 760);
+    (apagar ? [{ t: 'Cancelar' }, { t: 'Apagar (' + mud.length + ')', pri: true, f: async () => aplicar() }] :
+    [{ t: 'Cancelar' }, { t: 'Importar como novos', f: async () => { setTimeout(() => importarColagem(txt), 0); } }, { t: mud.length ? 'Colar nas células (' + mud.length + ')' : 'OK', pri: true, f: async () => aplicar() }]), 760);
 }
 
 function abrirFiltro(col, btn) {
@@ -1729,6 +1799,49 @@ setInterval(() => {
   const i = linhaNoPonto(a.y);
   if (i != null) aplicarArraste(i);
 }, 60);
+function faixaRet() {
+  const f = S.faixa;
+  if (!f || !isAdmin()) return null;
+  const r = { i0: Math.min(f.ai, f.bi), i1: Math.max(f.ai, f.bi), c0: Math.min(f.ac, f.bc), c1: Math.max(f.ac, f.bc) };
+  return (r.i0 === r.i1 && r.c0 === r.c1) ? null : r;
+}
+function celulaNoPonto(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const td = el && el.closest('#grid tbody td.c');
+  if (!td || !td.parentNode.dataset.i) return null;
+  return { i: Number(td.parentNode.dataset.i), c: colAtual().findIndex(c => c.k === td.dataset.col) };
+}
+document.addEventListener('mousemove', e => {
+  const a = S.faixaArr;
+  if (!a) return;
+  if (!(e.buttons & 1)) { S.faixaArr = null; return; }
+  a.x = e.clientX; a.y = e.clientY;
+  const p = celulaNoPonto(e.clientX, e.clientY);
+  if (!p || (p.i === S.faixa.bi && p.c === S.faixa.bc)) return;
+  a.moveu = true; S.faixa.bi = p.i; S.faixa.bc = p.c;
+  fecharLista(); renderCorpo(); renderStatus();
+});
+document.addEventListener('mouseup', () => {
+  const a = S.faixaArr;
+  S.faixaArr = null;
+  if (a && !a.moveu && a.lista && S.ativo && S.ativo.i === a.i && S.ativo.col === a.k && !$('#lista')) abrirLista();
+});
+setInterval(() => {
+  const a = S.faixaArr;
+  if (!a || a.y == null) return;
+  const w = $('#gridWrap'), rc = w.getBoundingClientRect();
+  let d = 0;
+  if (a.y > rc.bottom - 24) d = ROW_H; else if (a.y < rc.top + 50) d = -ROW_H;
+  if (!d) return;
+  w.scrollTop += d; renderCorpo();
+  const p = celulaNoPonto(Math.min(Math.max(a.x, rc.left + 70), rc.right - 10), Math.max(rc.top + 40, Math.min(a.y, rc.bottom - 6)));
+  if (p) { a.moveu = true; S.faixa.bi = p.i; S.faixa.bc = p.c; renderCorpo(); }
+}, 60);
+function textoFaixa(fx) {
+  const cols = colAtual(), out = [];
+  for (let i = fx.i0; i <= fx.i1; i++) { const r = S.ordem[i]; if (!r) continue; const l = []; for (let c = fx.c0; c <= fx.c1; c++) l.push(valorDe(r, cols[c].k)); out.push(l.join('\t')); }
+  return out.join('\n');
+}
 function marcarCabecalhoSel() {
   const c = $('#ckTodos');
   if (!c) return;
@@ -1821,6 +1934,9 @@ async function moverLote(alvos, aba, assunto) {
 
 function renderStatus() {
   renderSelBar();
+  const fxr = faixaRet(), bf = $('#faixaInfo');
+  if (bf) bf.remove();
+  if (fxr) { const d = document.createElement('div'); d.id = 'faixaInfo'; d.className = 'faixa-info'; d.innerHTML = '<b>' + ((fxr.i1 - fxr.i0 + 1) * (fxr.c1 - fxr.c0 + 1)) + '</b> célula(s) · Ctrl+C copia · Ctrl+V cola · Delete apaga · Esc cancela'; document.body.appendChild(d); }
   if (!S.user) return;
   let h = '';
   if (S.view === 'grid') {
@@ -1836,7 +1952,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.5</span>';
+  h += '<span class="ver">versão 4.6</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
