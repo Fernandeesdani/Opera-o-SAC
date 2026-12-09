@@ -292,6 +292,23 @@ button{cursor:pointer}
 @keyframes anIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .alerta-novos .an-novo{display:inline-block;margin-right:8px;padding:2px 7px;border-radius:5px;background:#1F8F4E;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.8px;vertical-align:2px}
 .alerta-novos .an-hora{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--sub)}
+#bSino{position:relative;width:38px;padding:0;font-size:15px}
+#bSino.tem{border-color:#F2B84B;background:#FFF8E6}
+#bSino .mn{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:#C62828;color:#fff;font-size:11px;font-weight:700}
+.painel-sino{position:fixed;z-index:80;width:360px;max-height:70vh;display:flex;flex-direction:column;background:#fff;border:1px solid #D5DEE9;border-radius:12px;box-shadow:0 16px 36px rgba(10,25,45,.25);overflow:hidden}
+.ps-cab{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #E4EAF1}
+.ps-cab b{color:var(--marinho);font-size:14px}
+.ps-novas{font-size:12px;color:#C62828;font-weight:600}
+.ps-ok{font-size:12px;color:#1F8F4E;font-weight:600}
+.ps-limpar{margin-left:auto;border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;text-decoration:underline}
+.ps-lista{overflow:auto}
+.ps-it{padding:10px 14px;border-bottom:1px solid #EEF2F7;border-left:4px solid #1F8F4E}
+.ps-it.par{border-left-color:#E0A21B}
+.ps-it:not(.nova){opacity:.72}
+.ps-t{font-weight:700;font-size:13px;color:var(--txt)}
+.ps-t .an-novo{display:inline-block;font-size:9.5px;padding:1px 6px;margin-right:6px;border-radius:5px;background:#1F8F4E;color:#fff;font-weight:800;letter-spacing:.6px;vertical-align:1px}
+.ps-c{font-size:12px;color:var(--sub);margin-top:2px}
+.ps-h{font-size:11px;color:#9AA6B4;margin-top:3px}
 .alerta-parados{border-left-color:#E0A21B;bottom:auto;top:76px}
 .alerta-novos .an-x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;color:#8A95A3;cursor:pointer}
 .alerta-novos .an-tit{font-weight:700;color:var(--marinho);font-size:14px;margin-bottom:6px}
@@ -582,6 +599,7 @@ body{background:#F4F6FA}
       <div class="ferr">
         <button class="meus aviso-btn" id="bAvisos" hidden title="Receber aviso no computador quando chegarem processos novos">🔔 Ativar avisos</button>
         <button class="meus" id="bMeus">Meus atendimentos</button>
+        <button class="meus sino" id="bSino" hidden title="Notificações">🔔</button>
         <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
         <span class="data" id="hojeTxt"></span>
       </div>
@@ -782,7 +800,9 @@ function mesclar(arr) {
   S.reg.push(o); S.porId[o.ID] = o;
   return o;
 }
-function naVista(o) { if (S.aba === 'PARADOS') return !o.ARQ && !o.EXCL && !!o.SERVIDOR && !o.TRATATIVA && !!(S.paradosMin && S.paradosMin[o.ID] != null); if (S.aba === 'MEUS') return !o.ARQ && !o.EXCL && !!S.user && o.SERVIDOR === S.user.nome; return !o.ARQ && !o.EXCL && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
+function ocultoParaMim(o) { return !isAdmin() && !!S.user && !!o.SERVIDOR && o.SERVIDOR !== S.user.nome; }
+const vazio = r => !r.SERVIDOR && !r.TRATATIVA && !r.ARQ && !r.EXCL && !concluido(r);
+function naVista(o) { if (ocultoParaMim(o) && S.aba !== 'MEUS') return false; if (S.aba === 'PARADOS') return !o.ARQ && !o.EXCL && !!o.SERVIDOR && !o.TRATATIVA && !!(S.paradosMin && S.paradosMin[o.ID] != null); if (S.aba === 'MEUS') return !o.ARQ && !o.EXCL && !!S.user && o.SERVIDOR === S.user.nome; return !o.ARQ && !o.EXCL && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
 function aplicarRemoto(lista) {
   if (!S.user) return;
   let novos = 0, entrou = 0;
@@ -807,6 +827,7 @@ function montarBotaoAvisos() {
   b.hidden = !S.user || isAdmin() || !temNotif() || Notification.permission === 'granted';
   if (temNotif() && Notification.permission === 'denied') b.textContent = '🔕 Avisos bloqueados';
 }
+$('#bSino').addEventListener('click', () => { if ($('#painelSino')) $('#painelSino').remove(); else abrirSino(); });
 $('#bAvisos').addEventListener('click', async () => {
   if (!temNotif()) return;
   if (Notification.permission === 'denied') { toast('Os avisos foram bloqueados neste navegador. Clique no cadeado ao lado do endereço do site e permita "Notificações".', 'aviso', 9000); return; }
@@ -831,36 +852,82 @@ function notificarSistema() {
   } catch (e) { }
 }
 window.addEventListener('focus', () => { if (/^\(\d+\) /.test(document.title)) document.title = document.title.replace(/^\(\d+\) /, ''); });
+function lsLer(k, pad) { try { const v = localStorage.getItem(k); return v == null ? pad : JSON.parse(v); } catch (e) { return pad; } }
+function lsGravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+const chaveLS = n => 'osac_' + n + '_' + (S.user ? S.user.usuario : '');
 function agoraSP() {
   const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
   return p.year + '-' + p.month + '-' + p.day + ' ' + (p.hour === '24' ? '00' : p.hour) + ':' + p.minute + ':' + p.second;
 }
 function verificarMeusParados() {
   if (!S.user || isAdmin() || !S.iniciado) return;
-  const t = x => Date.parse(String(x || '').replace(' ', 'T') + 'Z');
-  const ag = t(agoraSP()), lim = S.minParado || 30;
-  S.paradoAvisado = S.paradoAvisado || {};
-  const meus = S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.TRATATIVA && !r.EXCL && !r.ARQ && r.ATRIB_EM);
-  const atuais = new Set(meus.map(r => r.ID + '|' + r.ATRIB_EM));
-  Object.keys(S.paradoAvisado).forEach(k => { if (!atuais.has(k)) delete S.paradoAvisado[k]; });
-  const novos = meus.filter(r => { const m = (ag - t(r.ATRIB_EM)) / 60000; return m >= lim && !S.paradoAvisado[r.ID + '|' + r.ATRIB_EM]; });
-  if (!novos.length) return;
-  novos.forEach(r => { S.paradoAvisado[r.ID + '|' + r.ATRIB_EM] = 1; });
-  const todos = meus.filter(r => (ag - t(r.ATRIB_EM)) / 60000 >= lim);
-  const lst = todos.slice(0, 6).map(r => r.NSAC || valorDe(r, 'CPF'));
+  const lim = S.minParado || 30;
+  const sp = x => { const v = Date.parse(String(x || '').replace(' ', 'T') + '-03:00'); return isNaN(v) ? 0 : v; };
+  const abertos = S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.TRATATIVA && !r.EXCL && !r.ARQ);
+  const el0 = $('#alertaParados');
+  if (!abertos.length) { S.ocioso = null; if (el0) el0.hidden = true; return; }
+  const inicioTrabalho = Math.min.apply(null, abertos.map(r => sp(r.ATRIB_EM) || Date.now()));
+  const ini = Math.max(S.ultTrat || lsLer(chaveLS('ut'), 0) || 0, inicioTrabalho, S.inicioSessao || 0);
+  const min = Math.floor((Date.now() - ini) / 60000);
+  if (!S.ocioso || S.ocioso.ini !== ini) S.ocioso = { ini: ini, nivel: 0 };
+  if (min < lim) { if (el0) el0.hidden = true; return; }
+  const nivel = Math.floor(min / lim);
+  if (nivel <= S.ocioso.nivel) return;
+  S.ocioso.nivel = nivel;
+  const tit = '⏱ Você está há ' + fmtDur(min) + ' sem registrar tratativa';
+  const corpo = abertos.length + ' processo(s) no seu nome aguardando tratativa.';
   let el = $('#alertaParados');
   if (!el) { el = document.createElement('div'); el.id = 'alertaParados'; el.className = 'alerta-novos alerta-parados'; document.body.appendChild(el); el.addEventListener('click', e => { if (e.target.closest('.an-x')) el.hidden = true; }); }
-  el.innerHTML = '<button class="an-x" title="Fechar">×</button><div class="an-tit"><span class="an-sino">⏱</span>' + todos.length + ' processo(s) parado(s) no seu nome</div>' +
-    '<div class="an-lst"><div><span>Sem tratativa há mais de ' + lim + ' min</span></div>' + lst.map(x => '<div><span>' + esc(x) + '</span></div>').join('') + (todos.length > lst.length ? '<div><span>… e mais ' + (todos.length - lst.length) + '</span></div>' : '') + '</div>';
+  el.innerHTML = '<button class="an-x" title="Fechar">×</button><div class="an-tit"><span class="an-sino">⏱</span>Há ' + fmtDur(min) + ' sem tratativa</div><div class="an-lst"><div><span>' + esc(corpo) + '</span></div><div><span>O aviso aparece quando passam ' + lim + ' min sem nenhuma tratativa registrada.</span></div></div>';
   el.hidden = false;
+  registrarNotif('parado', tit, corpo);
   if (temNotif() && Notification.permission === 'granted') {
-    try { const n = new Notification('⏱ ' + todos.length + ' processo(s) parado(s) no seu nome · Operação SAC', { body: 'Sem tratativa há mais de ' + lim + ' minutos:\n' + lst.join('\n') + (todos.length > lst.length ? '\n… e mais ' + (todos.length - lst.length) : ''), icon: $('#favLogo') ? $('#favLogo').href : undefined, tag: 'parados-servidor', renotify: true, requireInteraction: true }); n.onclick = () => n.close(); } catch (e) { }
+    try { const n = new Notification(tit + ' · Operação SAC', { body: corpo, icon: $('#favLogo') ? $('#favLogo').href : undefined, tag: 'parados-servidor', renotify: true, requireInteraction: true }); n.onclick = () => n.close(); } catch (e) { }
   }
 }
 setInterval(verificarMeusParados, 60000);
+function registrarNotif(tipo, titulo, corpo, lote) {
+  if (!S.user || isAdmin()) return;
+  const k = chaveLS('notifs');
+  let l = lsLer(k, []);
+  const hora = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const ex = lote ? l.find(x => x.lote === lote) : null;
+  if (ex) { ex.t = titulo; ex.c = corpo; ex.h = hora; ex.lida = false; }
+  else l.unshift({ tipo: tipo, t: titulo, c: corpo, h: hora, lida: false, lote: lote || '' });
+  l = l.slice(0, 60);
+  lsGravar(k, l);
+  montarSino();
+}
+function montarSino() {
+  const b = $('#bSino');
+  if (!b) return;
+  b.hidden = !S.user || isAdmin();
+  const n = lsLer(chaveLS('notifs'), []).filter(x => !x.lida).length;
+  b.innerHTML = '🔔' + (n ? '<span class="mn">' + n + '</span>' : '');
+  b.title = n ? n + ' notificação(ões) não lida(s)' : 'Notificações · tudo em dia';
+  b.classList.toggle('tem', !!n);
+}
+function abrirSino() {
+  document.querySelectorAll('#painelSino').forEach(x => x.remove());
+  const k = chaveLS('notifs'), l = lsLer(k, []);
+  const naoLidas = l.filter(x => !x.lida).length;
+  const el = document.createElement('div');
+  el.id = 'painelSino'; el.className = 'painel-sino';
+  el.innerHTML = '<div class="ps-cab"><b>Notificações</b><span class="' + (naoLidas ? 'ps-novas' : 'ps-ok') + '">' + (naoLidas ? naoLidas + ' nova(s)' : '✓ Tudo em dia') + '</span>' + (l.length ? '<button class="ps-limpar">Limpar</button>' : '') + '</div>' +
+    (l.length ? '<div class="ps-lista">' + l.map(x => '<div class="ps-it' + (x.lida ? '' : ' nova') + (x.tipo === 'parado' ? ' par' : '') + '"><div class="ps-t">' + (x.lida ? '' : '<span class="an-novo">NOVO</span>') + esc(x.t) + '</div><div class="ps-c">' + esc(x.c).replace(/\n/g, '<br>') + '</div><div class="ps-h">' + esc(x.h) + '</div></div>').join('') + '</div>'
+      : '<p class="obs" style="padding:18px;margin:0;text-align:center">Nenhuma notificação por enquanto.</p>');
+  document.body.appendChild(el);
+  const rc = $('#bSino').getBoundingClientRect();
+  el.style.top = (rc.bottom + 8) + 'px';
+  el.style.right = Math.max(10, window.innerWidth - rc.right) + 'px';
+  l.forEach(x => { x.lida = true; }); lsGravar(k, l); montarSino();
+  const lp = el.querySelector('.ps-limpar');
+  if (lp) lp.onclick = () => { lsGravar(k, []); el.remove(); montarSino(); };
+  setTimeout(() => document.addEventListener('mousedown', function f(e) { if (!e.target.closest('#painelSino') && !e.target.closest('#bSino')) { el.remove(); document.removeEventListener('mousedown', f); } }), 0);
+}
 function avisarNovos(lista) {
   if (!S.user || isAdmin() || !S.iniciado) return;
-  if (Date.now() - (S.ultNovo || 0) > 4000) S.novosPend = {};
+  if (Date.now() - (S.ultNovo || 0) > 4000) { S.novosPend = {}; S.loteNotif = 'n' + Date.now(); }
   S.ultNovo = Date.now();
   S.novosPend = S.novosPend || {};
   lista.forEach(o => { if (!o || o.ARQ || o.EXCL) return; const k = o.ABA === 'PREV' ? 'PREV|' + (assuntoDe(o) || '') : o.ABA; S.novosPend[k] = (S.novosPend[k] || 0) + 1; });
@@ -879,6 +946,7 @@ function mostrarAlertaNovos() {
   const hh = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
   el.innerHTML = '<button class="an-x" title="Fechar">×</button><div class="an-tit"><span class="an-novo">NOVO</span><span class="an-sino">🔔</span>' + tot + ' processo(s) novo(s)<span class="an-hora">recebido às ' + hh + '</span></div>' +
     '<div class="an-lst">' + ks.map(k => '<div><span>' + esc(nome(k)) + '</span><b>' + p[k] + '</b></div>').join('') + '</div>';
+  registrarNotif('novo', tot + ' processo(s) novo(s)', ks.map(k => nome(k) + ': ' + p[k]).join('\n'), S.loteNotif);
   el.classList.remove('saindo'); el.hidden = false;
   el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
   el.onclick = e => {
@@ -913,7 +981,8 @@ async function iniciar() {
     aplicarNomeExtra();
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
     S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30;
-    montarBotaoAvisos();
+    S.inicioSessao = Date.now(); S.ultTrat = lsLer(chaveLS('ut'), 0); S.ocioso = null;
+    montarBotaoAvisos(); montarSino();
     setTimeout(verificarMeusParados, 4000);
     if (isAdmin()) setTimeout(() => carregarParados(false), 1500);
     window.BACK.assinar(aplicarRemoto);
@@ -933,8 +1002,8 @@ const COLS = {
   NSACM: { k: 'NSAC', t: 'Nº DO SAC', w: 128 },
   PLAN: { k: 'PLANILHA', t: 'PLANILHA', w: 300, ro: true },
   SERVP: { k: 'SERVIDOR', t: 'SERVIDOR', w: 170, lista: true },
-  PARADO: { k: 'PARADO', t: 'PARADO HÁ', w: 120, ro: true },
-  DESDE: { k: 'DESDE', t: 'NO NOME DESDE', w: 150, ro: true },
+  PARADO: { k: 'PARADO', t: 'SEM TRATATIVA HÁ', w: 150, ro: true },
+  DESDE: { k: 'DESDE', t: 'CONTANDO DESDE', w: 150, ro: true },
   SERV: { k: 'SERVIDOR', t: 'SERVIDOR', w: 122, lista: true },
   TRAT: { k: 'TRATATIVA', t: 'TRATATIVA', w: 250, lista: true, esq: true },
   TRATP: { k: 'TRATATIVA', t: 'TRATATIVA', w: 220, lista: true, esq: true },
@@ -1061,14 +1130,15 @@ function abaVisivel(a) { return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
 function montarAbas() {
   aplicarNomeExtra();
   const cont = {};
-  S.reg.forEach(r => { if (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
+  const adm = isAdmin();
+  S.reg.forEach(r => { if (adm ? (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) : vazio(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
   $('#abas').innerHTML = S.abas.filter(abaVisivel).map(a => {
     const extra = a.id === 'DSIM', vazia = extra && !S.nomeExtra;
     const ativa = S.view === 'grid' && S.aba === a.id, n = cont[a.id] || 0;
     return '<button class="aba aba-t' + (vazia ? ' aba-vazia' : '') + (ativa ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (vazia ? 'Aba extra para emergências (sem nome)' : esc(a.nome) + ' · ' + n + ' sem tratativa') + '">' +
       '<span class="at-ico">' + ico(a.id, ativa ? '#fff' : a.cor) + '</span>' +
       '<span class="at-txt"><span class="at-nome">' + (vazia ? '<i>sem nome</i>' : esc(a.nome)) + '</span>' +
-      '<span class="at-sub">' + (n ? '<b>' + n + '</b> sem tratativa' : 'tudo tratado') + '</span></span>' +
+      '<span class="at-sub">' + (adm ? (n ? '<b>' + n + '</b> sem tratativa' : 'tudo tratado') : (n ? '<b>' + n + '</b> ' + (n === 1 ? 'vazio' : 'vazios') : 'nenhum vazio')) + '</span></span>' +
       (extra && isAdmin() ? '<span class="aba-ed" data-renomear="1" title="Editar o nome desta aba">✎</span>' : '') + '</button>';
   }).join('');
 }
@@ -1119,9 +1189,10 @@ function atualizarTudo(cabecalho) {
 function renderInfoParados() {
   const lista = S.reg.filter(naVista), por = {};
   lista.forEach(r => { por[r.SERVIDOR] = (por[r.SERVIDOR] || 0) + 1; });
-  $('#subabas').innerHTML = '<div class="meus-info"><b>⏱ Processos parados</b><span>No nome de um servidor há mais de ' + (S.minParado || 30) + ' min sem tratativa. Para redistribuir, clique na coluna <b>SERVIDOR</b> ou marque vários e use <b>Servidor ▾</b>.</span>' +
-    '<span class="par-resumo" style="margin:0">' + Object.keys(por).sort((a, b) => por[b] - por[a]).map(n => '<span><b>' + por[n] + '</b> ' + esc(n) + '</span>').join('') + '</span>' +
-    '<span class="mi-n"><b>' + lista.length + '</b> parado(s)</span><button class="btn btn-sm" id="bAtuParV">Atualizar</button><button class="btn btn-sm" id="bVoltarPar">Voltar às planilhas</button></div>';
+  const fm = m => m >= 60 ? Math.floor(m / 60) + 'h ' + ('0' + (m % 60)).slice(-2) + 'min' : m + ' min';
+  $('#subabas').innerHTML = '<div class="meus-info"><b>⏱ Servidores sem operar a tratativa</b><span>Ninguém registrou tratativa há mais de ' + (S.minParado || 30) + ' min. Abaixo estão os processos que estão com eles. Para redistribuir, clique na coluna <b>SERVIDOR</b> ou marque vários e use <b>Servidor ▾</b>.</span>' +
+    '<span class="par-resumo" style="margin:0">' + (S.paradosServ || []).map(x => '<span><b>' + esc(x[0]) + '</b> · ' + fm(x[1]) + ' · ' + x[2] + ' proc.</span>').join('') + '</span>' +
+    '<span class="mi-n"><b>' + lista.length + '</b> processo(s)</span><button class="btn btn-sm" id="bAtuParV">Atualizar</button><button class="btn btn-sm" id="bVoltarPar">Voltar às planilhas</button></div>';
   $('#bAtuParV').onclick = () => carregarParados(true);
   $('#bVoltarPar').onclick = () => abrirAba(S.abaAntes && S.abaAntes !== 'PARADOS' && S.abaAntes !== 'MEUS' ? S.abaAntes : 'HAB1');
 }
@@ -1135,13 +1206,14 @@ function renderInfoMeus() {
 function renderSubabas() {
   const prev = S.reg.filter(r => r.ABA === 'PREV' && !r.ARQ && !r.EXCL);
   const pend = {};
-  prev.forEach(r => { if (!concluido(r)) { const a = assuntoDe(r); pend[a] = (pend[a] || 0) + 1; } });
+  const admP = isAdmin();
+  prev.forEach(r => { if (admP ? !concluido(r) : vazio(r)) { const a = assuntoDe(r); pend[a] = (pend[a] || 0) + 1; } });
   const np = pend[S.a164com] || 0;
   const card = (a, cod, nome, prio) => {
     const n = pend[a] || 0;
     return '<button class="sub sc' + (a === S.assunto ? ' on' : '') + (prio ? ' prio' + (n ? ' tem' : '') : '') + (n ? '' : ' zero') + '" data-as="' + esc(a) + '" title="' + esc(nome) + ' · ' + n + ' pendente(s)">' +
       '<span class="sc-nome">' + esc(nome) + '</span>' +
-      '<span class="sc-pe"><b class="sc-n">' + n + '</b> ' + (n ? (n === 1 ? 'pendente' : 'pendentes') : 'nada pendente') + (prio ? '<span class="sc-prio">prioridade</span>' : '') + '</span></button>';
+      '<span class="sc-pe"><b class="sc-n">' + n + '</b> ' + (admP ? (n ? (n === 1 ? 'pendente' : 'pendentes') : 'nada pendente') : (n ? (n === 1 ? 'vazio' : 'vazios') : 'nenhum vazio')) + (prio ? '<span class="sc-prio">prioridade</span>' : '') + '</span></button>';
   };
   let cards = S.assuntos.map(a => card(a, '', a, a === S.a164com)).join('');
   if (prev.some(r => !assuntoDe(r))) cards += card('', '?', 'Sem assunto', false);
@@ -1188,7 +1260,7 @@ function renderCorpo() {
   if (!total) {
     const temAlgum = linhasVista().length;
     tb.innerHTML = '<tr><td class="rn"></td><td colspan="' + cols.length + '" class="vazio">' +
-      (temAlgum ? 'Nenhum registro corresponde aos filtros selecionados.' : S.aba === 'PARADOS' ? 'Nenhum processo parado há mais de ' + (S.minParado || 30) + ' minutos. 👍' : S.aba === 'MEUS' ? 'Nenhum processo no seu nome. Escolha processos numa planilha e use "Atribuir a mim".' : (isAdmin() ? 'Nenhum atendimento nesta planilha. ' + (S.aba === 'PREV' ? 'Cole os registros aqui com Ctrl+V.' : 'Copie a extração e clique em COLAR.') : 'Nenhum atendimento nesta planilha no momento.')) + '</td></tr>';
+      (temAlgum ? 'Nenhum registro corresponde aos filtros selecionados.' : S.aba === 'PARADOS' ? 'Todos os servidores registraram tratativa nos últimos ' + (S.minParado || 30) + ' minutos. 👍' : S.aba === 'MEUS' ? 'Nenhum processo no seu nome. Escolha processos numa planilha e use "Atribuir a mim".' : (isAdmin() ? 'Nenhum atendimento nesta planilha. ' + (S.aba === 'PREV' ? 'Cole os registros aqui com Ctrl+V.' : 'Copie a extração e clique em COLAR.') : 'Nenhum atendimento nesta planilha no momento.')) + '</td></tr>';
     return;
   }
   const vis = Math.ceil((wrap.clientHeight || 600) / ROW_H) + 20;
@@ -1493,6 +1565,7 @@ async function salvar(r, campo, valor, retorno, semDesfazer) {
   try {
     const res = await chamar('salvarCelula', { id: r.ID, campo: campo, valor: valor, anterior: campo === 'STATUS' && !copia.STATUS ? '' : anterior, retorno: retorno });
     mesclar(res.registro);
+    if (campo === 'TRATATIVA' && valor && !isAdmin() && !res.conflito) { lsGravar(chaveLS('ut'), Date.now()); S.ultTrat = Date.now(); verificarMeusParados(); }
     if (res.conflito) toast(res.msg, 'aviso', 8000);
     else if (!semDesfazer) { S.desfazer.push({ id: r.ID, campo: campo, de: anterior, para: valor, ret: campo === 'TRATATIVA' ? anteriorRet : undefined }); if (S.desfazer.length > 30) S.desfazer.shift(); }
     S.pendentes--;
@@ -1710,7 +1783,7 @@ function buscaOkCom(r, b) { return normTxt(r.NSAC).indexOf(b) >= 0 || String(r.C
 function resultadosBusca() {
   const b = normTxt(S.busca).replace(/[.\-\s]/g, '');
   if (b.length < 3) return [];
-  return S.reg.filter(r => buscaOkCom(r, b)).slice(0, 12);
+  return S.reg.filter(r => buscaOkCom(r, b) && !ocultoParaMim(r)).slice(0, 12);
 }
 function mostrarResultados() {
   const box = $('#resBusca');
@@ -2018,7 +2091,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.0</span>';
+  h += '<span class="ver">versão 5.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2397,13 +2470,13 @@ async function carregarParados(render) {
   if (!isAdmin()) return;
   try {
     const r = await chamar('parados');
-    S.parados = r.lista; S.minParado = r.limite; S.paradosN = r.lista.filter(x => S.porId[x[0]]).length;
+    S.parados = r.lista; S.minParado = r.limite; S.paradosServ = r.servidores || []; S.paradosN = S.paradosServ.length;
     S.paradosMin = {}; S.paradosDesde = {};
     r.lista.forEach(x => { S.paradosMin[x[0]] = x[2]; S.paradosDesde[x[0]] = x[3]; });
     if (S.view === 'grid' && S.aba === 'PARADOS') { refiltrar(); atualizarTudo(false); }
   } catch (e) { if (render && $('#parBox')) $('#parBox').innerHTML = '<p class="obs">' + esc(e.message) + '</p>'; return; }
   const b = $('#bParados');
-  if (b) { b.hidden = !S.paradosN; b.innerHTML = '⏱ ' + S.paradosN + ' parado' + (S.paradosN === 1 ? '' : 's') + ' há +' + S.minParado + ' min'; }
+  if (b) { b.hidden = !S.paradosN; b.innerHTML = '⏱ ' + S.paradosN + ' servidor' + (S.paradosN === 1 ? '' : 'es') + ' sem tratativa há +' + S.minParado + ' min'; }
   if ($('#parBox')) renderParados();
 }
 function renderParados() {
@@ -2413,13 +2486,13 @@ function renderParados() {
   const por = {}; lista.forEach(x => { por[x[1]] = (por[x[1]] || 0) + 1; });
   const fmtMin = m => m >= 60 ? Math.floor(m / 60) + 'h ' + ('0' + (m % 60)).slice(-2) + 'min' : m + ' min';
   const onde = r => nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '');
-  let h = '<div class="lin" style="margin:0 0 10px;flex-wrap:wrap;gap:10px"><span class="obs" style="margin:0">Mostra os processos que estão no nome de um servidor há mais de</span>' +
-    '<input type="number" id="minPar" min="5" max="1440" value="' + S.minParado + '" style="width:70px"><span class="obs" style="margin:0">minutos sem tratativa.</span><button class="btn btn-sm" id="bMinPar">Salvar tempo</button>' +
+  let h = '<div class="lin" style="margin:0 0 10px;flex-wrap:wrap;gap:10px"><span class="obs" style="margin:0">Avisa quando um servidor com processos no nome fica sem registrar nenhuma tratativa por mais de</span>' +
+    '<input type="number" id="minPar" min="5" max="1440" value="' + S.minParado + '" style="width:70px"><span class="obs" style="margin:0">minutos (o servidor também recebe o aviso).</span><button class="btn btn-sm" id="bMinPar">Salvar tempo</button>' +
     '<span style="flex:1"></span><button class="btn-pri" id="bAbrirParV">Abrir lista para redistribuir</button><button class="btn btn-sm" id="bAtuPar">Atualizar</button>' + (lista.length ? '<button class="btn btn-sm" id="bLibTodos">Liberar todos (' + lista.length + ')</button>' : '') + '</div>';
-  if (!lista.length) h += '<p class="obs">Nenhum processo parado há mais de ' + S.minParado + ' minutos. 👍</p>';
+  if (!lista.length) h += '<p class="obs">Todos os servidores com processos registraram tratativa nos últimos ' + S.minParado + ' minutos. 👍</p>';
   else {
-    h += '<div class="par-resumo">' + Object.keys(por).sort((a, b) => por[b] - por[a]).map(n => '<span><b>' + por[n] + '</b> ' + esc(n) + '</span>').join('') + '</div>' +
-      '<div class="rolar" style="max-height:58vh"><table class="tb"><tr><th>Servidor</th><th>Nº do SAC</th><th>CPF</th><th>Planilha</th><th>Parado há</th><th>No nome desde</th><th></th></tr>' +
+    h += '<div class="par-resumo">' + (S.paradosServ || []).map(x => '<span><b>' + esc(x[0]) + '</b> · sem tratativa há ' + fmtMin(x[1]) + ' · ' + x[2] + ' processo(s)' + (x[3] ? ' · última tratativa ' + esc(String(x[3]).slice(11, 16)) : '') + '</span>').join('') + '</div>' +
+      '<div class="rolar" style="max-height:58vh"><table class="tb"><tr><th>Servidor</th><th>Nº do SAC</th><th>CPF</th><th>Planilha</th><th>Sem tratativa há</th><th>Contando desde</th><th></th></tr>' +
       lista.map(x => { const r = S.porId[x[0]]; return '<tr><td><b>' + esc(x[1]) + '</b></td><td>' + esc(r.NSAC || '—') + '</td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(onde(r)) + '</td><td><span class="tag ' + (x[2] >= S.minParado * 2 ? 'tag-nc' : 'tag-dup') + '">' + fmtMin(x[2]) + '</span></td><td>' + esc(String(x[3]).replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/, '$3/$2/$1 $4')) + '</td><td><button class="btn btn-sm" data-lib="' + esc(x[0]) + '" title="Tirar o processo do nome do servidor">Liberar</button></td></tr>'; }).join('') + '</table></div>' +
       '<p class="obs" style="margin-top:6px">"Liberar" tira o processo do nome do servidor e ele volta a ficar disponível na planilha. A lista é atualizada a cada minuto.</p>';
   }
@@ -3670,22 +3743,32 @@ function criarBackend(fb, op) {
 
     async parados() {
       exigirLogin(true);
-      let hs = {};
-      try { hs = (await fb.get(R('hist'))).val() || {}; } catch (e) { hs = {}; }
-      const t = s => Date.parse(String(s || '').replace(' ', 'T') + 'Z');
-      const agoraT = t(agora()), lim = minParado(), out = [];
+      const sp = x => { const v = Date.parse(String(x || '').replace(' ', 'T') + '-03:00'); return isNaN(v) ? 0 : v; };
+      const agoraMs = Date.now(), lim = minParado();
+      const ultTrat = {};
+      Object.keys(horas).forEach(id => { const h = horas[id]; if (h && h.USUARIO && h.TRATATIVA) ultTrat[h.USUARIO] = Math.max(ultTrat[h.USUARIO] || 0, Number(h.QUANDO) || 0); });
+      const ultAcesso = {};
+      vigentes().forEach(k => { const u = usuarios[k]; if (u && u.nome) ultAcesso[u.nome] = sp(u.ultimoAcesso); });
+      const abertos = {};
       Object.keys(cache).forEach(id => {
         const r = cache[id];
         if (!r.SERVIDOR || r.TRATATIVA || r.EXCL || r.ARQ || r.ABA === LIXEIRA) return;
-        let desde = String(r.ATRIB_EM || '');
-        Object.keys(hs[id] || {}).forEach(k => { const h = hs[id][k]; if (h && h.CAMPO === 'SERVIDOR' && h.DEPOIS === r.SERVIDOR && String(h.DATAHORA) > desde) desde = String(h.DATAHORA); });
-        if (!desde) desde = String(r.CRIADO_EM || r.IMPORTADO_EM || '');
-        const min = Math.floor((agoraT - t(desde)) / 60000);
+        (abertos[r.SERVIDOR] = abertos[r.SERVIDOR] || []).push(id);
+      });
+      const out = [], resumo = [];
+      Object.keys(abertos).forEach(nome => {
+        const ids = abertos[nome];
+        const inicioTrabalho = Math.min.apply(null, ids.map(id => sp(cache[id].ATRIB_EM || cache[id].CRIADO_EM || cache[id].IMPORTADO_EM) || agoraMs));
+        const ini = Math.max(ultTrat[nome] || 0, inicioTrabalho, ultAcesso[nome] || 0);
+        const min = Math.floor((agoraMs - ini) / 60000);
         if (!(min >= lim)) return;
-        out.push([id, r.SERVIDOR, min, desde]);
+        const desde = new Date(ini - 3 * 3600000).toISOString().replace('T', ' ').slice(0, 19);
+        resumo.push([nome, min, ids.length, ultTrat[nome] ? new Date(ultTrat[nome] - 3 * 3600000).toISOString().replace('T', ' ').slice(0, 19) : '']);
+        ids.forEach(id => out.push([id, nome, min, desde]));
       });
       out.sort((a, b) => b[2] - a[2]);
-      return { limite: lim, lista: out };
+      resumo.sort((a, b) => b[1] - a[1]);
+      return { limite: lim, lista: out, servidores: resumo };
     },
 
     async salvarMinParado(d) {
