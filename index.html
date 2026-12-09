@@ -280,6 +280,9 @@ button{cursor:pointer}
 .mprod .mp-per{height:24px;padding:0 8px;border-radius:12px;border:1px solid #D5DEE9;background:#F4F7FB;font-size:12px;color:var(--txt)}
 .mprod b{min-width:34px;height:24px;line-height:24px;padding:0 10px;border-radius:12px;background:var(--marinho);color:#fff;font-size:14px;text-align:center}
 .mprod .pw-menu{top:36px;left:120px}
+.pm-dia{border-top:1px solid #E4EAF1;margin-top:4px;padding:8px 10px 6px;display:flex;flex-direction:column;gap:6px}
+.pm-dia span{font-size:12px;color:var(--sub);font-weight:600}
+.pm-dia input{height:30px;border:1px solid #C9D5E3;border-radius:6px;padding:0 8px;font-size:13px;color:var(--txt)}
 .aba-vazia{background:transparent !important;color:#6B7785 !important;border:1.5px dashed #9AA8B8 !important}
 .aba-vazia i{font-weight:500}
 .aba .aba-ed{margin-left:8px;padding:0 3px;border-radius:4px;font-size:12px;opacity:.75}
@@ -436,7 +439,10 @@ body{background:#F4F6FA}
 #abas .at-sub b{color:var(--c);font-size:13px}
 #abas .ativa .at-sub,#abas .ativa .at-sub b{color:rgba(255,255,255,.92)}
 #abas .aba-t .aba-ed{margin-left:auto;align-self:flex-start;margin-top:6px}
-#abas .aba-t.aba-vazia{border:1.5px dashed #9AA8B8 !important;background:#F7F9FB !important}
+#abas .aba-t.pm-dia{border-top:1px solid #E4EAF1;margin-top:4px;padding:8px 10px 6px;display:flex;flex-direction:column;gap:6px}
+.pm-dia span{font-size:12px;color:var(--sub);font-weight:600}
+.pm-dia input{height:30px;border:1px solid #C9D5E3;border-radius:6px;padding:0 8px;font-size:13px;color:var(--txt)}
+.aba-vazia{border:1.5px dashed #9AA8B8 !important;background:#F7F9FB !important}
 #abas .aba-t.aba-vazia.ativa{background:#8A95A3 !important;color:#fff !important}
 #subabas:has(.sc-grade){display:block;padding:10px 12px 12px}
 .sc-cab{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
@@ -592,6 +598,7 @@ const chaveDeIso = v => (v || '').replace(/-/g, '');
 const brDeChave = k => k ? k.slice(6, 8) + '/' + k.slice(4, 6) + '/' + k.slice(0, 4) : '';
 function periodo(p) {
   const h = new Date(), k = chaveDt(h);
+  if (/^dia:\d{4}-\d{2}-\d{2}$/.test(p)) { const d = chaveDeIso(p.slice(4)); return [d, d]; }
   if (p === 'hoje') return [k, k];
   if (p === 'ontem') { const o = new Date(h); o.setDate(o.getDate() - 1); return [chaveDt(o), chaveDt(o)]; }
   if (p === 'semana') { const o = new Date(h); o.setDate(o.getDate() - ((o.getDay() + 6) % 7)); return [chaveDt(o), k]; }
@@ -1586,10 +1593,13 @@ function renderProd() {
   const mini = $('#prodMini');
   if (admin) { mini.innerHTML = ''; mini.hidden = true; $('#prod').hidden = true; return; }
   const tot = Object.values(contar(de, ate, S.user.nome)).reduce((s, n) => s + n, 0);
-  const rot = (PERIODOS_BAR.find(x => x[0] === S.periodoBar) || PERIODOS_BAR[0])[1];
+  const dia = /^dia:/.test(S.periodoBar) ? S.periodoBar.slice(4) : '';
+  const rot = dia ? dia.split('-').reverse().join('/') : (PERIODOS_BAR.find(x => x[0] === S.periodoBar) || PERIODOS_BAR[0])[1];
+  const hojeIso = isoDeChave(periodo('hoje')[0]);
   mini.hidden = false;
   mini.innerHTML = '<span class="mp-t">Minha produção</span><button class="mp-per" id="bPerMini" title="Escolher o período">' + esc(rot) + ' ▾</button><b>' + tot + '</b>' +
-    '<div class="pw-menu" id="perMenuMini" hidden>' + PERIODOS_BAR.map(x => '<button data-pm="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+    '<div class="pw-menu" id="perMenuMini" hidden>' + PERIODOS_BAR.map(x => '<button data-pm="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') +
+    '<div class="pm-dia"><span>📅 Escolher um dia</span><input type="date" id="pmDia" max="' + hojeIso + '" value="' + (dia || hojeIso) + '"></div></div>';
   $('#prod').hidden = true;
   return;
   const c = contar(de, ate, admin ? null : S.user.nome);
@@ -1609,6 +1619,11 @@ $('#prodMini').addEventListener('click', e => {
   if (e.target.closest('#bPerMini')) { $('#perMenuMini').hidden = !$('#perMenuMini').hidden; return; }
   const b = e.target.closest('[data-pm]');
   if (b) { S.periodoBar = b.dataset.pm; renderProd(); }
+});
+$('#prodMini').addEventListener('change', e => {
+  if (e.target.id !== 'pmDia' || !e.target.value) return;
+  S.periodoBar = e.target.value === isoDeChave(periodo('hoje')[0]) ? 'hoje' : 'dia:' + e.target.value;
+  renderProd();
 });
 document.addEventListener('mousedown', e => { const m = $('#perMenuMini'); if (m && !m.hidden && !e.target.closest('#prodMini')) m.hidden = true; });
 $('#prod').addEventListener('click', e => {
@@ -1763,7 +1778,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.3</span>';
+  h += '<span class="ver">versão 4.4</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
