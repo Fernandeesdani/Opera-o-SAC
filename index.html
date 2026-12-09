@@ -274,6 +274,28 @@ button{cursor:pointer}
 .toast{background:#1E2F44;color:#fff;padding:10px 14px;max-width:460px;border-radius:5px;box-shadow:0 8px 22px rgba(0,0,0,.25);font-size:12.5px;border-left:4px solid #8FBCE6}
 .toast.erro{border-left-color:#FF7676}.toast.aviso{border-left-color:#FFC94D}.toast.ok{border-left-color:#5FD08A}
 .lim-cheio{color:#C62828;font-weight:600}
+.ola-esq{display:flex;align-items:center;gap:16px;min-width:0}
+.mprod{position:relative;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 14px;border-radius:16px;background:#fff;border:1px solid #D5DEE9;font-size:12.5px;color:var(--sub)}
+.mprod .mp-t{font-weight:600;color:var(--marinho)}
+.mprod .mp-per{height:24px;padding:0 8px;border-radius:12px;border:1px solid #D5DEE9;background:#F4F7FB;font-size:12px;color:var(--txt)}
+.mprod b{min-width:34px;height:24px;line-height:24px;padding:0 10px;border-radius:12px;background:var(--marinho);color:#fff;font-size:14px;text-align:center}
+.mprod .pw-menu{top:36px;left:120px}
+.aba-vazia{background:transparent !important;color:#6B7785 !important;border:1.5px dashed #9AA8B8 !important}
+.aba-vazia i{font-weight:500}
+.aba .aba-ed{margin-left:8px;padding:0 3px;border-radius:4px;font-size:12px;opacity:.75}
+.aba .aba-ed:hover{opacity:1;background:rgba(255,255,255,.25)}
+.alerta-novos{position:fixed;right:18px;bottom:76px;z-index:70;width:300px;background:#fff;border:1px solid #D5DEE9;border-left:5px solid #1F8F4E;border-radius:10px;box-shadow:0 12px 30px rgba(10,25,45,.25);padding:12px 14px 12px;animation:anIn .25s ease-out}
+@keyframes anIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.alerta-novos .an-x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;color:#8A95A3;cursor:pointer}
+.alerta-novos .an-tit{font-weight:700;color:var(--marinho);font-size:14px;margin-bottom:6px}
+.alerta-novos .an-sino{margin-right:6px}
+.alerta-novos .an-lst div{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;color:var(--txt)}
+.alerta-novos .an-ver{margin-top:10px;width:100%;height:30px}
+.meus-tb tr[data-ir]{cursor:pointer}
+.meus-tb tr[data-ir]:hover td{background:#EEF4FB}
+.seg{display:inline-flex;border:1px solid #D5DEE9;border-radius:8px;overflow:hidden}
+.seg button{height:28px;padding:0 12px;border:0;background:#fff;font-size:12.5px;color:var(--txt)}
+.seg button.on{background:var(--marinho);color:#fff}
 .selbar{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;background:#14365C;color:#fff;border-radius:12px;padding:7px 10px 7px 16px;box-shadow:0 10px 28px rgba(10,25,45,.35);font-size:12.5px;white-space:nowrap}
 .selbar .sb-n b{font-size:15px}
 .selbar .sb-div{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px}
@@ -468,14 +490,14 @@ body{background:#F4F6FA}
   </div>
 
   <div id="prodLinha">
-    <div class="ola"><h1 id="olaTxt"></h1>
+    <div class="ola"><div class="ola-esq"><h1 id="olaTxt"></h1><div class="mprod" id="prodMini"></div></div>
       <div class="ferr">
         <button class="meus" id="bMeus">Meus atendimentos</button>
         <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
         <span class="data" id="hojeTxt"></span>
       </div>
     </div>
-    <div class="pw" id="prod"></div>
+    <div class="pw" id="prod" hidden></div>
   </div>
 
   <div class="barra-abas" id="barraAbas">
@@ -633,6 +655,7 @@ $('#fSenha').addEventListener('submit', async e => {
 });
 $('#sCancelar').onclick = () => mostrar('app');
 function sair(msg) {
+  S.iniciado = false; const an = $('#alertaNovos'); if (an) an.remove();
   S.token = null; S.user = null; S.reg = []; S.porId = {}; S.abas = []; S.sel.clear(); S.desfazer = [];
   document.querySelectorAll('.modal-bg,.retpop,#lista,.fmenu,.cmenu,#selBar').forEach(x => x.remove());
   mostrar('login');
@@ -673,16 +696,44 @@ function naVista(o) { return !o.ARQ && !o.EXCL && o.ABA === S.aba && (S.aba !== 
 function aplicarRemoto(lista) {
   if (!S.user) return;
   let novos = 0, entrou = 0;
+  const novosGeral = [];
   lista.forEach(a => {
     const antes = S.porId[a[0]];
     const o = mesclar(a);
+    if (o && !antes) novosGeral.push(o);
     if (o && S.ordem.indexOf(o) < 0 && naVista(o) && passa(o)) { S.ordem.push(o); entrou++; if (!antes) novos++; }
     if (o && S.ordem.indexOf(o) >= 0 && !naVista(o)) S.ordem.splice(S.ordem.indexOf(o), 1);
   });
+  if (novosGeral.length) avisarNovos(novosGeral);
   if (entrou) refiltrar();
   if (S.editando) { S.redesenhar = true; return; }
   atualizarTudo(false);
   if (novos && !S.importando) toast(novos + ' registro(s) novo(s) nesta planilha.', 'ok');
+}
+function avisarNovos(lista) {
+  if (!S.user || isAdmin() || !S.iniciado) return;
+  S.novosPend = S.novosPend || {};
+  lista.forEach(o => { if (!o || o.ARQ || o.EXCL) return; const k = o.ABA === 'PREV' ? 'PREV|' + (assuntoDe(o) || '') : o.ABA; S.novosPend[k] = (S.novosPend[k] || 0) + 1; });
+  clearTimeout(S.novosT);
+  S.novosT = setTimeout(mostrarAlertaNovos, 1200);
+}
+function mostrarAlertaNovos() {
+  const p = S.novosPend || {}, ks = Object.keys(p).filter(k => p[k]);
+  if (!ks.length) return;
+  let el = $('#alertaNovos');
+  if (!el) { el = document.createElement('div'); el.id = 'alertaNovos'; el.className = 'alerta-novos'; document.body.appendChild(el); }
+  const tot = ks.reduce((s, k) => s + p[k], 0);
+  const nome = k => k.indexOf('PREV|') === 0 ? 'Preventivo › ' + (k.slice(5) || 'sem assunto') : nomeAba(k);
+  const maior = ks.sort((a, b) => p[b] - p[a])[0];
+  el.innerHTML = '<button class="an-x" title="Fechar">×</button><div class="an-tit"><span class="an-sino">🔔</span>' + tot + ' processo(s) novo(s)</div>' +
+    '<div class="an-lst">' + ks.map(k => '<div><span>' + esc(nome(k)) + '</span><b>' + p[k] + '</b></div>').join('') + '</div>' +
+    '<button class="btn-pri an-ver" data-k="' + esc(maior) + '">Ver ' + esc(nome(maior)) + '</button>';
+  el.classList.remove('saindo'); el.hidden = false;
+  el.onclick = e => {
+    if (e.target.closest('.an-x')) { el.hidden = true; S.novosPend = {}; return; }
+    const v = e.target.closest('.an-ver');
+    if (v) { const k = v.dataset.k; el.hidden = true; S.novosPend = {}; if (k.indexOf('PREV|') === 0) abrirAba('PREV', k.slice(5) || undefined); else abrirAba(k); }
+  };
 }
 
 async function iniciar() {
@@ -691,7 +742,7 @@ async function iniciar() {
   try {
     const d = await chamar('carregar');
     Object.assign(S, {
-      user: d.usuario, abas: d.abas, tratGeral: d.tratGeral, tratPrev: d.tratPrev, status: d.status, loteResp: d.loteResp,
+      user: d.usuario, abas: d.abas.map(a => Object.assign({}, a)), nomeExtra: d.nomeExtra || '', tratGeral: d.tratGeral, tratPrev: d.tratPrev, status: d.status, loteResp: d.loteResp,
       assuntos: d.assuntos, assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, limite: d.limite || 20, campos: d.campos,
       ultimoLote: d.ultimoLote, ultimaImportacao: d.ultimaImportacao, ultimoBackup: d.ultimoBackup
     });
@@ -709,8 +760,11 @@ async function iniciar() {
     S.prod = { de: h[0], ate: h[1], p: 'hoje', serv: '' };
     if (!S.assunto) S.assunto = S.a164com;
     montarRapidos();
-    abrirAba(S.aba && S.abas.some(a => a.id === S.aba) ? S.aba : S.abas[0].id);
+    aplicarNomeExtra();
+    abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
+    S.iniciado = false; S.novosPend = {};
     window.BACK.assinar(aplicarRemoto);
+    setTimeout(() => { S.iniciado = true; }, 2500);
     marcarSalvo('');
     if (isAdmin()) lembrarBackup();
   } catch (e) { toast(e.message, 'erro'); }
@@ -819,19 +873,63 @@ function refiltrar() {
 function montarRapidos() {
   $('#bMeus').classList.toggle('on', S.rapido === 'meus');
 }
-$('#bMeus').addEventListener('click', () => {
-  S.rapido = S.rapido === 'meus' ? 'todos' : 'meus';
-  montarRapidos();
-  S.ativo = null; $('#gridWrap').scrollTop = 0;
-  refiltrar(); atualizarTudo(true);
-});
+$('#bMeus').addEventListener('click', () => abrirMeus());
+function abrirMeus() {
+  const so = S.meusFiltro || 'abertos';
+  const todos = S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.EXCL && !r.ARQ);
+  const ab = todos.filter(r => !r.TRATATIVA);
+  const lista = (so === 'abertos' ? ab : todos).slice().sort((a, b) => ((!!a.TRATATIVA) - (!!b.TRATATIVA)) || chaveOrdem(a).localeCompare(chaveOrdem(b)));
+  const onde = r => nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '');
+  const h = '<div class="lin" style="margin:0 0 10px"><div class="seg"><button data-mf="abertos" class="' + (so === 'abertos' ? 'on' : '') + '">Sem tratativa (' + ab.length + ')</button><button data-mf="todos" class="' + (so === 'todos' ? 'on' : '') + '">Todos (' + todos.length + ')</button></div>' +
+    (isAdmin() ? '' : '<span class="obs" style="margin:0 0 0 auto">Limite: ' + ab.length + '/' + S.limite + ' sem tratativa</span>') + '</div>' +
+    (lista.length ? '<div class="rolar" style="max-height:60vh"><table class="tb meus-tb"><tr><th>Nº do SAC</th><th>CPF</th><th>Planilha</th><th>Tratativa</th><th>Data</th></tr>' +
+      lista.map(r => '<tr data-ir="' + esc(r.ID) + '" title="Clique para ir até o processo"><td><b>' + esc(r.NSAC || '—') + '</b></td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(onde(r)) + '</td><td>' + (r.TRATATIVA ? esc(r.TRATATIVA) : '<span class="tag tag-nc">sem tratativa</span>') + '</td><td>' + esc(r.TRATATIVA ? r.DATA || '' : '') + '</td></tr>').join('') + '</table></div>'
+      : '<p class="obs">' + (so === 'abertos' ? 'Nenhum processo sem tratativa no seu nome.' : 'Nenhum processo no seu nome.') + '</p>');
+  const m = modal('Meus atendimentos · ' + esc(S.user.nome), h, [{ t: 'Fechar', pri: true }], 820);
+  m.addEventListener('click', e => {
+    const f = e.target.closest('[data-mf]');
+    if (f) { S.meusFiltro = f.dataset.mf; m.remove(); abrirMeus(); return; }
+    const tr = e.target.closest('[data-ir]');
+    if (tr) { const r = S.porId[tr.dataset.ir]; if (!r) return; m.remove(); irParaRegistro(r); }
+  });
+}
+function irParaRegistro(r) {
+  S.rapido = 'todos'; montarRapidos();
+  abrirAba(r.ABA, r.ABA === 'PREV' ? assuntoDe(r) : undefined);
+  let i = S.ordem.indexOf(r);
+  if (i < 0) { S.filtros[chaveVista()] = {}; refiltrar(); atualizarTudo(true); i = S.ordem.indexOf(r); }
+  if (i >= 0) selecionar(i, colAtual()[0].k);
+}
+function aplicarNomeExtra() {
+  const a = S.abas.find(x => x.id === 'DSIM');
+  if (a) { a.nome = S.nomeExtra || 'Aba extra'; a.curto = S.nomeExtra || 'Extra'; a.cor = '#8A95A3'; }
+}
+function abaVisivel(a) { return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
 function montarAbas() {
+  aplicarNomeExtra();
   const cont = {};
   S.reg.forEach(r => { if (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
-  $('#abas').innerHTML = S.abas.map(a => '<button class="aba' + (S.view === 'grid' && S.aba === a.id ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (cont[a.id] || 0) + ' sem tratativa">' +
-    esc(a.nome) + (cont[a.id] ? '<span class="n">' + cont[a.id] + '</span>' : '') + '</button>').join('');
+  $('#abas').innerHTML = S.abas.filter(abaVisivel).map(a => {
+    const extra = a.id === 'DSIM', vazia = extra && !S.nomeExtra;
+    return '<button class="aba' + (vazia ? ' aba-vazia' : '') + (S.view === 'grid' && S.aba === a.id ? ' ativa' : '') + '" style="--c:' + a.cor + '" data-aba="' + a.id + '" title="' + (vazia ? 'Aba extra para emergências (sem nome)' : (cont[a.id] || 0) + ' sem tratativa') + '">' +
+      (vazia ? '<i>sem nome</i>' : esc(a.nome)) + (cont[a.id] ? '<span class="n">' + cont[a.id] + '</span>' : '') +
+      (extra && isAdmin() ? '<span class="aba-ed" data-renomear="1" title="Editar o nome desta aba">✎</span>' : '') + '</button>';
+  }).join('');
 }
-$('#abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) abrirAba(b.dataset.aba); });
+$('#abas').addEventListener('click', e => {
+  if (e.target.closest('[data-renomear]')) { e.stopPropagation(); renomearExtra(); return; }
+  const b = e.target.closest('[data-aba]'); if (b) abrirAba(b.dataset.aba);
+});
+function renomearExtra() {
+  if (!isAdmin()) return;
+  const m = modal('Nome da aba extra', '<p class="obs">Esta aba fica reservada para emergências. Com nome, ela aparece para todos; sem nome, só o administrador a vê. Para deixar sem nome, apague o texto e salve.</p><input type="text" id="nmExtra" maxlength="40" value="' + esc(S.nomeExtra) + '" placeholder="Nome da aba" style="width:100%">',
+    [{ t: 'Cancelar' }, { t: 'Salvar', pri: true, f: async () => {
+      const r = await chamar('salvarNomeExtra', { nome: m.querySelector('#nmExtra').value });
+      S.nomeExtra = r.nome; montarAbas(); if (S.aba === 'DSIM') atualizarTudo(false);
+      toast(r.nome ? 'Aba renomeada para "' + r.nome + '".' : 'A aba ficou sem nome.', 'ok');
+    } }], 460);
+  setTimeout(() => m.querySelector('#nmExtra').focus(), 50);
+}
 function abrirAba(id, assunto) {
   fecharFlutuantes();
   S.view = 'grid'; S.aba = id;
@@ -1257,7 +1355,7 @@ document.addEventListener('paste', e => {
   e.preventDefault();
   if (!isAdmin()) { toast('A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
   if (S.aba === 'PREV') colagemPreventivo(txt, S.assunto);
-  else previaColar(txt, S.aba === 'DSIM' ? 'DSIM' : 'EMISSAO');
+  else previaColar(txt, 'EMISSAO');
 });
 
 function abrirFiltro(col, btn) {
@@ -1426,6 +1524,15 @@ const PERIODOS_BAR = [['hoje', 'Hoje'], ['semana', 'Esta semana'], ['mes', 'Este
 function renderProd() {
   const [de, ate] = periodo(S.periodoBar);
   const admin = isAdmin();
+  const mini = $('#prodMini');
+  if (admin) { mini.innerHTML = ''; mini.hidden = true; $('#prod').hidden = true; return; }
+  const tot = Object.values(contar(de, ate, S.user.nome)).reduce((s, n) => s + n, 0);
+  const rot = (PERIODOS_BAR.find(x => x[0] === S.periodoBar) || PERIODOS_BAR[0])[1];
+  mini.hidden = false;
+  mini.innerHTML = '<span class="mp-t">Minha produção</span><button class="mp-per" id="bPerMini" title="Escolher o período">' + esc(rot) + ' ▾</button><b>' + tot + '</b>' +
+    '<div class="pw-menu" id="perMenuMini" hidden>' + PERIODOS_BAR.map(x => '<button data-pm="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+  $('#prod').hidden = true;
+  return;
   const c = contar(de, ate, admin ? null : S.user.nome);
   const total = Object.values(c).reduce((s, n) => s + n, 0);
   const dois = n => (n < 10 ? '0' : '') + n;
@@ -1439,6 +1546,12 @@ function renderProd() {
     (admin ? '<div class="pw-t pw-total">' + ico('TOT', '#fff') + '<span>TOTAL</span><b>' + dois(total) + '</b></div>' : '') + '</div>';
   $('#prod').classList.toggle('pw-serv', !admin);
 }
+$('#prodMini').addEventListener('click', e => {
+  if (e.target.closest('#bPerMini')) { $('#perMenuMini').hidden = !$('#perMenuMini').hidden; return; }
+  const b = e.target.closest('[data-pm]');
+  if (b) { S.periodoBar = b.dataset.pm; renderProd(); }
+});
+document.addEventListener('mousedown', e => { const m = $('#perMenuMini'); if (m && !m.hidden && !e.target.closest('#prodMini')) m.hidden = true; });
 $('#prod').addEventListener('click', e => {
   if (e.target.closest('#bPer')) { $('#perMenu').hidden = !$('#perMenu').hidden; return; }
   const b = e.target.closest('[data-p]');
@@ -1591,7 +1704,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 3.9</span>';
+  h += '<span class="ver">versão 4.0</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1652,10 +1765,9 @@ function abrirColar() {
   const ops = [
     { modo: 'EMISSAO', rotulo: 'EMISSÃO', cod: '1', cor: '#1F4E79', desc: 'Cada linha vai para a aba do seu Tipo de RENACH (1ª Hab., 2ª Via, Renovação, Adição, Nova Hab. | Reab.)' },
     { modo: 'PREV', rotulo: 'PREVENTIVO', cod: '2', cor: '#14A6D8', desc: 'Cada linha vai para o seu assunto (A164, CCAB, TRRC,S, Desbloqueio outro Estado, Desbloqueio via SIM) pelo texto da linha' },
-    { modo: 'A164COM', rotulo: 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)', cod: '3', cor: '#C62828', desc: 'Tudo vai para o assunto prioritário do Preventivo' },
-    { modo: 'DSIM', rotulo: 'DESBLOQUEIO VIA SIM (aba)', cod: '4', cor: '#8E2424', desc: 'Tudo vai para a aba Desbloqueio via SIM' }
+    { modo: 'A164COM', rotulo: 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)', cod: '3', cor: '#C62828', desc: 'Tudo vai para o assunto prioritário do Preventivo' }
   ];
-  const sel = { i: S.aba === 'PREV' ? (S.assunto === S.a164com ? 2 : 1) : S.aba === 'DSIM' ? 3 : 0 };
+  const sel = { i: S.aba === 'PREV' ? (S.assunto === S.a164com ? 2 : 1) : 0 };
   const m = modal('COLAR · o que será importado?', '<p class="obs">Escolha o tipo de conteúdo que você vai colar.</p>' + botoesDest(ops, sel.i),
     [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => passoColagem(ops[sel.i]), 0); } }], 600);
   opcoesDest(m, ops, sel, passoColagem);
@@ -2205,6 +2317,7 @@ window.__sessaoEncerrada = function () {
 };
 window.__configMudou = function (c) {
   if (!S.user) return;
+  if (c.nomeExtra !== undefined && c.nomeExtra !== S.nomeExtra) { S.nomeExtra = c.nomeExtra; montarAbas(); }
   S.servidoras = c.servidoras; S.contam = c.contam; if (S.user && !isAdmin() && S.servidoras.indexOf(S.user.nome) < 0) S.servidoras.push(S.user.nome); S.limite = c.limite || 20;
   if (S.view === 'grid') renderProd(); else if ($('#prodBox')) renderProducao();
 };
@@ -2482,7 +2595,7 @@ function criarBackend(fb, op) {
       if (eu && (!meu || meu.ativo !== true || meu.substituidoPor)) encerrar();
       else if (eu && meu && meu.perfil !== eu.perfil) encerrar();
     }, () => encerrar()));
-    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidorasTodas(), contam: contam(), limite: limite() }); }, () => {}));
+    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidorasTodas(), contam: contam(), limite: limite(), nomeExtra: String(config.nomeExtra || '') }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
     if (isAdmin()) {
       desligar.push(fb.onValue(R('tratHora'), s => {
@@ -2556,6 +2669,13 @@ function criarBackend(fb, op) {
       if (!v.TRATATIVA) { await fb.push(R('tratHoraHist/' + id), v); return; }
       await Promise.all([fb.set(R('tratHora/' + id), v), fb.push(R('tratHoraHist/' + id), v)]);
     } catch (e) { console.warn('horário da tratativa', e); }
+  }
+  async function esvaziarDsim() {
+    if (!isAdmin() || meta.dsimVazia) return;
+    const upd = {}, dia = hoje();
+    Object.keys(cache).forEach(id => { const r = cache[id]; if (r.ABA === 'DSIM' && !r.ARQ && !r.EXCL) { upd['registros/' + id + '/ARQ'] = dia; cache[id] = Object.assign({}, r, { ARQ: dia }); } });
+    upd['meta/dsimVazia'] = true;
+    try { await fb.update(R(''), upd); meta.dsimVazia = true; } catch (e) { console.warn('aba extra', e); }
   }
   async function migrarLixeira() {
     if (!isAdmin() || meta.exclMigrado) return;
@@ -2715,10 +2835,10 @@ function criarBackend(fb, op) {
       config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; meta = mt.val() || {};
       horas = {};
       if (isAdmin()) { try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; } }
-      if (isAdmin()) { await migrarLixeira(); await ocultarHorasAntigas(); }
+      if (isAdmin()) { await migrarLixeira(); await esvaziarDsim(); await ocultarHorasAntigas(); }
       ouvir();
       return {
-        usuario: pub(), abas: ABAS, tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
+        usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
         assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
@@ -3107,6 +3227,14 @@ function criarBackend(fb, op) {
       config.servidoras = unicos;
       return adminDados();
     },
+    async salvarNomeExtra(d) {
+      exigirLogin(true);
+      const nome = String(d.nome || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      try { await fb.set(R('config/nomeExtra'), nome); } catch (e) { throw erroFirebase(e); }
+      config.nomeExtra = nome;
+      return { nome: nome };
+    },
+
     async salvarLimite(d) {
       exigirLogin(true);
       const n = parseInt(d.limite, 10);
