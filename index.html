@@ -444,12 +444,21 @@ body{background:#F4F6FA}
 .pm-dia input{height:30px;border:1px solid #C9D5E3;border-radius:6px;padding:0 8px;font-size:13px;color:var(--txt)}
 .aba-vazia{border:1.5px dashed #9AA8B8 !important;background:#F7F9FB !important}
 #abas .aba-t.aba-vazia.ativa{background:#8A95A3 !important;color:#fff !important}
-#subabas:has(.sc-grade){display:block;padding:10px 12px 12px}
+#subabas:has(.sc-grade){display:block;padding:12px 14px 14px;border:1px solid #CFE3EE;background:linear-gradient(180deg,#F2FAFE,#fff 70%)}
 .sc-cab{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
-.sc-tit{font-size:12px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
+.sc-tit{font-size:13px;color:#0E7FA8 !important;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
 .sc-cab .aviso-prio{margin:0}
-.sc-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.sub.sc{height:auto;min-height:74px;padding:8px 10px 7px;border-radius:10px;border:1px solid #DCE4EE;background:#F7FAFD;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;cursor:pointer;box-shadow:none;transition:background .12s,border-color .12s}
+.sc-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.sub.sc{height:auto;min-height:84px;padding:12px 14px 10px;border-radius:12px;border:1px solid #D3E2EC;border-bottom:4px solid #14A6D8;background:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:8px;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(10,25,45,.06);transition:transform .12s,box-shadow .12s,background .12s}
+.sub.sc:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(10,25,45,.12)}
+.sub.sc .sc-nome{font-size:14px !important;font-weight:700 !important;color:var(--marinho) !important;line-height:1.3 !important}
+.sub.sc .sc-pe{font-size:12px;color:var(--sub);display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.sub.sc .sc-pe .sc-n{font-size:20px !important}
+.sub.sc .sc-prio{margin-left:auto;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--verm)}
+.sub.sc.prio{border-bottom-color:var(--verm)}
+.sub.sc.on .sc-pe,.sub.sc.on .sc-prio{color:rgba(255,255,255,.85)}
+.sub.sc.on .sc-nome,.sub.sc.on .sc-pe .sc-n{color:#fff !important}
+.sub.sc.on{border-bottom-color:rgba(0,0,0,.18)}
 .sub.sc:hover{background:#EEF4FB;border-color:#C3D3E6}
 .sub.sc .sc-top{display:flex;align-items:center;justify-content:space-between}
 .sub.sc .cod{height:19px;min-width:26px;font-size:10.5px;border-radius:5px}
@@ -1021,12 +1030,12 @@ function renderSubabas() {
   const card = (a, cod, nome, prio) => {
     const n = pend[a] || 0;
     return '<button class="sub sc' + (a === S.assunto ? ' on' : '') + (prio ? ' prio' + (n ? ' tem' : '') : '') + (n ? '' : ' zero') + '" data-as="' + esc(a) + '" title="' + esc(nome) + ' · ' + n + ' pendente(s)">' +
-      '<span class="sc-top"><span class="cod">' + cod + '</span><span class="sc-n">' + n + '</span></span>' +
-      '<span class="sc-nome">' + esc(nome) + '</span><span class="sc-rod">' + (n ? (n === 1 ? 'pendente' : 'pendentes') : 'nada pendente') + '</span></button>';
+      '<span class="sc-nome">' + esc(nome) + '</span>' +
+      '<span class="sc-pe"><b class="sc-n">' + n + '</b> ' + (n ? (n === 1 ? 'pendente' : 'pendentes') : 'nada pendente') + (prio ? '<span class="sc-prio">prioridade</span>' : '') + '</span></button>';
   };
-  let cards = S.assuntos.map((a, i) => card(a, 'P' + (i + 1), a, a === S.a164com)).join('');
+  let cards = S.assuntos.map(a => card(a, '', a, a === S.a164com)).join('');
   if (prev.some(r => !assuntoDe(r))) cards += card('', '?', 'Sem assunto', false);
-  const aviso = np ? '<span class="aviso-prio"><i></i>Prioridade máxima: ' + np + (np === 1 ? ' caso pendente' : ' casos pendentes') + ' em P1</span>'
+  const aviso = np ? '<span class="aviso-prio"><i></i>Prioridade máxima: ' + np + (np === 1 ? ' caso pendente' : ' casos pendentes') + ' em A164 + MBCA + TEVE (COM NÚMERO DE SAC)</span>'
     : '<span class="aviso-prio ok"><i></i>Sem pendências prioritárias</span>';
   $('#subabas').innerHTML = '<div class="sc-cab"><span class="sc-tit">Assuntos do Preventivo</span>' + aviso + '</div><div class="sc-grade">' + cards + '</div>';
 }
@@ -1419,10 +1428,59 @@ document.addEventListener('paste', e => {
   if (!txt) return;
   e.preventDefault();
   if (!isAdmin()) { toast('A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
+  if (S.ativo && S.ordem[S.ativo.i] && !pareceImportacao(txt)) { colarNasCelulas(txt); return; }
   if (S.aba === 'MEUS') { toast('Abra uma planilha ou use o botão COLAR para incluir registros.', 'aviso'); return; }
+  importarColagem(txt);
+});
+function pareceImportacao(txt) {
+  const l1 = (txt.replace(/\r/g, '').split('\n')[0] || '');
+  const c1 = (l1.split('\t')[0] || '').trim();
+  if (/protocolo|\bcpf\b|tipo|renach|a[cç][aã]o/i.test(l1)) return true;
+  return /^[A-Z]{2,6}\d{5,}$/i.test(c1.replace(/\s+/g, '')) || /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(c1);
+}
+function importarColagem(txt) {
   if (S.aba === 'PREV') colagemPreventivo(txt, S.assunto);
   else previaColar(txt, 'EMISSAO');
-});
+}
+function colarNasCelulas(txt) {
+  const linhas = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t'));
+  const cols = colAtual(), c0 = cols.findIndex(c => c.k === S.ativo.col), i0 = S.ativo.i;
+  if (c0 < 0) return;
+  const unico = linhas.length === 1 && linhas[0].length === 1;
+  const alvosSel = unico && S.sel.size > 1 && S.sel.has(S.ordem[i0].ID) ? S.ordem.filter(x => S.sel.has(x.ID)) : null;
+  const mud = [], ignor = [];
+  const normOp = (r, col, v) => {
+    if (!col.lista) return v;
+    const ops = opcoesDe(r, col.k);
+    const achou = ops.find(o => normTxt(o) === normTxt(v));
+    return achou === undefined ? null : achou;
+  };
+  const avaliar = (r, col, v) => {
+    if (!r || !col) return;
+    if (col.ro) { ignor.push(col.t + ': coluna automática'); return; }
+    const val = normOp(r, col, String(v).trim());
+    if (val === null) { ignor.push(col.t + ': "' + v + '" não é uma opção da lista'); return; }
+    const m = motivoBloqueio(r, col.k, val);
+    if (m) { ignor.push(col.t + ': ' + m); return; }
+    if (bruto(r, col.k) === val) return;
+    mud.push({ r: r, k: col.k, v: val, t: col.t });
+  };
+  if (alvosSel) alvosSel.forEach(r => avaliar(r, cols[c0], linhas[0][0]));
+  else linhas.forEach((l, a) => l.forEach((v, b) => avaliar(S.ordem[i0 + a], cols[c0 + b], v)));
+  const sobra = alvosSel ? 0 : Math.max(0, i0 + linhas.length - S.ordem.length);
+  const aplicar = () => {
+    mud.forEach(x => { if (x.k === 'TRATATIVA' && x.v === 'RETORNO') salvar(x.r, x.k, x.v, x.r.RETORNO || ''); else salvar(x.r, x.k, x.v); });
+    if (mud.length) toast(mud.length + ' célula(s) atualizada(s).' + (ignor.length ? ' ' + ignor.length + ' ignorada(s).' : ''), ignor.length ? 'aviso' : 'ok', 5000);
+  };
+  if (!mud.length && !sobra) { toast(ignor.length ? 'Nada foi colado: ' + ignor[0] + '.' : 'Os valores colados já estão iguais nas células.', 'aviso', 6000); return; }
+  if (mud.length === 1 && !ignor.length && !sobra) { aplicar(); return; }
+  const tab = '<div class="rolar" style="max-height:240px"><table class="tb"><tr><th>Linha</th><th>Coluna</th><th>Valor atual</th><th>Novo valor</th></tr>' +
+    mud.slice(0, 200).map(x => '<tr><td>' + esc(x.r.NSAC || x.r.CPF) + '</td><td>' + esc(x.t) + '</td><td>' + esc(bruto(x.r, x.k) || '—') + '</td><td><b>' + esc(x.v || '(em branco)') + '</b></td></tr>').join('') + '</table></div>';
+  modal('Colar nas células', '<p class="obs">Você colou <b>' + linhas.length + '</b> linha(s) a partir da célula selecionada. <b>' + mud.length + '</b> célula(s) serão alteradas.' +
+    (ignor.length ? ' ' + ignor.length + ' valor(es) serão ignorados (ex.: ' + esc(ignor[0]) + ').' : '') +
+    (sobra ? ' <b>' + sobra + '</b> linha(s) passam do fim da planilha e não serão coladas; para incluir processos novos, use "Importar como novos".' : '') + '</p>' + (mud.length ? tab : ''),
+    [{ t: 'Cancelar' }, { t: 'Importar como novos', f: async () => { setTimeout(() => importarColagem(txt), 0); } }, { t: mud.length ? 'Colar nas células (' + mud.length + ')' : 'OK', pri: true, f: async () => aplicar() }], 760);
+}
 
 function abrirFiltro(col, btn) {
   fecharFlutuantes();
@@ -1778,7 +1836,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 4.4</span>';
+  h += '<span class="ver">versão 4.5</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -1850,7 +1908,7 @@ function passoColagem(dest) {
   const txtObs = dest.modo === 'PREV' ? 'Cole as linhas com o <b>CPF</b> e o <b>tipo</b> (ex.: A164+MBCA+TEVE, CCAB+A164+MBCA+TEVE, TRRC,S, Desbloqueio Outro Estado, Desbloqueio via SIM). Cada linha vai para o seu assunto.'
     : dest.modo === 'A164COM' ? 'Colunas reconhecidas: CPF, RENACH, Nº do protocolo SAC, Servidor, Tratativa, Data e Respondido em lote. Tudo vai para A164 + MBCA + TEVE (COM NÚMERO DE SAC).'
     : dest.modo === 'DSIM' ? 'Colunas reconhecidas: Protocolo e CPF. Tudo vai para Desbloqueio via SIM.'
-    : 'Colunas reconhecidas: Protocolo, CPF e <b>Tipo de RENACH</b>. Cada linha será enviada para a aba do seu tipo.';
+    : 'Colunas reconhecidas: Protocolo, CPF e <b>Tipo de RENACH</b> (ou <b>Ação</b>). Cada linha será enviada para a aba do seu tipo.';
   const m = modal('COLAR · ' + dest.rotulo,
     '<p class="obs">Copie as linhas da base (com ou sem cabeçalho) e cole na caixa abaixo com <b>Ctrl+V</b>. ' + txtObs + '</p>' +
     '<textarea id="colTxt" rows="8" placeholder="Clique aqui e pressione Ctrl+V" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #C9D5E3;border-radius:6px;padding:10px"></textarea>' +
@@ -1903,7 +1961,7 @@ function colagemPrevAuto(txt) {
 function escolherAssunto(txt) {
   const n = lerLinhasPrev(txt).filter(o => o.CPF || o.NSAC).length;
   if (!n) { toast('Nenhuma linha com CPF ou Nº do protocolo foi encontrada.', 'aviso'); return; }
-  const ops = S.assuntos.map((a, i) => ({ assunto: a, rotulo: a, cod: 'P' + (i + 1), cor: i === 0 ? '#C62828' : '#14365C' }));
+  const ops = S.assuntos.map((a, i) => ({ assunto: a, rotulo: a, cod: '', cor: i === 0 ? '#C62828' : '#14365C' }));
   const sel = { i: S.aba === 'PREV' ? Math.max(0, S.assuntos.indexOf(S.assunto)) : 0 };
   const m = modal('PREVENTIVO · escolha o assunto de destino', '<p class="obs"><b>' + n + '</b> registro(s) lido(s). Eles serão inseridos somente no assunto escolhido.</p>' + botoesDest(ops, sel.i),
     [{ t: 'Cancelar' }, { t: 'Ver prévia', pri: true, f: async () => { setTimeout(() => colagemPreventivo(txt, ops[sel.i].assunto), 0); } }], 600);
@@ -1930,7 +1988,7 @@ async function previaColar(txt, modo) {
     '<div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div>' +
     '<div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + p.duplicados + '</b></div>' +
     '<div style="--c:#8A95A3"><span>Repetidos na colagem</span><b>' + p.repetidos + '</b></div></div>' +
-    '<p class="obs">' + (emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES. Sem RENACH aberto vai para <b>2ª Via | Definitiva</b> com "Renach eletronico" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
+    '<p class="obs">' + (emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES. Sem RENACH vai para <b>2ª Via | Definitiva</b> com "Renach eletronico" em OBSERVAÇÕES. Desbloqueio via SIM vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO VIA SIM" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
     ' Nada é gravado antes da confirmação. Já cadastrados não são duplicados nem alterados.</p>';
   h += '<div class="rolar" style="max-height:300px"><table class="tb"><tr><th>Protocolo</th><th>CPF</th><th>Tipo de RENACH</th>' + (emissao ? '<th>Destino</th>' : '') + '<th>Situação</th></tr>' +
     p.linhas.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td>' +
@@ -2443,7 +2501,7 @@ OQF[A164_SEM] = 'A164 + MBCA + TEVE';
 OQF[A164_SEM_ANTIGO] = 'A164 + MBCA + TEVE';
 const EMISSAO_IDS = ['HAB1', 'VIA2', 'RENOV', 'ADIC', 'REAB'];
 const REGRAS_PADRAO = [
-  ['SEM RENACH + ABERTO', '2ª Via | Definitiva', ''],
+  ['SEM RENACH', '2ª Via | Definitiva', ''],
   ['DESBLOQUEIO + VIA SIM', 'Desbloqueio via SIM', ''],
   ['CCAB + A164 + MBCA + TEVE', 'Preventivo', 'CCAB + A164 + MBCA + TEVE'],
   ['TRRC + A164', 'Preventivo', 'TRRC,S + A164'],
@@ -2557,7 +2615,7 @@ function lerColagem(txt) {
   const ip = nc.findIndex(c => /PROTOCOLO|^N.? ?DO SAC$|^SAC$|^NSAC$/.test(c));
   const ic = nc.findIndex(c => /^CPF/.test(c));
   const acharCol = testes => { for (const t of testes) { const i = nc.findIndex(c => t.test(c)); if (i >= 0) return i; } return -1; };
-  const it = acharCol([/TIPO.*RENACH|RENACH.*TIPO/, /^TIPO/, /TIPO/, /CATEGORIA|ASSUNTO|SERVICO/, /OBSERVA/, /RENACH/]);
+  const it = acharCol([/TIPO.*RENACH|RENACH.*TIPO/, /^TIPO/, /TIPO/, /^ACAO/, /ACAO/, /CATEGORIA|ASSUNTO|SERVICO/, /OBSERVA/, /RENACH/]);
   const ehSac = v => /^[A-Z]{2,6}\d+$/i.test(String(v || '').replace(/\s+/g, ''));
   const ehCpf = v => { const x = String(v || '').trim(); return /^[\d.\-\s]+$/.test(x) && x.replace(/\D/g, '').length >= 1 && x.replace(/\D/g, '').length <= 15; };
   let linhas, mapa;
@@ -3126,7 +3184,8 @@ function criarBackend(fb, op) {
         let obs = '', dica = '';
         if (emissao) {
           const tn = norm(tipo);
-          if (/SEM RENACH/.test(tn) && /ABERTO/.test(tn)) { cls = { aba: 'VIA2', assunto: '' }; obs = 'Renach eletronico'; }
+          if (/SEM RENACH/.test(tn)) { cls = { aba: 'VIA2', assunto: '' }; obs = 'Renach eletronico'; }
+          else if (/DESBLOQUEIO/.test(tn) && /\bSIM\b/.test(tn)) { cls = { aba: 'REAB', assunto: '' }; obs = 'DESBLOQUEIO VIA SIM'; }
           else if (/DESBLOQUEIO/.test(tn) && /OUTRO ESTADO|OUTRA UF/.test(tn)) { cls = { aba: 'REAB', assunto: '' }; obs = 'DESBLOQUEIO OUTRO ESTADO'; }
           else if (!cls || EMISSAO_IDS.indexOf(cls.aba) < 0) { if (cls) dica = nomeAba(cls.aba); cls = null; }
           else cls = { aba: cls.aba, assunto: '' };
