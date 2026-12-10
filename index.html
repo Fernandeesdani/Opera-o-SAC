@@ -523,6 +523,14 @@ body{background:#F4F6FA}
 #grid tbody tr:hover .cp-b,.tb tr:hover .cp-b{opacity:1}
 .cp-b:hover{background:#1F6FC5;border-color:#1F6FC5;color:#fff}
 .cp-b:active{transform:scale(.92)}
+.ap-tipo{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.ap-tipo label{font-weight:700;color:var(--marinho)}
+.ap-tipo select{min-width:320px;height:32px}
+.ap-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ap-cx label{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--marinho);margin-bottom:5px}
+.ap-cx .ap-n{font-weight:600;font-size:11px;color:#fff;background:var(--marinho);border-radius:9px;padding:1px 8px}
+.ap-cx textarea{width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:12.5px;line-height:1.55;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;resize:vertical}
+.ap-aviso{color:#C62828;font-weight:600;min-height:16px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -2225,7 +2233,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.7</span>';
+  h += '<span class="ver">versão 5.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2309,26 +2317,59 @@ function abrirColar() {
     [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => passoColagem(ops[sel.i]), 0); } }], 600);
   opcoesDest(m, ops, sel, passoColagem);
 }
+function separarSacCpf(txt) {
+  const sacs = [], cpfs = [];
+  String(txt || '').split(/\r?\n/).forEach(l => {
+    const p = l.split(/[\t;,]|\s+/).map(x => x.trim()).filter(Boolean);
+    if (!p.length) return;
+    const sac = p.find(x => /^[A-Za-z]{2,6}\d+$/.test(x)) || '';
+    const cpf = p.find(x => x !== sac && /^[\d.\-]+$/.test(x) && x.replace(/\D/g, '').length >= 3 && x.replace(/\D/g, '').length <= 11) || '';
+    if (/^(n.?\s*do\s*)?sac$|^protocolo$|^cpf$/i.test(p.join(' ')) || (!sac && !cpf)) return;
+    sacs.push(sac); cpfs.push(cpf);
+  });
+  return { sacs, cpfs };
+}
+function linhasDe(t) { const l = String(t || '').split(/\r?\n/).map(x => x.trim()); while (l.length && !l[l.length - 1]) l.pop(); return l; }
 function abrirColarApoio() {
   if (S.view !== 'grid') abrirAba(S.aba);
   const ops = (S.tiposApoio || []).map(t => '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>').join('');
+  const caixa = (id, rot, ph) => '<div class="ap-cx"><label for="' + id + '">' + rot + ' <span class="ap-n" id="' + id + 'N">0</span></label><textarea id="' + id + '" rows="10" placeholder="' + ph + '" spellcheck="false"></textarea></div>';
   const m = modal('COLAR · EMISSÃO',
-    '<p class="obs">Cole somente o <b>CPF</b> e o <b>Nº do SAC</b> (com ou sem cabeçalho, em qualquer ordem) e escolha o <b>Tipo de RENACH</b>. Os casos novos vão para a planilha desse tipo, com o seu nome na coluna INCLUÍDO POR (APOIO). Se o CPF ou o Nº do SAC já estiver cadastrado, o caso não é incluído e você é avisado.</p>' +
-    '<div class="lin" style="margin-bottom:10px"><label style="font-weight:600;margin-right:8px" for="apTipo">Tipo de RENACH</label><select id="apTipo" style="min-width:300px"><option value="">Selecione…</option>' + ops + '</select></div>' +
-    '<textarea id="colTxt" rows="8" placeholder="Clique aqui e pressione Ctrl+V" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #C9D5E3;border-radius:6px;padding:10px"></textarea>' +
-    '<div class="lin"><button class="btn btn-sm" id="colLer">Ler da área de transferência</button></div>',
+    '<p class="obs" style="margin-top:0">Cole os <b>Nº do SAC</b> e os <b>CPF</b> nos campos abaixo, <b>um por linha</b>, na mesma ordem (a 1ª linha do SAC corresponde à 1ª linha do CPF). Se você colar SAC e CPF juntos num só campo, o sistema separa sozinho. Casos com SAC ou CPF já cadastrados não serão incluídos.</p>' +
+    '<div class="ap-tipo"><label for="apTipo">Tipo de RENACH</label><select id="apTipo"><option value="">Selecione…</option>' + ops + '</select></div>' +
+    '<div class="ap-grade">' + caixa('apSac', 'Nº do SAC', 'SAC0000000') + caixa('apCpf', 'CPF', '00000000000') + '</div>' +
+    '<p class="obs ap-aviso" id="apAviso"></p>',
     [{ t: 'Cancelar' }, { t: 'Ver prévia', pri: true, f: async () => {
-      const tipo = m.querySelector('#apTipo').value, t = m.querySelector('#colTxt').value;
+      const tipo = m.querySelector('#apTipo').value;
+      const ls = linhasDe(m.querySelector('#apSac').value), lc = linhasDe(m.querySelector('#apCpf').value);
       if (!tipo) throw new Error('Selecione o Tipo de RENACH.');
-      if (!t.trim()) throw new Error('Cole as linhas na caixa antes de continuar.');
-      setTimeout(() => previaColar(t, 'EMISSAO', tipo), 0);
-    } }], 640);
-  const ta = m.querySelector('#colTxt');
-  m.querySelector('#apTipo').focus();
-  m.querySelector('#colLer').onclick = async () => {
-    try { const t = await navigator.clipboard.readText(); if (!t || !t.trim()) { toast('A área de transferência está vazia.', 'aviso'); return; } ta.value = t; }
-    catch (e) { toast('O navegador não liberou a leitura automática. Use Ctrl+V na caixa.', 'aviso'); ta.focus(); }
+      if (!ls.length && !lc.length) throw new Error('Cole os Nº do SAC e os CPF antes de continuar.');
+      if (ls.length !== lc.length) throw new Error('A quantidade de linhas não bate: ' + ls.length + ' SAC e ' + lc.length + ' CPF. Cada SAC precisa do seu CPF na mesma linha.');
+      const ruimS = ls.findIndex(v => v && !/^[A-Za-z]{2,6}\d+$/.test(v.replace(/\s+/g, '')));
+      if (ruimS >= 0) throw new Error('Linha ' + (ruimS + 1) + ' do campo Nº do SAC não parece um protocolo: "' + ls[ruimS] + '".');
+      const ruimC = lc.findIndex(v => v && (!/^[\d.\-\s]+$/.test(v) || v.replace(/\D/g, '').length > 11));
+      if (ruimC >= 0) throw new Error('Linha ' + (ruimC + 1) + ' do campo CPF não é um CPF válido: "' + lc[ruimC] + '".');
+      const itens = ls.map((v, k) => ({ nsac: v.replace(/\s+/g, ''), cpf: lc[k], tipo: '' })).filter(x => x.nsac || x.cpf);
+      setTimeout(() => previaColar(itens, 'EMISSAO', tipo), 0);
+    } }], 700);
+  const tS = m.querySelector('#apSac'), tC = m.querySelector('#apCpf'), av = m.querySelector('#apAviso');
+  const contar = () => {
+    const a = linhasDe(tS.value).length, b = linhasDe(tC.value).length;
+    m.querySelector('#apSacN').textContent = a; m.querySelector('#apCpfN').textContent = b;
+    av.textContent = a !== b && a && b ? 'Atenção: ' + a + ' SAC e ' + b + ' CPF. As quantidades precisam ser iguais.' : '';
   };
+  const colarJunto = ev => {
+    const t = ev.clipboardData && ev.clipboardData.getData('text');
+    if (!t) return;
+    const temDois = t.split(/\r?\n/).some(l => /[A-Za-z]{2,6}\d+/.test(l) && /(^|[\s\t;,])[\d.\-]{3,}($|[\s\t;,])/.test(l.replace(/[A-Za-z]{2,6}\d+/g, ' ')));
+    if (!temDois) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const r = separarSacCpf(t);
+    tS.value = r.sacs.join('\n'); tC.value = r.cpfs.join('\n'); contar();
+    toast(r.sacs.length + ' linha(s) separadas em Nº do SAC e CPF.', 'ok', 2500);
+  };
+  [tS, tC].forEach(t => { t.addEventListener('paste', colarJunto); t.addEventListener('paste', ev => ev.stopPropagation()); t.addEventListener('input', contar); });
+  m.querySelector('#apTipo').focus();
 }
 function passoColagem(dest) {
   const txtObs = dest.modo === 'PREV' ? 'Cole as linhas com o <b>CPF</b> e o <b>tipo</b> (ex.: A164+MBCA+TEVE, CCAB+A164+MBCA+TEVE, TRRC,S, Desbloqueio Outro Estado, Desbloqueio via SIM). Cada linha vai para o seu assunto.'
@@ -2396,7 +2437,7 @@ function escolherAssunto(txt) {
 async function previaColar(txt, modo, tipoFixo) {
   if (!isAdmin() && !(isApoio() && tipoFixo)) return;
   const emissao = modo === 'EMISSAO';
-  const itens = window.BACK.lerColagem(txt || '');
+  const itens = Array.isArray(txt) ? txt : window.BACK.lerColagem(txt || '');
   if (!itens.length) { toast('Nenhum registro encontrado. Copie as linhas com Protocolo e CPF.', 'aviso', 7000); return; }
   carregando(true, 'Analisando ' + itens.length + ' registro(s)…');
   const params = emissao ? { itens: itens, previa: true, modo: 'EMISSAO', tipoFixo: tipoFixo || '' } : { itens: itens, previa: true, destino: modo };
@@ -3171,7 +3212,7 @@ function lerColagem(txt) {
   else {
     linhas = [t.cab].concat(t.linhas);
     mapa = l => {
-      const cel = l.map(v => String(v == null ? '' : v).trim());
+      const cel = [].concat(...l.map(v => String(v == null ? '' : v).trim()).map(v => (/\s/.test(v) && v.split(/\s+/).some(x => /^[A-Z]{2,6}\d+$/i.test(x)) && v.split(/\s+/).some(x => /^[\d.\-]{3,}$/.test(x))) ? v.split(/\s+/) : [v]));
       const a = cel.findIndex(ehSac);
       const b = cel.findIndex((v, i) => i !== a && ehCpf(v));
       let c = cel.findIndex((v, i) => i !== a && i !== b && /[A-Za-zÀ-ú]/.test(v) && !ehSac(v));
