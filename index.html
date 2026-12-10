@@ -1760,7 +1760,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); const r = ativoReg(); if (r && S.ativo.col !== 'STATUS') salvar(r, S.ativo.col, ''); }
   else if ((e.ctrlKey || e.metaKey) && (k.toLowerCase() === 'c' || k === 'Insert') && textoSelecionadoNaGrade()) { }
   else if (e.ctrlKey && k === 'Insert') { e.preventDefault(); const fx = faixaRet(); if (fx) copiarTexto(textoFaixa(fx), 'Células copiadas'); else { const r = ativoReg(); if (r) copiarTexto(valorDe(r, S.ativo.col)); } }
-  else if (e.shiftKey && k === 'Insert' && isAdmin()) { e.preventDefault(); colarDoMenu(); }
+  else if (e.shiftKey && k === 'Insert' && gestor()) { e.preventDefault(); colarDoMenu(); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'c' && faixaRet()) { const fx = faixaRet(); if (navigator.clipboard) navigator.clipboard.writeText(textoFaixa(fx)).then(() => toast((fx.i1 - fx.i0 + 1) * (fx.c1 - fx.c0 + 1) + ' célula(s) copiada(s).', 'ok', 1500)).catch(() => {}); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'c') { const r = ativoReg(); if (r && navigator.clipboard) navigator.clipboard.writeText(valorDe(r, S.ativo.col)).then(() => toast('Copiado.', 'ok', 1200)).catch(() => {}); }
   else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); const col = colAtual().find(c => c.k === S.ativo.col); if (col.lista) abrirLista(); else iniciarEdicao(k); }
@@ -1773,7 +1773,7 @@ document.addEventListener('paste', e => {
   const txt = e.clipboardData && e.clipboardData.getData('text');
   if (!txt) return;
   e.preventDefault();
-  if (!isAdmin()) { toast(isApoio() ? 'Para incluir casos, use o botão COLAR.' : 'A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
+  if (!gestor()) { toast('A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
   if (S.ativo && S.ordem[S.ativo.i] && !pareceImportacao(txt)) { colarNasCelulas(txt); return; }
   if (S.aba === 'MEUS' || S.aba === 'PARADOS') { toast('Abra uma planilha ou use o botão COLAR para incluir registros.', 'aviso'); return; }
   importarColagem(txt);
@@ -1785,6 +1785,13 @@ function pareceImportacao(txt) {
   return /^[A-Z]{2,6}\d{5,}$/i.test(c1.replace(/\s+/g, '')) || /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(c1);
 }
 function importarColagem(txt) {
+  if (isApoio()) {
+    if (EMISSAO.indexOf(S.aba) < 0) { toast('Abra a planilha de emissão onde os casos devem entrar, ou use o botão COLAR.', 'aviso'); return; }
+    const itens = window.BACK.lerColagem(txt || '');
+    if (!itens.length) { toast('Nenhum Nº do SAC ou CPF foi encontrado no que você colou.', 'aviso', 6000); return; }
+    previaColar(itens, 'EMISSAO', S.aba);
+    return;
+  }
   if (S.aba === 'PREV') colagemPreventivo(txt, S.assunto);
   else previaColar(txt, 'EMISSAO');
 }
@@ -2233,7 +2240,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.8</span>';
+  h += '<span class="ver">versão 5.9</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2258,7 +2265,7 @@ function menuLinha(r, x, y, col) {
   if (r.NSAC && col !== 'NSAC') h += '<div class="it" data-a="cpSac">Copiar Nº do SAC</div>';
   if (r.CPF && col !== 'CPF') h += '<div class="it" data-a="cpCpf">Copiar CPF</div>';
   if (r.NSAC && r.CPF) h += '<div class="it" data-a="cpAmbos">Copiar Nº do SAC + CPF</div>';
-  if (adm) h += '<div class="it" data-a="colar">Colar aqui</div>';
+  if (gestor()) h += '<div class="it" data-a="colar">Colar aqui</div>';
   if (adm) h += '<div class="tit"></div><div class="it" data-a="det">Ver detalhes e histórico</div>';
   if (adm) {
     h += '<div class="tit">Mover para</div>' + S.abas.filter(a => a.id !== 'PREV' && a.id !== r.ABA).map(a => '<div class="it" data-mover="' + a.id + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + a.cor + ';margin-right:8px"></span>' + esc(a.nome) + '</div>').join('') +
