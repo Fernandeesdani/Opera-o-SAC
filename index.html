@@ -530,6 +530,67 @@ body{background:#F4F6FA}
 .ap-cx label{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--marinho);margin-bottom:5px}
 .ap-cx .ap-n{font-weight:600;font-size:11px;color:#fff;background:var(--marinho);border-radius:9px;padding:1px 8px}
 .ap-cx textarea{width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:12.5px;line-height:1.55;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;resize:vertical}
+.atuar-b{background:#1F8F4E;color:#fff;border:0;border-radius:8px;padding:0 14px;height:34px;font-weight:700;cursor:pointer;letter-spacing:.3px;box-shadow:0 2px 6px rgba(31,143,78,.3)}
+.atuar-b:hover{background:#18763F}
+.atuar-b .mn{background:#fff;color:#1F8F4E;border-radius:9px;padding:0 7px;margin-left:4px;font-size:11.5px}
+#atuarBg{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0F2A47 0,#1C3E66 100%);display:flex;flex-direction:column;overflow:auto}
+.at-topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 22px;gap:16px}
+.at-topo .btn{justify-self:start}
+.at-prod{justify-self:center;display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:16px;padding:8px 34px;box-shadow:0 6px 18px rgba(0,0,0,.25);min-width:220px}
+.at-prod span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#5E6E82}
+.at-prod b{font-size:34px;line-height:1.1;color:#1F8F4E}
+.at-fila{justify-self:end;display:flex;align-items:baseline;gap:8px;color:#CFE0F3}
+.at-fila span{font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.at-fila b{font-size:22px;color:#fff}
+.at-area{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:10px 20px 40px}
+.at-card{width:min(860px,100%);background:#fff;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);border-top:6px solid var(--c,#14365C);padding:22px 26px;transition:opacity .18s,transform .18s}
+.at-card.saindo{opacity:.35;transform:translateX(-14px)}
+.at-cab{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.at-tag{background:var(--c,#14365C);color:#fff;font-weight:700;border-radius:20px;padding:4px 14px;font-size:13px}
+.at-data{margin-left:auto;color:#5E6E82;font-size:12.5px}
+.at-principal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.at-principal .at-c{background:#F3F7FC;border:1px solid #DCE6F2;border-radius:10px;padding:12px 16px}
+.at-principal .at-c b{font-size:24px}
+.at-sec{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:12px}
+.at-c span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#5E6E82;margin-bottom:3px}
+.at-c b{font-size:15px;color:#14365C;display:inline-flex;align-items:center;gap:4px}
+.at-c .cp-b{opacity:.8}
+#atuarBg .at-c .cp-v{font-size:15px;font-weight:700;color:#14365C;letter-spacing:.2px}
+#atuarBg .at-principal .cp-v{font-size:26px;letter-spacing:.5px}
+#atuarBg .at-principal .cp-b{width:26px;height:26px}
+.at-oqf{flex-basis:100%;background:#FFF8E6;border:1px solid #F0D9A0;border-radius:8px;padding:8px 12px}
+.at-oqf b{font-size:16px;color:#7A5200}
+.at-obs label,.at-ret label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#5E6E82;margin-bottom:4px}
+.at-obs textarea,.at-ret textarea{width:100%;box-sizing:border-box;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;font-size:13px;resize:vertical}
+.at-trat{margin-top:14px;border-top:1px solid #E3E9F0;padding-top:14px}
+.at-tt{font-weight:700;color:#14365C;margin-bottom:10px;font-size:14px}
+.at-tt small{font-weight:400;color:#5E6E82;margin-left:6px}
+.at-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.at-ops button{text-align:left;border:1px solid #C9D5E3;background:#fff;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600;color:#14365C;cursor:pointer;display:flex;align-items:center;gap:8px}
+.at-ops button:hover{border-color:#1F8F4E;background:#EEF8F2;color:#18763F}
+.at-ops button.ret:hover{border-color:#C26A00;background:#FFF4E5;color:#9A5400}
+.at-ops button i{font-style:normal;background:#E8EEF6;color:#14365C;border-radius:5px;min-width:20px;text-align:center;font-size:11.5px;padding:1px 0}
+.at-ret{margin-top:12px;background:#FFF8EE;border:1px solid #F0D2A8;border-radius:8px;padding:10px 12px}
+.at-ret .lin{justify-content:flex-end;margin-top:8px}
+.at-fim{text-align:center;padding:46px 26px}
+.at-fim .at-ok{width:64px;height:64px;border-radius:50%;background:#1F8F4E;color:#fff;font-size:34px;line-height:64px;margin:0 auto 12px}
+.at-fim h2{color:#14365C;margin:0 0 6px}
+.at-fim p{color:#5E6E82;max-width:520px;margin:0 auto 14px}
+.at-tipos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.at-tipos span{background:#EEF3F9;border-radius:14px;padding:3px 12px;font-size:12px;color:#14365C;font-weight:600}
+.tb.dist td{vertical-align:middle}
+.tb.dist td.ord{white-space:nowrap}
+.tb.dist td.ord b{display:inline-block;width:26px;color:#14365C}
+.tb.dist td.ord button{border:1px solid #C9D5E3;background:#fff;border-radius:4px;width:24px;height:22px;cursor:pointer;font-size:10px;color:#14365C;margin-left:2px}
+.tb.dist td.ord button:disabled{opacity:.3;cursor:default}
+.dist-ps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dist-p{display:inline-flex;align-items:center;gap:5px;border:1px solid #C9D5E3;border-radius:16px;padding:3px 11px 3px 7px;font-size:12.5px;cursor:pointer;background:#fff;user-select:none}
+.dist-p input{margin:0}
+.dist-p.on{background:#E3F2EA;border-color:#7DC09A;color:#14532D;font-weight:600}
+.dist-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px}
+.dist-res div{display:flex;gap:8px;font-size:12.5px;border-bottom:1px dashed #E3E9F0;padding:4px 0}
+.dist-res b{min-width:90px;color:#14365C}
+.dist-res i{color:#9AA5B3}
 .ex-sel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F3F6FA;border:1px solid #DCE4EE;border-radius:8px;padding:8px 12px;margin:0 0 10px}
 .ex-sel.on{background:#E8F1FB;border-color:#9DBCE0}
 .ex-sel .ex-n{font-weight:600;color:var(--marinho);min-width:130px}
@@ -619,6 +680,7 @@ body{background:#F4F6FA}
     <div class="ola"><div class="ola-esq"><h1 id="olaTxt"></h1><div class="mprod" id="prodMini"></div></div>
       <div class="ferr">
         <button class="meus aviso-btn" id="bAvisos" hidden title="Receber aviso no computador quando chegarem processos novos">🔔 Ativar avisos</button>
+        <button class="atuar-b" id="bAtuar" hidden title="Abrir os processos um por vez, em cards">▶ Atuar</button>
         <button class="meus" id="bMeus">Meus atendimentos</button>
         <button class="meus sino" id="bSino" hidden title="Notificações">🔔</button>
         <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
@@ -997,6 +1059,7 @@ async function iniciar() {
     $('#adminOps').hidden = !isAdmin() && !isApoio();
     ['#bExportar', '#bLimpar'].forEach(q => { $(q).hidden = !isAdmin(); });
     $('#bMeus').hidden = isApoio();
+    $('#bAtuar').hidden = gestor();
     document.querySelectorAll('.soadm').forEach(el => el.hidden = !isAdmin());
     const dias = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
     $('#hojeTxt').textContent = dias[new Date().getDay()] + ', ' + hojeBR();
@@ -1006,7 +1069,7 @@ async function iniciar() {
     montarRapidos();
     aplicarNomeExtra();
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
-    S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30;
+    S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30; S.distrib = d.distribuicao || []; S.atuarAuto = false;
     S.inicioSessao = Date.now(); S.ultTrat = lsLer(chaveLS('ut'), 0); S.ocioso = null;
     montarBotaoAvisos(); montarSino();
     setTimeout(verificarMeusParados, 4000);
@@ -1213,6 +1276,7 @@ function atualizarTudo(cabecalho) {
     renderCorpo();
     renderProd();
   } else if ($('#prodBox')) renderProducao();
+  if (!gestor()) { montarBotaoAtuar(); if ($('#atuarBg')) atuarConferir(); }
   else if ($('#exclBox') && !(document.activeElement && document.activeElement.id === 'exBusca')) renderExcluidos();
   renderStatus();
 }
@@ -1748,7 +1812,7 @@ document.addEventListener('keydown', e => {
   S.ultimaAtividade = Date.now();
   if ($('#app').hidden) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && S.view === 'grid') { e.preventDefault(); $('#iBusca').focus(); $('#iBusca').select(); return; }
-  if (S.view !== 'grid' || S.editando || $('#lista') || $('.fmenu') || $('.modal-bg') || $('.retpop')) return;
+  if (S.view !== 'grid' || S.editando || $('#lista') || $('.fmenu') || $('.modal-bg') || $('.retpop') || $('#atuarBg')) return;
   const tag = (document.activeElement && document.activeElement.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   const k = e.key;
@@ -1775,7 +1839,7 @@ document.addEventListener('keydown', e => {
 });
 ['mousemove', 'mousedown', 'wheel'].forEach(ev => document.addEventListener(ev, () => { S.ultimaAtividade = Date.now(); }, { passive: true }));
 document.addEventListener('paste', e => {
-  if ($('#app').hidden || S.view !== 'grid' || S.editando || $('.modal-bg') || $('.retpop')) return;
+  if ($('#app').hidden || S.view !== 'grid' || S.editando || $('.modal-bg') || $('.retpop') || $('#atuarBg')) return;
   const tag = (document.activeElement && document.activeElement.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   const txt = e.clipboardData && e.clipboardData.getData('text');
@@ -2264,7 +2328,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.3</span>';
+  h += '<span class="ver">versão 6.4</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2693,10 +2757,182 @@ async function abrirConfig() {
   renderStatus();
   try { S.admin = await chamar('adminDados'); renderConfig(); } catch (e) { toast(e.message, 'erro'); abrirAba(S.aba); }
 }
+const filaDe = r => r.ABA === 'PREV' ? 'PREV:' + (assuntoDe(r) || '') : r.ABA;
+function filaNome(f) { return /^PREV:/.test(f) ? 'Preventivo › ' + f.slice(5) : nomeAba(f); }
+function filasTodas() {
+  const base = S.abas.filter(a => a.id !== 'PREV' && (a.id !== 'DSIM' || S.nomeExtra)).map(a => a.id).concat(S.assuntos.map(a => 'PREV:' + a));
+  const salvas = (S.distrib || []).map(x => x.f).filter(f => base.indexOf(f) >= 0);
+  return salvas.concat(base.filter(f => salvas.indexOf(f) < 0));
+}
+function minhasFilas() {
+  if (!S.user) return [];
+  return (S.distrib || []).filter(x => x.p.indexOf(S.user.nome) >= 0).map(x => x.f);
+}
+const livre = r => !r.TRATATIVA && !r.ARQ && !r.EXCL && !concluido(r) && r.ABA !== 'LIXEIRA' && r.ABA !== 'NC';
+function filaAtuar() {
+  const eu = S.user.nome, fs = minhasFilas();
+  const pos = r => { const i = fs.indexOf(filaDe(r)); return i < 0 ? 999 : i; };
+  const ord = (a, b) => pos(a) - pos(b) || (Number(a.ORD) || 0) - (Number(b.ORD) || 0) || String(a.CRIADO_EM || '').localeCompare(String(b.CRIADO_EM || ''));
+  const meus = S.reg.filter(r => r.SERVIDOR === eu && livre(r)).sort(ord);
+  const vagos = S.reg.filter(r => !r.SERVIDOR && livre(r) && fs.indexOf(filaDe(r)) >= 0 && !(S.atuarPulados && S.atuarPulados.has(r.ID))).sort(ord);
+  return { meus, vagos, total: meus.length + vagos.length };
+}
+function montarBotaoAtuar() {
+  const b = $('#bAtuar');
+  if (!b || !S.user || gestor()) return;
+  const f = filaAtuar();
+  b.hidden = false;
+  b.innerHTML = '▶ Atuar' + (f.total ? ' <span class="mn">' + f.total + '</span>' : '');
+  if (!S.atuarAuto && S.iniciado !== undefined && minhasFilas().length && f.total && !$('#atuarBg') && !$('.modal-bg')) { S.atuarAuto = true; setTimeout(() => { if (!$('#atuarBg') && !$('.modal-bg') && S.view === 'grid') abrirAtuar(); }, 1200); }
+}
+$('#bAtuar').addEventListener('click', () => abrirAtuar());
+function prodHoje() { const h = periodo('hoje'); return Object.values(contar(h[0], h[1], S.user.nome)).reduce((a, b) => a + b, 0); }
+function abrirAtuar() {
+  if (!S.user || gestor()) return;
+  S.atuarAuto = true;
+  if (!minhasFilas().length && !filaAtuar().meus.length) {
+    modal('Atuar', '<p>O administrador ainda não definiu os tipos de processo que você atua.</p><p class="obs">Peça para ele configurar em <b>Configurações › Distribuição</b>. Enquanto isso, você pode continuar trabalhando pela planilha.</p>', [{ t: 'OK', pri: true }], 460);
+    return;
+  }
+  document.querySelectorAll('#atuarBg').forEach(x => x.remove());
+  const bg = document.createElement('div');
+  bg.id = 'atuarBg';
+  bg.innerHTML = '<div class="at-topo"><button class="btn" id="atSair">‹ Voltar à planilha</button><div class="at-prod" id="atProd"></div><div class="at-fila" id="atFila"></div></div><div class="at-area" id="atArea"></div>';
+  document.body.appendChild(bg);
+  bg.querySelector('#atSair').onclick = fecharAtuar;
+  S.atuarId = null; S.atuarPulados = new Set();
+  atuarProximo();
+}
+function fecharAtuar() { const b = $('#atuarBg'); if (b) b.remove(); S.atuarId = null; S.atuarOcupado = false; atualizarTudo(false); }
+function atuarTopo() {
+  const bg = $('#atuarBg'); if (!bg) return;
+  const f = filaAtuar();
+  bg.querySelector('#atProd').innerHTML = '<span>Minha produção hoje</span><b>' + prodHoje() + '</b>';
+  bg.querySelector('#atFila').innerHTML = '<span>Na sua fila</span><b>' + f.total + '</b>';
+}
+async function atuarProximo() {
+  const bg = $('#atuarBg'); if (!bg) return;
+  if (S.atuarOcupado) return;
+  S.atuarOcupado = true;
+  try {
+    for (let tent = 0; tent < 15; tent++) {
+      const f = filaAtuar();
+      const r = f.meus[0] || f.vagos[0];
+      if (!r) { S.atuarId = null; atuarTopo(); atuarVazio(); return; }
+      if (r.SERVIDOR !== S.user.nome) {
+        try {
+          const res = await chamar('salvarCelula', { id: r.ID, campo: 'SERVIDOR', valor: S.user.nome, anterior: '' });
+          mesclar(res.registro);
+          if (res.conflito || (S.porId[r.ID] && S.porId[r.ID].SERVIDOR !== S.user.nome)) { S.atuarPulados.add(r.ID); continue; }
+        } catch (e) {
+          if (/limite/i.test(e.message)) { toast(e.message, 'aviso', 8000); S.atuarId = null; atuarTopo(); atuarVazio(e.message); return; }
+          S.atuarPulados.add(r.ID); continue;
+        }
+      }
+      S.atuarId = r.ID;
+      atuarTopo();
+      atuarCard(S.porId[r.ID] || r);
+      return;
+    }
+    atuarVazio();
+  } finally { S.atuarOcupado = false; }
+}
+function atuarConferir() {
+  if (S.atuarOcupado || !$('#atuarBg')) return;
+  atuarTopo();
+  const r = S.atuarId && S.porId[S.atuarId];
+  if (S.atuarId && (!r || r.SERVIDOR !== S.user.nome || !livre(r))) { if (!S.atuarSalvando) atuarProximo(); return; }
+  if (!S.atuarId && filaAtuar().total) atuarProximo();
+}
+function atuarVazio(msg) {
+  const a = $('#atArea'); if (!a) return;
+  a.innerHTML = '<div class="at-card at-fim"><div class="at-ok">✓</div><h2>' + (msg ? 'Limite atingido' : 'Fila em dia!') + '</h2><p>' + esc(msg || 'Não há processos esperando nos tipos que você atua. Assim que novos casos forem colados, eles aparecem aqui automaticamente.') + '</p><div class="at-tipos">' + minhasFilas().map(f => '<span>' + esc(filaNome(f)) + '</span>').join('') + '</div></div>';
+}
+function atuarCard(r) {
+  const a = $('#atArea'); if (!a) return;
+  const prev = r.ABA === 'PREV';
+  const aba = S.abas.find(x => x.id === r.ABA) || { cor: '#14365C' };
+  const ops = opcoesDe(r, 'TRATATIVA').filter(Boolean);
+  const campo = (rot, v, cp) => v ? '<div class="at-c"><span>' + rot + '</span><b>' + (cp ? cpHTML(v) : esc(v)) + '</b></div>' : '';
+  const cpf = valorDe(r, 'CPF');
+  const oqf = prev ? (r.OQF || valorDe(r, 'OQF')) : '';
+  a.innerHTML = '<div class="at-card" style="--c:' + aba.cor + '">' +
+    '<div class="at-cab"><span class="at-tag">' + esc(filaNome(filaDe(r))) + '</span>' + (r.STATUS && !prev ? '<span class="st st-' + esc(r.STATUS) + '">' + esc(r.STATUS) + '</span>' : '') + '<span class="at-data">' + esc(r.DATA ? 'Data: ' + r.DATA : '') + '</span></div>' +
+    '<div class="at-principal">' + campo('Nº do SAC', r.NSAC, true) + campo('CPF', cpf, true) + '</div>' +
+    '<div class="at-sec">' + campo('RENACH', r.RENACH, true) + (oqf ? '<div class="at-c at-oqf"><span>O que fazer</span><b>' + esc(oqf) + '</b></div>' : '') + campo('Tipo informado', r.TEXTO_ORIGEM && r.TEXTO_ORIGEM !== filaNome(filaDe(r)) ? r.TEXTO_ORIGEM : '') + campo('Incluído por (Apoio)', r.APOIO) + campo('Respondido em lote', r.LOTE_RESP) + '</div>' +
+    (prev ? '' : '<div class="at-obs"><label for="atObs">Observações</label><textarea id="atObs" rows="2" placeholder="Opcional">' + esc(r.OBSERVACOES || '') + '</textarea></div>') +
+    '<div class="at-trat"><div class="at-tt">Tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
+    ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
+    '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div></div>' +
+    '</div>';
+  const card = a.querySelector('.at-card');
+  card.querySelectorAll('[data-trat]').forEach(b => b.onclick = () => atuarEscolher(r, b.dataset.trat));
+  const rt = card.querySelector('#atRet');
+  card.querySelector('#atRetC').onclick = () => { rt.hidden = true; };
+  card.querySelector('#atRetS').onclick = () => atuarGravar(r, 'RETORNO', card.querySelector('#atRetTxt').value.trim());
+  card.querySelector('#atRetTxt').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); card.querySelector('#atRetS').click(); } });
+}
+function atuarEscolher(r, v) {
+  const card = $('#atArea .at-card'); if (!card) return;
+  if (v === 'RETORNO') { const rt = card.querySelector('#atRet'); rt.hidden = false; const t = rt.querySelector('textarea'); t.value = r.RETORNO || ''; t.focus(); return; }
+  atuarGravar(r, v);
+}
+async function atuarGravar(r, v, retorno) {
+  if (S.atuarSalvando) return;
+  const card = $('#atArea .at-card');
+  S.atuarSalvando = true;
+  if (card) card.classList.add('saindo');
+  try {
+    const ob = card && card.querySelector('#atObs');
+    if (ob && ob.value.trim() !== String(r.OBSERVACOES || '').trim()) await salvar(r, 'OBSERVACOES', ob.value, undefined, true);
+    await salvar(r, 'TRATATIVA', v, v === 'RETORNO' ? retorno : undefined);
+  } finally { S.atuarSalvando = false; }
+  const atual = S.porId[r.ID];
+  if (atual && !atual.TRATATIVA) { if (card) card.classList.remove('saindo'); return; }
+  toast('Tratativa registrada: ' + v + (r.NSAC ? ' · ' + r.NSAC : ''), 'ok', 1800);
+  S.atuarId = null;
+  atuarProximo();
+}
+document.addEventListener('keydown', e => {
+  if (!$('#atuarBg') || $('.modal-bg')) return;
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (e.key === 'Escape') { const rt = $('#atRet'); if (rt && !rt.hidden) { rt.hidden = true; } else fecharAtuar(); e.preventDefault(); e.stopPropagation(); return; }
+  if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+  if (/^[1-9]$/.test(e.key)) { const b = document.querySelectorAll('#atArea [data-trat]')[+e.key - 1]; if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }
+}, true);
+function renderDistrib() {
+  const box = $('#distBox'); if (!box) return;
+  const servs = (S.admin && S.admin.servidoras) || S.servidoras;
+  if (!S.distEdit) { S.distEdit = filasTodas().map(f => { const x = (S.distrib || []).find(y => y.f === f); return { f: f, p: x ? x.p.slice() : [] }; }); S.distSujo = false; }
+  const E = S.distEdit;
+  const pend = f => S.reg.filter(r => !r.SERVIDOR && livre(r) && filaDe(r) === f).length;
+  let h = '<p class="obs">Defina <b>quem atua em cada tipo de processo</b> e a <b>ordem de prioridade</b> das filas. Quando o servidor clica em <b>▶ Atuar</b> (ou entra no sistema), os processos dos tipos dele abrem um por vez em um card: primeiro os que já estão no nome dele, depois os vagos da fila mais prioritária, na ordem em que foram colados. O processo é atribuído a ele automaticamente quando o card abre, e um mesmo tipo pode ter vários servidores — cada processo vai para um só.</p>' +
+    '<table class="tb dist"><tr><th style="width:70px">Ordem</th><th>Tipo de processo</th><th>Quem atua</th><th style="width:90px">Vagos agora</th></tr>' +
+    E.map((x, i) => '<tr data-i="' + i + '"><td class="ord"><b>' + (i + 1) + 'º</b><button data-mv="-1" title="Subir"' + (i ? '' : ' disabled') + '>▲</button><button data-mv="1" title="Descer"' + (i < E.length - 1 ? '' : ' disabled') + '>▼</button></td><td><b>' + esc(filaNome(x.f)) + '</b></td><td><div class="dist-ps">' +
+      servs.map(n => '<label class="dist-p' + (x.p.indexOf(n) >= 0 ? ' on' : '') + '"><input type="checkbox" data-p="' + esc(n) + '"' + (x.p.indexOf(n) >= 0 ? ' checked' : '') + '>' + esc(n) + '</label>').join('') +
+      (x.p.length ? '' : '<span class="obs" style="margin:0">ninguém definido</span>') + '</div></td><td style="text-align:center">' + pend(x.f) + '</td></tr>').join('') + '</table>' +
+    '<h4 style="margin:16px 0 6px;color:#14365C">Resumo por servidor</h4><div class="dist-res">' +
+    servs.map(n => { const fs = E.filter(x => x.p.indexOf(n) >= 0).map(x => filaNome(x.f)); return '<div><b>' + esc(n) + '</b><span>' + (fs.length ? fs.map(esc).join(' · ') : '<i>nenhum tipo definido</i>') + '</span></div>'; }).join('') + '</div>' +
+    '<div class="lin" style="margin-top:14px"><button class="btn-pri" id="distSalvar"' + (S.distSujo ? '' : ' disabled') + '>Salvar distribuição</button><button class="btn" id="distDesf"' + (S.distSujo ? '' : ' disabled') + '>Descartar alterações</button>' + (S.distSujo ? '<span class="obs" style="margin:0;color:#B26A00">Há alterações não salvas.</span>' : '') + '</div>';
+  box.innerHTML = h;
+  box.querySelectorAll('tr[data-i]').forEach(tr => {
+    const i = +tr.dataset.i;
+    tr.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= E.length) return; const t = E[i]; E[i] = E[j]; E[j] = t; S.distSujo = true; renderDistrib(); });
+    tr.querySelectorAll('[data-p]').forEach(c => c.onchange = () => { const n = c.dataset.p; const x = E[i]; if (c.checked) { if (x.p.indexOf(n) < 0) x.p.push(n); } else x.p = x.p.filter(y => y !== n); S.distSujo = true; renderDistrib(); });
+  });
+  box.querySelector('#distDesf').onclick = () => { S.distEdit = null; renderDistrib(); };
+  box.querySelector('#distSalvar').onclick = async () => {
+    try {
+      const r = await chamar('salvarDistribuicao', { lista: E });
+      S.distrib = r.lista; S.distEdit = null; renderDistrib();
+      toast('Distribuição salva. Os servidores já recebem os processos pela nova regra.', 'ok', 5000);
+    } catch (e) { toast(e.message, 'erro'); }
+  };
+}
 function renderConfig() {
   const A = S.admin;
   let h = '<div class="pagina"><div class="topo-pag"><button class="btn" data-acao="voltar">‹ Voltar à planilha</button><h2>Configurações</h2>' +
-    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button><button data-cfg="parados" class="' + (S.cfgAba === 'parados' ? 'on' : '') + '">Parados' + (S.paradosN ? ' <span class="tag tag-nc">' + S.paradosN + '</span>' : '') + '</button></div></div>';
+    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="distrib" class="' + (S.cfgAba === 'distrib' ? 'on' : '') + '">Distribuição</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button><button data-cfg="parados" class="' + (S.cfgAba === 'parados' ? 'on' : '') + '">Parados' + (S.paradosN ? ' <span class="tag tag-nc">' + S.paradosN + '</span>' : '') + '</button></div></div>';
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
@@ -2711,6 +2947,8 @@ function renderConfig() {
     h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login do servidor deve ser igual ao nome desta lista.</p>' +
       '<div class="chips">' + A.servidoras.map((n, i) => '<span class="chip">' + esc(n) + '<button data-acao="remServ" data-i="' + i + '" title="Remover">×</button></span>').join('') + '</div>' +
       '<div class="lin"><input type="text" id="novoServ" placeholder="Novo nome" style="width:200px"><button class="btn" data-acao="addServ">Adicionar nome</button></div></div></div>';
+  } else if (S.cfgAba === 'distrib') {
+    h += '<div class="sec"><h3>Distribuição automática dos processos</h3><div class="cnt" id="distBox"></div></div>';
   } else if (S.cfgAba === 'parados') {
     h += '<div class="sec"><h3>Processos parados sem tratativa</h3><div class="cnt" id="parBox"><p class="obs">Carregando…</p></div></div>';
   } else if (S.cfgAba === 'excluidos') {
@@ -2724,6 +2962,7 @@ function renderConfig() {
   h += '</div>';
   $('#vCfg').innerHTML = h;
   if (S.cfgAba === 'producao') renderProducao();
+  if (S.cfgAba === 'distrib') { S.distEdit = null; renderDistrib(); }
   if (S.cfgAba === 'excluidos') renderExcluidos();
   if (S.cfgAba === 'parados') carregarParados(true);
 }
@@ -3085,6 +3324,7 @@ window.__sessaoEncerrada = function () {
 window.__configMudou = function (c) {
   if (!S.user) return;
   if (c.minParado) S.minParado = c.minParado;
+  if (c.distribuicao) { S.distrib = c.distribuicao; if (S.view === 'grid') montarBotaoAtuar(); if ($('#distBox') && !S.distEdit) renderDistrib(); }
   if (c.nomeExtra !== undefined && c.nomeExtra !== S.nomeExtra) { S.nomeExtra = c.nomeExtra; montarAbas(); }
   S.servidoras = c.servidoras; S.contam = c.contam; if (S.user && !isAdmin() && !isApoio() && S.servidoras.indexOf(S.user.nome) < 0) S.servidoras.push(S.user.nome); S.limite = c.limite || 20;
   if (S.view === 'grid') renderProd(); else if ($('#prodBox')) renderProducao();
@@ -3315,6 +3555,7 @@ function criarBackend(fb, op) {
     return l;
   };
   const minParado = () => { const n = parseInt(config.minParado, 10); return n >= 5 ? n : 30; };
+  const distribuicao = () => (Array.isArray(config.distribuicao) ? config.distribuicao : Object.values(config.distribuicao || {})).filter(x => x && x.f).map(x => ({ f: String(x.f), p: (Array.isArray(x.p) ? x.p : Object.values(x.p || {})).map(String) }));
   const limite = () => { const n = parseInt(config.limiteAtrib, 10); return n > 0 ? n : 20; };
   const abertosDe = nome => Object.keys(cache).filter(id => { const r = cache[id]; return r.SERVIDOR === nome && !r.TRATATIVA && !r.EXCL && !r.ARQ && r.ABA !== LIXEIRA; }).length;
   const contam = () => (Array.isArray(config.contam) ? config.contam.slice() : TRAT_GERAL.concat(TRAT_PREV, TRAT_LEGADO));
@@ -3376,7 +3617,7 @@ function criarBackend(fb, op) {
       if (eu && (!meu || meu.ativo !== true || meu.substituidoPor)) encerrar();
       else if (eu && meu && meu.perfil !== eu.perfil) encerrar();
     }, () => encerrar()));
-    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidorasTodas(), contam: contam(), limite: limite(), nomeExtra: String(config.nomeExtra || ''), minParado: minParado() }); }, () => {}));
+    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidorasTodas(), contam: contam(), limite: limite(), nomeExtra: String(config.nomeExtra || ''), minParado: minParado(), distribuicao: distribuicao() }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
     if (isAdmin()) {
       desligar.push(fb.onValue(R('tratHora'), s => {
@@ -3621,7 +3862,7 @@ function criarBackend(fb, op) {
       if (isAdmin()) { await migrarLixeira(); await esvaziarDsim(); await ocultarHorasAntigas(); }
       ouvir();
       return {
-        usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), minParado: minParado(), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
+        usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), minParado: minParado(), distribuicao: distribuicao(), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
         assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, tiposApoio: TIPOS_APOIO.map(t => [t.id, t.rotulo]), servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
@@ -4098,6 +4339,17 @@ function criarBackend(fb, op) {
       out.sort((a, b) => b[2] - a[2]);
       resumo.sort((a, b) => b[1] - a[1]);
       return { limite: lim, lista: out, servidores: resumo };
+    },
+
+    async salvarDistribuicao(d) {
+      exigirLogin(true);
+      const validas = ABAS.map(a => a.id).filter(id => id !== 'PREV').concat(ASSUNTOS.map(a => 'PREV:' + a));
+      const nomes = servidorasTodas();
+      const vistos = {};
+      const lista = (d.lista || []).filter(x => x && validas.indexOf(String(x.f)) >= 0 && !vistos[x.f] && (vistos[x.f] = 1)).map(x => ({ f: String(x.f), p: (x.p || []).map(String).filter((n, i, a) => nomes.indexOf(n) >= 0 && a.indexOf(n) === i) }));
+      try { await fb.set(R('config/distribuicao'), lista.length ? lista : null); } catch (e) { throw erroFirebase(e); }
+      config.distribuicao = lista;
+      return { lista: distribuicao() };
     },
 
     async salvarMinParado(d) {
