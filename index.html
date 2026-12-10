@@ -1531,7 +1531,7 @@ async function colarDoMenu() {
   let txt = '';
   try { txt = await navigator.clipboard.readText(); } catch (e) { toast('O navegador não liberou a leitura da área de transferência. Use Ctrl+V.', 'aviso', 6000); return; }
   if (!txt) { toast('A área de transferência está vazia.', 'aviso'); return; }
-  if (S.ativo && S.ordem[S.ativo.i] && !pareceImportacao(txt)) colarNasCelulas(txt); else importarColagem(txt);
+  if (S.ativo && S.ordem[S.ativo.i] && (!pareceImportacao(txt) || preencheColunaVazia(txt))) colarNasCelulas(txt); else importarColagem(txt);
 }
 
 function iniciarEdicao(textoInicial) {
@@ -1775,10 +1775,25 @@ document.addEventListener('paste', e => {
   if (!txt) return;
   e.preventDefault();
   if (!gestor()) { toast('A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
-  if (S.ativo && S.ordem[S.ativo.i] && !pareceImportacao(txt)) { colarNasCelulas(txt); return; }
+  if (S.ativo && S.ordem[S.ativo.i] && (!pareceImportacao(txt) || preencheColunaVazia(txt))) { colarNasCelulas(txt); return; }
   if (S.aba === 'MEUS' || S.aba === 'PARADOS') { toast('Abra uma planilha ou use o botão COLAR para incluir registros.', 'aviso'); return; }
   importarColagem(txt);
 });
+function preencheColunaVazia(txt) {
+  const col = S.ativo && S.ativo.col;
+  const campo = { CPF: 'CPF', NSAC: 'NSAC', NSACP: 'NSAC', RENACH: 'RENACH' }[col];
+  if (!campo) return false;
+  const linhas = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t'));
+  if (!linhas.length || linhas.some(l => l.length !== 1)) return false;
+  const vals = linhas.map(l => l[0].trim());
+  const ehSac = v => /^[A-Z]{2,6}\d+$/i.test(v.replace(/\s+/g, ''));
+  const ehNum = v => /^[\d.\-\s]+$/.test(v) && /\d/.test(v);
+  const casa = campo === 'NSAC' ? vals.every(v => !v || ehSac(v)) : campo === 'CPF' ? vals.every(v => !v || ehNum(v)) : vals.every(v => !v || /^[A-Z]{0,2}\d+$/i.test(v.replace(/\s+/g, '')));
+  if (!casa) return false;
+  const i0 = S.ativo.i;
+  for (let k = 0; k < vals.length; k++) { const r = S.ordem[i0 + k]; if (!r) return false; if (String(r[campo] || '').trim()) return false; }
+  return true;
+}
 function pareceImportacao(txt) {
   const l1 = (txt.replace(/\r/g, '').split('\n')[0] || '');
   const c1 = (l1.split('\t')[0] || '').trim();
@@ -2242,7 +2257,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.1</span>';
+  h += '<span class="ver">versão 6.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2552,8 +2567,8 @@ function lerLinhasPrev(txt) {
   const nrm = v => normTxt(v).replace(/\s+/g, ' ').trim();
   const mapaCab = t.cab.map(c => {
     const n = nrm(c);
-    if (/protocolo|n.? ?do sac|^sac$|nsac/.test(n)) return 'NSAC';
-    if (/^cpf/.test(n)) return 'CPF';
+    if (/cpf|documento/.test(n)) return 'CPF';
+    if (/protocolo|\bsac\b|nsac/.test(n)) return 'NSAC';
     if (/renach/.test(n) && !/tipo/.test(n)) return 'RENACH';
     if (/servidor/.test(n)) return 'SERVIDOR';
     if (/tipo|assunto|categoria|servico|descri|observa/.test(n)) return 'TIPO';
@@ -2567,7 +2582,7 @@ function lerLinhasPrev(txt) {
     return t.linhas.map(l => { const o = {}; mapaCab.forEach((k, j) => { if (k) o[k] = String(l[j] == null ? '' : l[j]).trim(); }); return o; });
   }
   return [t.cab].concat(t.linhas).map(l => {
-    const cel = l.map(v => String(v == null ? '' : v).trim());
+    const cel = [].concat(...l.map(v => String(v == null ? '' : v).trim()).map(v => (/\s/.test(v) && v.split(/\s+/).some(x => /^SAC\d+$/i.test(x)) && v.split(/\s+/).some(x => /^[\d.\-]{3,}$/.test(x))) ? v.split(/\s+/) : [v]));
     const o = {};
     const usado = new Set();
     const achar = (k, teste) => { if (o[k]) return; const i = cel.findIndex((v, j) => !usado.has(j) && v && teste(v)); if (i >= 0) { o[k] = cel[i]; usado.add(i); } };
@@ -3221,7 +3236,7 @@ function lerColagem(txt) {
   else {
     linhas = [t.cab].concat(t.linhas);
     mapa = l => {
-      const cel = [].concat(...l.map(v => String(v == null ? '' : v).trim()).map(v => (/\s/.test(v) && v.split(/\s+/).some(x => /^[A-Z]{2,6}\d+$/i.test(x)) && v.split(/\s+/).some(x => /^[\d.\-]{3,}$/.test(x))) ? v.split(/\s+/) : [v]));
+      const cel = [].concat(...l.map(v => String(v == null ? '' : v).trim()).map(v => (/\s/.test(v) && v.split(/\s+/).some(x => /^SAC\d+$/i.test(x)) && v.split(/\s+/).some(x => /^[\d.\-]{3,}$/.test(x))) ? v.split(/\s+/) : [v]));
       const a = cel.findIndex(ehSac);
       const b = cel.findIndex((v, i) => i !== a && ehCpf(v));
       let c = cel.findIndex((v, i) => i !== a && i !== b && /[A-Za-zÀ-ú]/.test(v) && !ehSac(v));
