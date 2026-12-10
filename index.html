@@ -517,6 +517,12 @@ body{background:#F4F6FA}
 .parado-aviso{height:30px;padding:0 12px;border-radius:15px;border:1px solid #F2B84B;background:#FFF5DE;color:#7A5300;font-size:12px;font-weight:700;cursor:pointer}
 .par-resumo{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .par-resumo span{padding:4px 10px;border-radius:12px;background:#FFF5DE;border:1px solid #F2D49B;font-size:12.5px}
+#grid tbody td .cp-v,.tb .cp-v{user-select:text;-webkit-user-select:text;cursor:text}
+#grid tbody td .cp-v::selection,.tb .cp-v::selection{background:#1F6FC5;color:#fff}
+.cp-b{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;padding:0;border:1px solid #C9D5E3;border-radius:5px;background:#fff;color:#5B6B7E;vertical-align:middle;cursor:pointer;opacity:.35;transition:opacity .12s,background .12s}
+#grid tbody tr:hover .cp-b,.tb tr:hover .cp-b{opacity:1}
+.cp-b:hover{background:#1F6FC5;border-color:#1F6FC5;color:#fff}
+.cp-b:active{transform:scale(.92)}
 </style>
 </head>
 <body>
@@ -994,12 +1000,12 @@ async function iniciar() {
 }
 
 const COLS = {
-  NSAC: { k: 'NSAC', t: 'Nº DO SAC', w: 118, link: true },
+  NSAC: { k: 'NSAC', t: 'Nº DO SAC', w: 146, link: true },
   NSACP: { k: 'NSAC', t: 'Nº DO PROTOCOLO SAC', w: 182 },
   NSACD: { k: 'NSAC', t: 'Nº DO PROTOCOLO SAC', w: 182, link: true },
-  CPF: { k: 'CPF', t: 'CPF', w: 118 },
-  CPFA: { k: 'CPF', t: 'CPF', w: 168 },
-  NSACM: { k: 'NSAC', t: 'Nº DO SAC', w: 128 },
+  CPF: { k: 'CPF', t: 'CPF', w: 142 },
+  CPFA: { k: 'CPF', t: 'CPF', w: 194 },
+  NSACM: { k: 'NSAC', t: 'Nº DO SAC', w: 150 },
   PLAN: { k: 'PLANILHA', t: 'PLANILHA', w: 300, ro: true },
   SERVP: { k: 'SERVIDOR', t: 'SERVIDOR', w: 170, lista: true },
   PARADO: { k: 'PARADO', t: 'SEM TRATATIVA HÁ', w: 150, ro: true },
@@ -1243,8 +1249,24 @@ function renderCab() {
       return '<th title="' + esc(c.t) + '"><span class="tt">' + esc(c.t) + '</span><button class="fbtn' + (on ? ' on' : '') + '" data-col="' + c.k + '" title="Filtrar / classificar">' + (f[c.k] ? ICO_FUNIL : ICO_FILTRO) + '</button></th>';
     }).join('') + '</tr>';
 }
+const ICO_COPIAR = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M10.5 3.2V2.6A1.6 1.6 0 0 0 8.9 1H3.6A1.6 1.6 0 0 0 2 2.6v5.3a1.6 1.6 0 0 0 1.6 1.6h.6"/></svg>';
+function cpHTML(v, cls) { return v ? '<span class="cp-v' + (cls ? ' ' + cls : '') + '">' + esc(v) + '</span><button class="cp-b" data-cp="' + esc(v) + '" title="Copiar ' + esc(v) + '" tabindex="-1">' + ICO_COPIAR + '</button>' : ''; }
+function copiarTexto(v, rotulo) {
+  const ok = () => toast((rotulo || 'Copiado') + ': ' + v, 'ok', 1500);
+  if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(v).then(ok).catch(() => copiarAntigo(v, ok));
+  else copiarAntigo(v, ok);
+}
+function copiarAntigo(v, ok) {
+  const t = document.createElement('textarea'); t.value = v; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); ok(); } catch (e) { toast('Não foi possível copiar.', 'aviso'); }
+  t.remove();
+}
+document.addEventListener('mousedown', e => { const b = e.target.closest('.cp-b'); if (b && !b.closest('#grid')) { e.preventDefault(); e.stopPropagation(); copiarTexto(b.dataset.cp); } }, true);
+function selecionarTexto(el) { if (!el) return; const rg = document.createRange(); rg.selectNodeContents(el); const sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
+function textoSelecionadoNaGrade() { const sl = window.getSelection(); if (!sl || sl.isCollapsed) return ''; const n = sl.anchorNode; return n && n.parentElement && n.parentElement.closest('#grid') ? sl.toString() : ''; }
 function celula(r, c) {
   const v = valorDe(r, c.k);
+  if ((c.k === 'NSAC' || c.k === 'CPF') && v) return cpHTML(v, c.link ? 'sacn' : '');
   if (c.k === 'STATUS') return '<span class="st st-' + v + '">' + esc(v) + '</span>';
   if (c.k === 'TRATATIVA' && v === 'RETORNO') return '<span class="ret">RETORNO' + (r.RETORNO ? ' · ' + esc(r.RETORNO) : '') + '</span>';
   if (c.k === 'TRATATIVA' && v) return '<span class="trt">' + esc(v) + '</span>';
@@ -1356,8 +1378,11 @@ $('#grid').addEventListener('mousedown', e => {
     selecionar(i, S.ativo && S.ativo.i === i ? S.ativo.col : colAtual()[0].k, false);
     return;
   }
+  const cpb = e.target.closest('.cp-b');
+  if (cpb && e.button === 0) { e.preventDefault(); e.stopPropagation(); copiarTexto(cpb.dataset.cp); return; }
   const td = e.target.closest('td.c');
   if (!td || e.button !== 0) return;
+  if (e.target.closest('.cp-v') && !window.getSelection().isCollapsed && window.getSelection().anchorNode && td.contains(window.getSelection().anchorNode)) { window.getSelection().removeAllRanges(); }
   const i = Number(td.parentNode.dataset.i);
   if (Date.now() - (S.abriuEm || 0) < 500 && S.abriuCel === i + '|' + td.dataset.col) { e.preventDefault(); return; }
   if (S.editando) confirmarEdicao();
@@ -1382,17 +1407,24 @@ $('#grid').addEventListener('mousedown', e => {
   const duplo = S.ultClique && S.ultClique.k === chave && agora - S.ultClique.t < 450;
   S.ultClique = { k: chave, t: agora };
   if (!(S.ativo && S.ativo.i === i && S.ativo.col === td.dataset.col)) selecionar(i, td.dataset.col, false);
+  if (duplo && (td.dataset.col === 'NSAC' || td.dataset.col === 'CPF')) { e.preventDefault(); S.ultClique = null; S.faixa = null; selecionarTexto(td.querySelector('.cp-v')); return; }
   if (duplo) { e.preventDefault(); S.ultClique = null; iniciarEdicao(); }
 });
 $('#grid').addEventListener('contextmenu', e => {
   const td = e.target.closest('tbody td');
   if (!td || !td.parentNode.dataset.i) return;
-  if (!isAdmin()) return;
+  if (textoSelecionadoNaGrade()) return;
   e.preventDefault();
   const i = Number(td.parentNode.dataset.i);
-  selecionar(i, td.dataset.col || colAtual()[0].k, false);
-  menuLinha(S.ordem[i], e.clientX, e.clientY);
+  if (!(faixaRet() && isAdmin())) selecionar(i, td.dataset.col || colAtual()[0].k, false);
+  menuLinha(S.ordem[i], e.clientX, e.clientY, td.dataset.col);
 });
+async function colarDoMenu() {
+  let txt = '';
+  try { txt = await navigator.clipboard.readText(); } catch (e) { toast('O navegador não liberou a leitura da área de transferência. Use Ctrl+V.', 'aviso', 6000); return; }
+  if (!txt) { toast('A área de transferência está vazia.', 'aviso'); return; }
+  if (S.ativo && S.ordem[S.ativo.i] && !pareceImportacao(txt)) colarNasCelulas(txt); else importarColagem(txt);
+}
 
 function iniciarEdicao(textoInicial) {
   const r = ativoReg();
@@ -1619,6 +1651,9 @@ document.addEventListener('keydown', e => {
   else if (k === 'Enter' || k === 'F2' || (e.altKey && k === 'ArrowDown')) { e.preventDefault(); iniciarEdicao(); }
   else if ((k === 'Delete' || k === 'Backspace') && faixaRet()) { e.preventDefault(); colarNasCelulas('', true); }
   else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); const r = ativoReg(); if (r && S.ativo.col !== 'STATUS') salvar(r, S.ativo.col, ''); }
+  else if ((e.ctrlKey || e.metaKey) && (k.toLowerCase() === 'c' || k === 'Insert') && textoSelecionadoNaGrade()) { }
+  else if (e.ctrlKey && k === 'Insert') { e.preventDefault(); const fx = faixaRet(); if (fx) copiarTexto(textoFaixa(fx), 'Células copiadas'); else { const r = ativoReg(); if (r) copiarTexto(valorDe(r, S.ativo.col)); } }
+  else if (e.shiftKey && k === 'Insert' && isAdmin()) { e.preventDefault(); colarDoMenu(); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'c' && faixaRet()) { const fx = faixaRet(); if (navigator.clipboard) navigator.clipboard.writeText(textoFaixa(fx)).then(() => toast((fx.i1 - fx.i0 + 1) * (fx.c1 - fx.c0 + 1) + ' célula(s) copiada(s).', 'ok', 1500)).catch(() => {}); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'c') { const r = ativoReg(); if (r && navigator.clipboard) navigator.clipboard.writeText(valorDe(r, S.ativo.col)).then(() => toast('Copiado.', 'ok', 1200)).catch(() => {}); }
   else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); const col = colAtual().find(c => c.k === S.ativo.col); if (col.lista) abrirLista(); else iniciarEdicao(k); }
@@ -2091,7 +2126,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.1</span>';
+  h += '<span class="ver">versão 5.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2104,12 +2139,21 @@ $('#status').addEventListener('click', e => {
 });
 
 const TXT_EXCL = 'O registro sai das planilhas para todos os perfis, mas <b>continua contando na produção do dia em que foi tratado</b> e fica guardado em <b>Configurações › Excluídos</b>, onde pode ser consultado e restaurado.';
-function menuLinha(r, x, y) {
+function menuLinha(r, x, y, col) {
   fecharFlutuantes();
   const el = document.createElement('div');
   el.className = 'cmenu';
-  let h = '<div class="tit">' + esc(r.NSAC || r.CPF) + '</div><div class="it" data-a="det">Ver detalhes e histórico</div>';
-  if (isAdmin()) {
+  const adm = isAdmin(), fx = adm ? faixaRet() : null;
+  const vCel = col ? valorDe(r, col) : '';
+  let h = '<div class="tit">' + esc(r.NSAC || r.CPF) + '</div>';
+  if (fx) h += '<div class="it" data-a="cpFaixa">Copiar células selecionadas</div>';
+  else if (vCel) h += '<div class="it" data-a="cpCel">Copiar "' + esc(vCel.length > 28 ? vCel.slice(0, 28) + '…' : vCel) + '"</div>';
+  if (r.NSAC && col !== 'NSAC') h += '<div class="it" data-a="cpSac">Copiar Nº do SAC</div>';
+  if (r.CPF && col !== 'CPF') h += '<div class="it" data-a="cpCpf">Copiar CPF</div>';
+  if (r.NSAC && r.CPF) h += '<div class="it" data-a="cpAmbos">Copiar Nº do SAC + CPF</div>';
+  if (adm) h += '<div class="it" data-a="colar">Colar aqui</div>';
+  if (adm) h += '<div class="tit"></div><div class="it" data-a="det">Ver detalhes e histórico</div>';
+  if (adm) {
     h += '<div class="tit">Mover para</div>' + S.abas.filter(a => a.id !== 'PREV' && a.id !== r.ABA).map(a => '<div class="it" data-mover="' + a.id + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + a.cor + ';margin-right:8px"></span>' + esc(a.nome) + '</div>').join('') +
       S.assuntos.filter(a => !(r.ABA === 'PREV' && assuntoDe(r) === a)).map(a => '<div class="it" data-mover="PREV" data-as="' + esc(a) + '"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#14A6D8;margin-right:8px"></span>Preventivo › ' + esc(a) + '</div>').join('') +
       '<div class="tit"></div><div class="it" data-a="excluir" style="color:#C62828">Excluir linha</div>';
@@ -2123,7 +2167,13 @@ function menuLinha(r, x, y) {
     if (!it) return;
     el.remove();
     try {
-      if (it.dataset.a === 'det') abrirDetalhes(r);
+      if (it.dataset.a === 'cpCel') copiarTexto(vCel);
+      else if (it.dataset.a === 'cpFaixa') copiarTexto(textoFaixa(fx), 'Células copiadas');
+      else if (it.dataset.a === 'cpSac') copiarTexto(r.NSAC);
+      else if (it.dataset.a === 'cpCpf') copiarTexto(valorDe(r, 'CPF'));
+      else if (it.dataset.a === 'cpAmbos') copiarTexto(r.NSAC + '\t' + valorDe(r, 'CPF'), 'Copiado (SAC e CPF)');
+      else if (it.dataset.a === 'colar') colarDoMenu();
+      else if (it.dataset.a === 'det') abrirDetalhes(r);
       else if (it.dataset.mover) {
         const res = await chamar('moverLinha', { id: r.ID, aba: it.dataset.mover, assunto: it.dataset.as || '' });
         mesclar(res.registro); refiltrar(); atualizarTudo(false);
@@ -2493,7 +2543,7 @@ function renderParados() {
   else {
     h += '<div class="par-resumo">' + (S.paradosServ || []).map(x => '<span><b>' + esc(x[0]) + '</b> · sem tratativa há ' + fmtMin(x[1]) + ' · ' + x[2] + ' processo(s)' + (x[3] ? ' · última tratativa ' + esc(String(x[3]).slice(11, 16)) : '') + '</span>').join('') + '</div>' +
       '<div class="rolar" style="max-height:58vh"><table class="tb"><tr><th>Servidor</th><th>Nº do SAC</th><th>CPF</th><th>Planilha</th><th>Sem tratativa há</th><th>Contando desde</th><th></th></tr>' +
-      lista.map(x => { const r = S.porId[x[0]]; return '<tr><td><b>' + esc(x[1]) + '</b></td><td>' + esc(r.NSAC || '—') + '</td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(onde(r)) + '</td><td><span class="tag ' + (x[2] >= S.minParado * 2 ? 'tag-nc' : 'tag-dup') + '">' + fmtMin(x[2]) + '</span></td><td>' + esc(String(x[3]).replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/, '$3/$2/$1 $4')) + '</td><td><button class="btn btn-sm" data-lib="' + esc(x[0]) + '" title="Tirar o processo do nome do servidor">Liberar</button></td></tr>'; }).join('') + '</table></div>' +
+      lista.map(x => { const r = S.porId[x[0]]; return '<tr><td><b>' + esc(x[1]) + '</b></td><td>' + (r.NSAC ? cpHTML(r.NSAC) : '—') + '</td><td>' + cpHTML(valorDe(r, 'CPF')) + '</td><td>' + esc(onde(r)) + '</td><td><span class="tag ' + (x[2] >= S.minParado * 2 ? 'tag-nc' : 'tag-dup') + '">' + fmtMin(x[2]) + '</span></td><td>' + esc(String(x[3]).replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/, '$3/$2/$1 $4')) + '</td><td><button class="btn btn-sm" data-lib="' + esc(x[0]) + '" title="Tirar o processo do nome do servidor">Liberar</button></td></tr>'; }).join('') + '</table></div>' +
       '<p class="obs" style="margin-top:6px">"Liberar" tira o processo do nome do servidor e ele volta a ficar disponível na planilha. A lista é atualizada a cada minuto.</p>';
   }
   box.innerHTML = h;
@@ -2560,7 +2610,7 @@ function renderExcluidos() {
     '<button class="btn btn-perigo" id="exApagar"' + (todos.length ? '' : ' disabled') + '>Apagar os ' + todos.length + ' excluídos de vez</button>' +
     '<button class="btn btn-perigo forte" id="exZerar">Zerar o sistema (todos os processos)</button></div>';
   h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidor</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' +
-    lista.slice(0, 2000).map(r => '<tr><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + esc(r.NSAC || '—') + '</b></td><td>' + esc(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
+    lista.slice(0, 2000).map(r => '<tr><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + (r.NSAC ? cpHTML(r.NSAC) : '—') + '</b></td><td>' + cpHTML(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
     : '<p class="obs">Nenhum registro excluído' + (todos.length ? ' com esse filtro.' : '.') + '</p>';
   box.innerHTML = h;
   const bu = box.querySelector('#exBusca');
