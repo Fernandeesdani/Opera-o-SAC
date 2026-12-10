@@ -1138,7 +1138,7 @@ function montarRapidos() {
 }
 $('#bMeus').addEventListener('click', () => { if (S.aba === 'MEUS' && S.view === 'grid') abrirAba(S.abaAntes || 'HAB1', S.abaAntes === 'PREV' ? S.assunto : undefined); else { S.abaAntes = S.aba === 'MEUS' ? S.abaAntes : S.aba; abrirAba('MEUS'); } });
 function irParaRegistro(r) {
-  if (!S.abas.some(a => a.id === r.ABA && abaVisivel(a))) { toast('Este protocolo está em ' + nomeAba(r.ABA) + ', fora das planilhas que você acessa.', 'aviso'); return; }
+  if (!S.abas.some(a => a.id === r.ABA && abaVisivel(a)) || (isApoio() && r.ABA === 'PREV' && assuntoDe(r) !== S.a164com)) { toast('Este protocolo está em ' + nomeAba(r.ABA) + ', fora das planilhas que você acessa.', 'aviso'); return; }
   S.rapido = 'todos'; montarRapidos();
   abrirAba(r.ABA, r.ABA === 'PREV' ? assuntoDe(r) : undefined);
   let i = S.ordem.indexOf(r);
@@ -1149,12 +1149,12 @@ function aplicarNomeExtra() {
   const a = S.abas.find(x => x.id === 'DSIM');
   if (a) { a.nome = S.nomeExtra || 'Aba extra'; a.curto = S.nomeExtra || 'Extra'; a.cor = '#8A95A3'; }
 }
-function abaVisivel(a) { if (isApoio()) return EMISSAO.indexOf(a.id) >= 0; return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
+function abaVisivel(a) { if (isApoio()) return EMISSAO.indexOf(a.id) >= 0 || a.id === 'PREV'; return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
 function montarAbas() {
   aplicarNomeExtra();
   const cont = {};
   const adm = isAdmin() || isApoio();
-  S.reg.forEach(r => { if (adm ? (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) : vazio(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
+  S.reg.forEach(r => { if (isApoio() && r.ABA === 'PREV' && assuntoDe(r) !== S.a164com) return; if (adm ? (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) : vazio(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
   $('#abas').innerHTML = S.abas.filter(abaVisivel).map(a => {
     const extra = a.id === 'DSIM', vazia = extra && !S.nomeExtra;
     const ativa = S.view === 'grid' && S.aba === a.id, n = cont[a.id] || 0;
@@ -1183,6 +1183,7 @@ function abrirAba(id, assunto) {
   fecharFlutuantes();
   S.view = 'grid'; S.aba = id; S.faixa = null;
   if (assunto) S.assunto = assunto;
+  if (isApoio() && id === 'PREV') S.assunto = S.a164com;
   S.sel.clear();
   $('#vCfg').hidden = true; $('#vGrid').hidden = false; $('#views').classList.remove('livre');
   $('#prodLinha').hidden = false; $('#barraAbas').hidden = false;
@@ -1229,7 +1230,7 @@ function renderInfoMeus() {
 function renderSubabas() {
   const prev = S.reg.filter(r => r.ABA === 'PREV' && !r.ARQ && !r.EXCL);
   const pend = {};
-  const admP = isAdmin();
+  const admP = isAdmin() || isApoio();
   prev.forEach(r => { if (admP ? !concluido(r) : vazio(r)) { const a = assuntoDe(r); pend[a] = (pend[a] || 0) + 1; } });
   const np = pend[S.a164com] || 0;
   const card = (a, cod, nome, prio) => {
@@ -1238,8 +1239,8 @@ function renderSubabas() {
       '<span class="sc-nome">' + esc(nome) + '</span>' +
       '<span class="sc-pe"><b class="sc-n">' + n + '</b> ' + (admP ? (n ? (n === 1 ? 'pendente' : 'pendentes') : 'nada pendente') : (n ? (n === 1 ? 'vazio' : 'vazios') : 'nenhum vazio')) + (prio ? '<span class="sc-prio">prioridade</span>' : '') + '</span></button>';
   };
-  let cards = S.assuntos.map(a => card(a, '', a, a === S.a164com)).join('');
-  if (prev.some(r => !assuntoDe(r))) cards += card('', '?', 'Sem assunto', false);
+  let cards = S.assuntos.filter(a => !isApoio() || a === S.a164com).map(a => card(a, '', a, a === S.a164com)).join('');
+  if (!isApoio() && prev.some(r => !assuntoDe(r))) cards += card('', '?', 'Sem assunto', false);
   const aviso = np ? '<span class="aviso-prio"><i></i>Prioridade máxima: ' + np + (np === 1 ? ' caso pendente' : ' casos pendentes') + ' em A164 + MBCA + TEVE (COM NÚMERO DE SAC)</span>'
     : '<span class="aviso-prio ok"><i></i>Sem pendências prioritárias</span>';
   $('#subabas').innerHTML = '<div class="sc-cab"><span class="sc-tit">Assuntos do Preventivo</span>' + aviso + '</div><div class="sc-grade">' + cards + '</div>';
@@ -1786,10 +1787,11 @@ function pareceImportacao(txt) {
 }
 function importarColagem(txt) {
   if (isApoio()) {
-    if (EMISSAO.indexOf(S.aba) < 0) { toast('Abra a planilha de emissão onde os casos devem entrar, ou use o botão COLAR.', 'aviso'); return; }
+    const tipo = EMISSAO.indexOf(S.aba) >= 0 ? S.aba : (S.aba === 'PREV' && S.assunto === S.a164com ? 'A164COM' : '');
+    if (!tipo) { toast('Abra a planilha onde os casos devem entrar, ou use o botão COLAR.', 'aviso'); return; }
     const itens = window.BACK.lerColagem(txt || '');
     if (!itens.length) { toast('Nenhum Nº do SAC ou CPF foi encontrado no que você colou.', 'aviso', 6000); return; }
-    previaColar(itens, 'EMISSAO', S.aba);
+    previaColar(itens, 'EMISSAO', tipo);
     return;
   }
   if (S.aba === 'PREV') colagemPreventivo(txt, S.assunto);
@@ -2240,7 +2242,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.9</span>';
+  h += '<span class="ver">versão 6.0</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2493,11 +2495,11 @@ async function importar(itens, modo, tipoFixo) {
       const nomeTipo = ((S.tiposApoio || []).find(t => t[0] === tipoFixo) || ['', tipoFixo])[1];
       const prevA164 = !!r.porAba.PREV;
       const dest = EMISSAO.find(id => r.porAba[id]);
-      if (dest) abrirAba(dest); else if (S.view !== 'grid') abrirAba(EMISSAO.indexOf(S.aba) >= 0 ? S.aba : 'HAB1');
+      if (dest) abrirAba(dest); else if (prevA164) abrirAba('PREV', S.a164com); else if (S.view !== 'grid') abrirAba('HAB1');
       const ni = r.naoIncluidos || [];
       const h0 = '<div class="resumo" style="grid-template-columns:2fr 1fr 1fr"><div style="--c:#14365C"><span>Destino</span><b style="font-size:15px">' + esc(nomeTipo) + '</b></div><div style="--c:#1F8F4E"><span>Incluídos</span><b>' + r.inseridos + '</b></div><div style="--c:#C62828"><span>Não incluídos</span><b>' + ni.length + '</b></div></div>' +
         (ni.length ? '<div class="perigo-box" style="margin-bottom:8px">Estes casos <b>não foram incluídos</b>:</div><div class="rolar" style="max-height:220px"><table class="tb"><tr><th>Nº do SAC</th><th>CPF</th><th>Motivo</th></tr>' + ni.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td></tr>').join('') + '</table></div>' : '') +
-        '<p class="obs" style="margin:8px 0 0">' + (prevA164 ? 'Os casos foram incluídos em <b>Preventivo › ' + esc(S.a164com) + '</b>, que é tratado pela equipe.' : 'Os novos aparecem com um triângulo verde no número da linha.') + '</p>';
+        '<p class="obs" style="margin:8px 0 0">' + (prevA164 ? 'Os casos foram incluídos em <b>Preventivo › ' + esc(S.a164com) + '</b>, com o seu nome em INCLUÍDO POR (APOIO).' : 'Os novos aparecem com um triângulo verde no número da linha.') + '</p>';
       modal('Importação concluída', h0, [{ t: 'OK', pri: true }], 680);
     } else {
     let abrir = modo;
