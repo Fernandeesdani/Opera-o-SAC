@@ -530,6 +530,13 @@ body{background:#F4F6FA}
 .ap-cx label{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--marinho);margin-bottom:5px}
 .ap-cx .ap-n{font-weight:600;font-size:11px;color:#fff;background:var(--marinho);border-radius:9px;padding:1px 8px}
 .ap-cx textarea{width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:12.5px;line-height:1.55;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;resize:vertical}
+.ex-sel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#F3F6FA;border:1px solid #DCE4EE;border-radius:8px;padding:8px 12px;margin:0 0 10px}
+.ex-sel.on{background:#E8F1FB;border-color:#9DBCE0}
+.ex-sel .ex-n{font-weight:600;color:var(--marinho);min-width:130px}
+#exclBox tr.ex-l{cursor:pointer;user-select:none}
+#exclBox tr.ex-l:hover td{background:#F4F8FD}
+#exclBox tr.ex-l.sel td{background:#DCEBFA}
+#exclBox tr.ex-l .cp-v{user-select:text}
 .ap-aviso{color:#C62828;font-weight:600;min-height:16px;margin:8px 0 0}
 </style>
 </head>
@@ -2257,7 +2264,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.2</span>';
+  h += '<span class="ver">versão 6.3</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2772,11 +2779,11 @@ function removerLocais(ids) {
   ids.forEach(id => { delete S.porId[id]; S.sel.delete(id); if (S.exclSel) S.exclSel.delete(id); });
   S.ordem = S.ordem.filter(r => !set.has(r.ID));
 }
-function confirmarApagar(tudo, n) {
+function confirmarApagar(tudo, n, idsSel) {
   if (!isAdmin() || !n) return;
   const palavra = tudo ? 'ZERAR' : 'APAGAR';
-  const m = modal(tudo ? 'Zerar o sistema' : 'Apagar excluídos de vez',
-    '<div class="perigo-box"><b>' + (tudo ? 'Todos os ' + n + ' processos do sistema serão apagados definitivamente' : 'Os ' + n + ' registros excluídos serão apagados definitivamente') + '.</b> ' +
+  const m = modal(tudo ? 'Zerar o sistema' : idsSel ? 'Apagar selecionados de vez' : 'Apagar excluídos de vez',
+    '<div class="perigo-box"><b>' + (tudo ? 'Todos os ' + n + ' processos do sistema serão apagados definitivamente' : idsSel ? 'Os ' + n + ' registro(s) selecionado(s) serão apagados definitivamente do sistema' : 'Os ' + n + ' registros excluídos serão apagados definitivamente') + '.</b> ' +
     (tudo ? 'Isso inclui os processos das planilhas, os arquivados e os excluídos, além do histórico de alterações e dos horários das tratativas. A produção de todos os servidores volta a zero. Usuários, nomes, limites e demais configurações são mantidos.' : 'Eles e o histórico deles deixam de existir e a produção desses registros deixa de ser contada.') +
     ' Esta ação não pode ser desfeita.</div>' +
     '<label class="lin" style="margin:12px 0 6px"><input type="checkbox" id="apBkp" checked> Baixar um backup (arquivo .json) antes de apagar — recomendado</label>' +
@@ -2786,7 +2793,8 @@ function confirmarApagar(tudo, n) {
       if (m.querySelector('#apBkp').checked) await baixarBackup();
       carregando(true, 'Apagando ' + n + ' registro(s)…');
       try {
-        const r = await chamar('apagarDefinitivo', tudo ? { tudo: true } : { ids: S.reg.filter(x => x.EXCL).map(x => x.ID) });
+        const r = await chamar('apagarDefinitivo', tudo ? { tudo: true } : { ids: idsSel || S.reg.filter(x => x.EXCL).map(x => x.ID) });
+        if (S.exclSel) r.ids.forEach(id => S.exclSel.delete(id));
         removerLocais(r.ids); refiltrar(); atualizarTudo(false); renderConfig();
         toast(r.n + ' registro(s) apagado(s) definitivamente.' + (tudo ? ' O sistema está zerado.' : ''), 'ok', 7000);
       } finally { carregando(false); }
@@ -2809,20 +2817,45 @@ function renderExcluidos() {
     '<div class="lin" style="margin:0 0 10px"><input type="text" id="exBusca" placeholder="Filtrar por Nº do SAC, CPF, servidor ou quem excluiu" value="' + esc(f.t) + '" style="width:380px">' +
     '<select id="exAba"><option value="">Todas as abas</option>' + S.abas.concat([{ id: 'NC', nome: 'Não classificado' }]).map(a => '<option value="' + a.id + '"' + (f.aba === a.id ? ' selected' : '') + '>' + esc(a.nome) + '</option>').join('') + '</select>' +
     '<span class="obs" style="margin:0 0 0 6px">' + lista.length + ' de ' + todos.length + ' excluído(s) · ' + contam + ' contando na produção</span>' +
-    '<span class="esp" style="flex:1"></span><button class="btn-pri" id="exRest"' + (S.exclSel.size ? '' : ' disabled') + '>Restaurar selecionados' + (S.exclSel.size ? ' (' + S.exclSel.size + ')' : '') + '</button></div>' +
+    '</div>' +
+    '<div class="ex-sel' + (S.exclSel.size ? ' on' : '') + '"><span class="ex-n">' + (S.exclSel.size ? '<b>' + S.exclSel.size + '</b> selecionado(s)' : 'Nenhum selecionado') + '</span>' +
+    '<span class="obs" style="margin:0">Marque as caixas, clique na linha, arraste sobre as caixas ou use Shift+clique para marcar um intervalo.</span><span class="esp" style="flex:1"></span>' +
+    '<button class="btn btn-sm" id="exLimpa"' + (S.exclSel.size ? '' : ' disabled') + '>Limpar seleção</button>' +
+    '<button class="btn-pri" id="exRest"' + (S.exclSel.size ? '' : ' disabled') + '>Restaurar selecionados' + (S.exclSel.size ? ' (' + S.exclSel.size + ')' : '') + '</button>' +
+    '<button class="btn btn-perigo forte" id="exApSel"' + (S.exclSel.size ? '' : ' disabled') + '>Apagar selecionados de vez' + (S.exclSel.size ? ' (' + S.exclSel.size + ')' : '') + '</button></div>' +
     '<div class="zona-perigo"><div><b>Apagar de vez</b><span>Remove do banco de dados, sem possibilidade de restaurar. Os registros apagados <b>saem também da produção</b>.</span></div>' +
     '<button class="btn btn-perigo" id="exApagar"' + (todos.length ? '' : ' disabled') + '>Apagar os ' + todos.length + ' excluídos de vez</button>' +
     '<button class="btn btn-perigo forte" id="exZerar">Zerar o sistema (todos os processos)</button></div>';
   h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidor</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' +
-    lista.slice(0, 2000).map(r => '<tr><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + (r.NSAC ? cpHTML(r.NSAC) : '—') + '</b></td><td>' + cpHTML(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
+    lista.slice(0, 2000).map((r, k) => '<tr class="ex-l' + (S.exclSel.has(r.ID) ? ' sel' : '') + '" data-k="' + k + '"><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + (r.NSAC ? cpHTML(r.NSAC) : '—') + '</b></td><td>' + cpHTML(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
     : '<p class="obs">Nenhum registro excluído' + (todos.length ? ' com esse filtro.' : '.') + '</p>';
+  const rolAntes = box.querySelector('.rolar') ? box.querySelector('.rolar').scrollTop : 0;
   box.innerHTML = h;
+  if (box.querySelector('.rolar')) box.querySelector('.rolar').scrollTop = rolAntes;
   const bu = box.querySelector('#exBusca');
   let t; bu.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { S.exclFiltro = { t: bu.value, aba: f.aba }; renderExcluidos(); const n = $('#exBusca'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
   box.querySelector('#exAba').onchange = e => { S.exclFiltro = { t: f.t, aba: e.target.value }; renderExcluidos(); };
   const tod = box.querySelector('#exTodos');
   if (tod) tod.onchange = () => { lista.forEach(r => tod.checked ? S.exclSel.add(r.ID) : S.exclSel.delete(r.ID)); renderExcluidos(); };
-  box.querySelectorAll('[data-ex]').forEach(c => c.onchange = () => { c.checked ? S.exclSel.add(c.dataset.ex) : S.exclSel.delete(c.dataset.ex); renderExcluidos(); });
+  const vis = lista.slice(0, 2000);
+  const marcar = (k, v) => { const r = vis[k]; if (!r) return; v ? S.exclSel.add(r.ID) : S.exclSel.delete(r.ID); const tr = box.querySelector('tr[data-k="' + k + '"]'); if (tr) { tr.classList.toggle('sel', v); tr.querySelector('input').checked = v; } };
+  let arr = null;
+  const soltar = () => { document.removeEventListener('mouseup', soltar); arr = null; renderExcluidos(); };
+  box.querySelectorAll('tr.ex-l').forEach(tr => {
+    tr.addEventListener('mousedown', ev => {
+      if (ev.button !== 0 || ev.target.closest('.cp-b, .cp-v')) return;
+      ev.preventDefault();
+      const k = +tr.dataset.k, v = !S.exclSel.has(vis[k].ID);
+      if (ev.shiftKey && S.exclUlt != null) { const a = Math.min(S.exclUlt, k), b = Math.max(S.exclUlt, k); for (let i = a; i <= b; i++) marcar(i, true); arr = { v: true, fixo: true }; }
+      else { marcar(k, v); arr = { v: v }; }
+      S.exclUlt = k;
+      document.addEventListener('mouseup', soltar);
+    });
+    tr.addEventListener('mouseenter', () => { if (arr && !arr.fixo) { marcar(+tr.dataset.k, arr.v); S.exclUlt = +tr.dataset.k; } });
+    tr.querySelector('input').addEventListener('click', ev => ev.preventDefault());
+  });
+  box.querySelector('#exLimpa').onclick = () => { S.exclSel.clear(); renderExcluidos(); };
+  box.querySelector('#exApSel').onclick = () => { const ids = [...S.exclSel].filter(id => S.porId[id] && S.porId[id].EXCL); if (ids.length) confirmarApagar(false, ids.length, ids); };
   box.querySelector('#exApagar').onclick = () => confirmarApagar(false, todos.length);
   box.querySelector('#exZerar').onclick = () => confirmarApagar(true, S.reg.length);
   box.querySelector('#exRest').onclick = () => {
