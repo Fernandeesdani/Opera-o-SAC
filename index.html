@@ -1277,6 +1277,7 @@ function medir(txt, fonte, esp) {
   MED.cache.set(ch, w);
   return w;
 }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { MED.f = null; MED.cache.clear(); S.largAuto = null; if (S.view === 'grid' && S.user) renderCorpo(); });
 function fontesGrade() {
   if (MED.f) return MED.f;
   const tb = $('#grid tbody');
@@ -1318,10 +1319,17 @@ function ajustarLarguras() {
   const F = fontesGrade();
   const lin = S.ordem.length > 4000 ? S.ordem.slice(0, 4000) : S.ordem;
   const larg = cols.map(c => {
-    let m = medir(String(c.t).toUpperCase(), F.cab.font, F.cab.esp) + F.cab.pad + 4;
-    for (let i = 0; i < lin.length; i++) { const w = larguraConteudo(lin[i], c, F) + F.pad; if (w > m) m = w; }
+    let m = medir(String(c.t).toUpperCase(), F.cab.font, F.cab.esp) + F.cab.pad + 10;
+    for (let i = 0; i < lin.length; i++) { const w = larguraConteudo(lin[i], c, F) + F.pad + 4; if (w > m) m = w; }
     return Math.ceil(Math.max(64, Math.min(m, 640)));
   });
+  const disp = Math.floor(($('#gridWrap').clientWidth || 0) - 66);
+  const soma = larg.reduce((a, b) => a + b, 0);
+  if (disp > soma) {
+    const sobra = disp - soma;
+    let dado = 0;
+    larg.forEach((w, i) => { const x = i === larg.length - 1 ? sobra - dado : Math.floor(sobra * w / soma); larg[i] = w + x; dado += x; });
+  }
   const ass = larg.join(',');
   if (S.largAuto === ass) return;
   S.largAuto = ass;
@@ -2193,7 +2201,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.3</span>';
+  h += '<span class="ver">versão 5.4</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
