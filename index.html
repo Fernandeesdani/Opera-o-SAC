@@ -1033,7 +1033,7 @@ function colunasDe(aba, assunto) {
   const hora = adm ? [COLS.HORA] : [];
   if (aba === 'PREV') {
     const c = [/A164/.test(assunto || '') ? COLS.CPFA : COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
-    if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE);
+    if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE, COLS.APOIO);
     return c;
   }
   if (aba === 'DSIM') return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, [COLS.OBS, COLS.STATUS]);
@@ -2225,7 +2225,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.5</span>';
+  h += '<span class="ver">versão 5.6</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2313,7 +2313,7 @@ function abrirColarApoio() {
   if (S.view !== 'grid') abrirAba(S.aba);
   const ops = (S.tiposApoio || []).map(t => '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>').join('');
   const m = modal('COLAR · EMISSÃO',
-    '<p class="obs">Cole as linhas com o <b>Nº do SAC</b> e o <b>CPF</b> (com ou sem cabeçalho) e escolha o <b>Tipo de RENACH</b>. Todos os casos colados vão para a planilha desse tipo, com o seu nome na coluna INCLUÍDO POR (APOIO).</p>' +
+    '<p class="obs">Cole somente o <b>CPF</b> e o <b>Nº do SAC</b> (com ou sem cabeçalho, em qualquer ordem) e escolha o <b>Tipo de RENACH</b>. Os casos novos vão para a planilha desse tipo, com o seu nome na coluna INCLUÍDO POR (APOIO). Se o CPF ou o Nº do SAC já estiver cadastrado, o caso não é incluído e você é avisado.</p>' +
     '<div class="lin" style="margin-bottom:10px"><label style="font-weight:600;margin-right:8px" for="apTipo">Tipo de RENACH</label><select id="apTipo" style="min-width:300px"><option value="">Selecione…</option>' + ops + '</select></div>' +
     '<textarea id="colTxt" rows="8" placeholder="Clique aqui e pressione Ctrl+V" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #C9D5E3;border-radius:6px;padding:10px"></textarea>' +
     '<div class="lin"><button class="btn btn-sm" id="colLer">Ler da área de transferência</button></div>',
@@ -2403,22 +2403,27 @@ async function previaColar(txt, modo, tipoFixo) {
   let p;
   try { p = await chamar('colar', params); } catch (e) { carregando(false); toast(e.message, 'erro'); return; }
   carregando(false);
-  const tagDe = s => s === 'Novo' ? 'tag-novo' : s === 'Já cadastrado' ? 'tag-dup' : s === 'Outra categoria' || s === 'Não classificado' ? 'tag-nc' : 'tag-rep';
+  const tagDe = s => s === 'Novo' ? 'tag-novo' : s === 'Já cadastrado' || s === 'Não será incluído' ? 'tag-dup' : s === 'Outra categoria' || s === 'Não classificado' ? 'tag-nc' : 'tag-rep';
   let h = '';
-  if (emissao) {
+  const nomeTipo = tipoFixo ? ((S.tiposApoio || []).find(t => t[0] === tipoFixo) || ['', tipoFixo])[1] : '';
+  if (tipoFixo) {
+    const ni = p.naoIncluidos || [];
+    h += '<div class="resumo" style="grid-template-columns:2fr 1fr 1fr"><div style="--c:#14365C"><span>Destino</span><b style="font-size:15px">' + esc(nomeTipo) + '</b></div><div style="--c:#1F8F4E"><span>Serão incluídos</span><b>' + p.novos + '</b></div><div style="--c:#C62828"><span>Não serão incluídos</span><b>' + ni.length + '</b></div></div>' +
+      (ni.length ? '<div class="perigo-box" style="margin-bottom:10px"><b>' + ni.length + ' caso(s) não será(ão) incluído(s)</b> porque o CPF ou o Nº do SAC já está cadastrado (ou se repete na colagem). Veja o motivo de cada um na lista abaixo.</div>' : '');
+  } else if (emissao) {
     h += '<div class="resumo resumo-abas">' + EMISSAO.map(id => { const a = S.abas.find(x => x.id === id); return '<div style="--c:' + a.cor + '"><span>' + esc(a.nome) + '</span><b>' + (p.porAba[id] || 0) + '</b></div>'; }).join('') +
       (tipoFixo ? '' : '<div style="--c:#8A95A3"><span>Não classificados</span><b>' + (p.naoClassificados || 0) + '</b></div>') + '</div>';
   }
-  h += '<div class="resumo">' +
+  if (!tipoFixo) h += '<div class="resumo">' +
     '<div style="--c:#14365C"><span>Identificados</span><b>' + p.lidos + '</b></div>' +
     '<div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div>' +
     '<div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + p.duplicados + '</b></div>' +
     '<div style="--c:#8A95A3"><span>Repetidos na colagem</span><b>' + p.repetidos + '</b></div></div>' +
-    '<p class="obs">' + (tipoFixo ? 'Tipo de RENACH escolhido: <b>' + esc(((S.tiposApoio || []).find(t => t[0] === tipoFixo) || ['', tipoFixo])[1]) + '</b>. Todos os casos novos vão para a planilha indicada em Destino, com o seu nome em INCLUÍDO POR (APOIO).' : emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES. Sem RENACH vai para <b>2ª Via | Definitiva</b> com "Renach eletronico" em OBSERVAÇÕES. Desbloqueio via SIM vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO VIA SIM" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
+    '<p class="obs">' + (tipoFixo ? 'Os casos novos vão para <b>' + esc(nomeTipo) + '</b>, com o seu nome em INCLUÍDO POR (APOIO).' : emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES. Sem RENACH vai para <b>2ª Via | Definitiva</b> com "Renach eletronico" em OBSERVAÇÕES. Desbloqueio via SIM vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO VIA SIM" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
     ' Nada é gravado antes da confirmação. Já cadastrados não são duplicados nem alterados.</p>';
   h += '<div class="rolar" style="max-height:300px"><table class="tb"><tr><th>Protocolo</th><th>CPF</th><th>Tipo de RENACH</th>' + (emissao ? '<th>Destino</th>' : '') + '<th>Situação</th></tr>' +
     p.linhas.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td>' +
-      (emissao ? '<td>' + (l[4] === 'Não classificado' ? '<i style="color:var(--sub)">' + esc(l[3] ? l[3] + ' (fora da Emissão)' : '—') + '</i>' : esc(l[3])) + (l[5] ? '<div class="obs" style="font-size:11px;margin:0">OBS: ' + esc(l[5]) + '</div>' : '') + '</td>' : '') +
+      (emissao ? '<td>' + (l[4] === 'Não classificado' ? '<i style="color:var(--sub)">' + esc(l[3] ? l[3] + ' (fora da Emissão)' : '—') + '</i>' : esc(l[3])) + (l[5] ? '<div class="obs" style="font-size:11px;margin:0' + (l[4] === 'Não será incluído' ? ';color:#C62828;font-weight:600' : '') + '">' + (l[4] === 'Não será incluído' ? '' : 'OBS: ') + esc(l[5]) + '</div>' : '') + '</td>' : '') +
       '<td><span class="tag ' + tagDe(l[4]) + '">' + esc(l[4] === 'Outra categoria' ? 'Outra categoria (' + l[3] + ')' : l[4]) + '</span></td></tr>').join('') + '</table>' +
     (p.linhas.length > 300 ? '<p class="obs" style="margin-top:6px">Mostrando 300 de ' + p.linhas.length + ' linhas.</p>' : '') + '</div>';
   modal('Prévia · ' + (emissao ? 'Emissão' : nomeAba(modo)) + ' · ' + p.lidos + ' linha(s)', h, [{ t: 'Cancelar' }, { t: p.novos ? 'Confirmar importação (' + p.novos + ')' : 'Nada novo para importar', pri: true, f: async () => {
@@ -2436,6 +2441,17 @@ async function importar(itens, modo, tipoFixo) {
     if (r.lote) S.ultimoLote = r.lote;
     if (isAdmin()) S.ultimaImportacao = r.ultimaImportacao;
     await new Promise(ok => setTimeout(ok, 250));
+    if (tipoFixo) {
+      const nomeTipo = ((S.tiposApoio || []).find(t => t[0] === tipoFixo) || ['', tipoFixo])[1];
+      const prevA164 = !!r.porAba.PREV;
+      const dest = EMISSAO.find(id => r.porAba[id]);
+      if (dest) abrirAba(dest); else if (S.view !== 'grid') abrirAba(EMISSAO.indexOf(S.aba) >= 0 ? S.aba : 'HAB1');
+      const ni = r.naoIncluidos || [];
+      const h0 = '<div class="resumo" style="grid-template-columns:2fr 1fr 1fr"><div style="--c:#14365C"><span>Destino</span><b style="font-size:15px">' + esc(nomeTipo) + '</b></div><div style="--c:#1F8F4E"><span>Incluídos</span><b>' + r.inseridos + '</b></div><div style="--c:#C62828"><span>Não incluídos</span><b>' + ni.length + '</b></div></div>' +
+        (ni.length ? '<div class="perigo-box" style="margin-bottom:8px">Estes casos <b>não foram incluídos</b>:</div><div class="rolar" style="max-height:220px"><table class="tb"><tr><th>Nº do SAC</th><th>CPF</th><th>Motivo</th></tr>' + ni.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td></tr>').join('') + '</table></div>' : '') +
+        '<p class="obs" style="margin:8px 0 0">' + (prevA164 ? 'Os casos foram incluídos em <b>Preventivo › ' + esc(S.a164com) + '</b>, que é tratado pela equipe.' : 'Os novos aparecem com um triângulo verde no número da linha.') + '</p>';
+      modal('Importação concluída', h0, [{ t: 'OK', pri: true }], 680);
+    } else {
     let abrir = modo;
     if (emissao) { abrir = EMISSAO.slice().sort((x, y) => (r.porAba[y] || 0) - (r.porAba[x] || 0))[0]; if (!r.porAba[abrir]) abrir = EMISSAO.indexOf(S.aba) >= 0 ? S.aba : 'HAB1'; }
     abrirAba(abrir);
@@ -2444,6 +2460,7 @@ async function importar(itens, modo, tipoFixo) {
     h += '<div class="resumo" style="grid-template-columns:repeat(3,1fr)"><div style="--c:#1F8F4E"><span>Inseridos</span><b>' + r.inseridos + '</b></div><div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + r.duplicados + '</b></div><div style="--c:#8A95A3"><span>Repetidos</span><b>' + r.repetidos + '</b></div></div>' +
       '<p class="obs" style="margin:0">' + (emissao ? 'Registros distribuídos entre as abas de emissão.' + (r.naoClassificados ? ' Use o botão <b>não classificados</b> no topo para escolher a aba dos que não foram identificados.' : '') : 'Registros inseridos em <b>' + esc(nomeAba(modo)) + '</b>.') + ' Os novos aparecem com um triângulo verde no número da linha.</p>';
     modal('Importação concluída', h, [{ t: 'OK', pri: true }], 620);
+    }
   } catch (e) { toast(e.message, 'erro', 8000); }
   S.importando = false;
   carregando(false);
@@ -3047,7 +3064,8 @@ const TIPOS_APOIO = [
   { id: 'REAB', rotulo: 'Nova Habilitação | Reabilitação', aba: 'REAB', obs: '' },
   { id: 'SEMRENACH', rotulo: 'Sem RENACH', aba: 'VIA2', obs: 'Renach eletronico' },
   { id: 'DESBSIM', rotulo: 'Desbloqueio via SIM', aba: 'REAB', obs: 'DESBLOQUEIO VIA SIM' },
-  { id: 'DESBUF', rotulo: 'Desbloqueio outro Estado', aba: 'REAB', obs: 'DESBLOQUEIO OUTRO ESTADO' }
+  { id: 'DESBUF', rotulo: 'Desbloqueio outro Estado', aba: 'REAB', obs: 'DESBLOQUEIO OUTRO ESTADO' },
+  { id: 'A164COM', rotulo: A164_COM, aba: 'PREV', assunto: A164_COM, obs: '' }
 ];
 function assuntoPorTexto(texto, nsac) {
   const t = norm(texto).replace(/[^A-Z0-9]/g, '');
@@ -3708,6 +3726,10 @@ function criarBackend(fb, op) {
       let mapa = {};
       try { mapa = (await fb.get(R('mapaRenach'))).val() || {}; } catch (e) { mapa = {}; }
       const { porChave, porSac } = indices();
+      const porCpf = {};
+      if (apoio) Object.keys(cache).forEach(id => { const x = cache[id]; if (x && x.ABA !== LIXEIRA && x.CPF && !porCpf[x.CPF]) porCpf[x.CPF] = id; });
+      const ondeEsta = id => { const x = cache[id] || {}; return nomeAba(x.ABA) + (x.ABA === 'PREV' && x.ASSUNTO ? ' › ' + assuntoAtual(x.ASSUNTO) : '') + (x.EXCL ? ' (excluído)' : x.ARQ ? ' (arquivado)' : ''); };
+      const vistoSac = {}, vistoCpf = {};
       const q = agora(), L = lote(), dia = hoje();
       const emissao = d.modo === 'EMISSAO';
       const destino = !emissao && d.destino ? abaId(d.destino) : '';
@@ -3722,7 +3744,7 @@ function criarBackend(fb, op) {
         let cls = aprendida && ABAS.some(a => a.id === aprendida) ? { aba: aprendida, assunto: '' } : classificar({ texto: tipo }, regras, nsac);
         if (cls && cls.aba === 'PREV' && !cls.assunto) { const c2 = classificar({ texto: tipo, aba: 'PREV' }, regras, nsac); cls = c2 && c2.assunto ? c2 : { aba: 'PREV', assunto: nsac ? A164_COM : A164_SEM }; }
         let obs = '', dica = '';
-        if (fixo) { cls = { aba: fixo.aba, assunto: '' }; obs = fixo.obs; }
+        if (fixo) { cls = { aba: fixo.aba, assunto: fixo.assunto || '' }; obs = fixo.obs; }
         else if (emissao) {
           const tn = norm(tipo);
           if (/SEM RENACH/.test(tn)) { cls = { aba: 'VIA2', assunto: '' }; obs = 'Renach eletronico'; }
@@ -3735,6 +3757,23 @@ function criarBackend(fb, op) {
           cls = { aba: destino, assunto: '' };
         }
         const aba = cls ? cls.aba : 'NC', assunto = cls ? cls.assunto : '';
+        if (apoio) {
+          const destTxt = nomeAba(aba) + (assunto ? ' › ' + assunto : '');
+          const igualSac = nsac && (porSac[nsac] || (cache[chaveParaId(nsac)] && chaveParaId(nsac)));
+          const igualCpf = cpf && porCpf[cpf];
+          if (igualSac || igualCpf) {
+            duplicados.push(nsac || cpf);
+            previa.push([nsac, cpf, tipo, destTxt, 'Não será incluído', igualSac ? 'Nº do SAC já cadastrado em ' + ondeEsta(igualSac) : 'CPF já cadastrado em ' + ondeEsta(igualCpf)]);
+            return;
+          }
+          if ((nsac && vistoSac[nsac]) || (cpf && vistoCpf[cpf])) {
+            repetidos++;
+            previa.push([nsac, cpf, tipo, destTxt, 'Não será incluído', (nsac && vistoSac[nsac] ? 'Nº do SAC' : 'CPF') + ' repetido na própria colagem']);
+            return;
+          }
+          if (nsac) vistoSac[nsac] = 1;
+          if (cpf) vistoCpf[cpf] = 1;
+        }
         const chave = chaveDe(nsac, cpf, assunto);
         const id = chaveParaId(chave);
         if (vistos[id]) { repetidos++; previa.push([nsac, cpf, tipo, nomeAba(aba) + (assunto ? ' › ' + assunto : ''), 'Repetido na colagem']); return; }
@@ -3756,7 +3795,7 @@ function criarBackend(fb, op) {
         previa.push([nsac, cpf, tipo, aba === 'NC' ? (dica ? 'Parece ' + dica : '') : nomeAba(aba) + (assunto ? ' › ' + assunto : ''), aba === 'NC' ? 'Não classificado' : 'Novo', obs]);
       });
       if (d.previa) {
-        return { previa: true, modo: emissao ? 'EMISSAO' : (destino || ''), lidos: itens.length, novos: Object.keys(novos).length, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra, naoClassificados: porAba.NC, porAba: porAba, linhas: previa.slice(0, 2000) };
+        return { previa: true, modo: emissao ? 'EMISSAO' : (destino || ''), naoIncluidos: apoio ? previa.filter(l => l[4] === 'Não será incluído').map(l => [l[0], l[1], l[5]]) : [], lidos: itens.length, novos: Object.keys(novos).length, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra, naoClassificados: porAba.NC, porAba: porAba, linhas: previa.slice(0, 2000) };
       }
       const g = await gravarNovos(novos);
       g.falhas.forEach(id => { porAba[novos[id].ABA]--; duplicados.push(novos[id].NSAC || novos[id].CPF); });
@@ -3769,7 +3808,7 @@ function criarBackend(fb, op) {
       }
       return {
         lidos: itens.length, inseridos: g.gravados, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra,
-        naoClassificados: porAba.NC, porAba: porAba, amostraDup: duplicados.slice(0, 30), lote: apoio ? (g.gravados ? L : '') : (meta.ultimoLote || ''),
+        naoClassificados: porAba.NC, porAba: porAba, naoIncluidos: apoio ? previa.filter(l => l[4] === 'Não será incluído').map(l => [l[0], l[1], l[5]]) : [], amostraDup: duplicados.slice(0, 30), lote: apoio ? (g.gravados ? L : '') : (meta.ultimoLote || ''),
         ultimaImportacao: apoio ? null : (meta.ultimaImportacao || null)
       };
     },
