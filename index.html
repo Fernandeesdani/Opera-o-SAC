@@ -645,6 +645,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const isAdmin = () => !!S.user && S.user.perfil === 'ADMIN';
 const isApoio = () => !!S.user && S.user.perfil === 'APOIO';
 const semAvisos = () => isAdmin() || isApoio();
+const gestor = () => isAdmin() || isApoio();
 const ICO_FILTRO = '<svg viewBox="0 0 10 10"><path d="M1 3h8L5 8z" fill="currentColor"/></svg>';
 const ICO_FUNIL = '<svg viewBox="0 0 10 10"><path d="M0.5 1h9L6 5v4L4 8V5z" fill="currentColor"/></svg>';
 const normTxt = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -1055,7 +1056,7 @@ function valorDe(r, k) {
   return r[k] || '';
 }
 function opcoesDe(r, campo) {
-  if (campo === 'SERVIDOR') return isAdmin() ? [''].concat(S.servidoras) : isApoio() ? [] : ['', S.user.nome];
+  if (campo === 'SERVIDOR') return gestor() ? [''].concat(S.servidoras) : ['', S.user.nome];
   if (campo === 'TRATATIVA') { const l = r.ABA === 'PREV' ? S.tratPrev : S.tratGeral; return [''].concat(l, r.TRATATIVA && l.indexOf(r.TRATATIVA) < 0 ? [r.TRATATIVA] : []); }
   if (campo === 'STATUS') return S.status.slice();
   if (campo === 'LOTE_RESP') return ['', S.loteResp];
@@ -1072,8 +1073,7 @@ function motivoBloqueio(r, campo, valor) {
   if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === S.a164com)) return 'Campo exclusivo de A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
   if (campo === 'APOIO') return 'INCLUÍDO POR (APOIO) é preenchido automaticamente com o nome de quem colou o caso.';
   if (isAdmin()) return '';
-  if (isApoio() && EMISSAO.indexOf(r.ABA) < 0) return 'O perfil Apoio só altera as planilhas de emissão.';
-  if (isApoio() && campo === 'SERVIDOR') return 'O perfil Apoio não atribui atendimentos a servidores.';
+  if (isApoio()) return EMISSAO.indexOf(r.ABA) < 0 ? 'O perfil Apoio só altera as planilhas de emissão.' : '';
   if (campo === 'STATUS') return 'Somente o administrador altera o status do processo.';
   if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
   if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
@@ -1583,7 +1583,7 @@ function abrirLista() {
   if (!td) return;
   const rc = td.getBoundingClientRect();
   const ops = opcoesDe(r, campo);
-  const bloqueada = o => campo === 'SERVIDOR' && !isAdmin() && o && o !== S.user.nome;
+  const bloqueada = o => campo === 'SERVIDOR' && !gestor() && o && o !== S.user.nome;
   const el = document.createElement('div');
   el.className = 'lista'; el.id = 'lista'; el.tabIndex = -1;
   el.style.left = rc.left + 'px';
@@ -1617,7 +1617,7 @@ function abrirLista() {
   function escolher(v) {
     if (bloqueada(v)) return;
     fecharLista();
-    const umPorVez = !isAdmin() && (campo === 'TRATATIVA' || campo === 'RETORNO');
+    const umPorVez = !gestor() && (campo === 'TRATATIVA' || campo === 'RETORNO');
     const alvos = !umPorVez && S.sel.size > 1 && S.sel.has(r.ID) ? S.ordem.filter(x => S.sel.has(x.ID)) : [r];
     if (umPorVez && S.sel.size > 1 && S.sel.has(r.ID)) toast('A tratativa é registrada em um processo por vez: aplicada só nesta linha.', 'aviso', 4500);
     if (campo === 'TRATATIVA' && v === 'RETORNO') { abrirRetorno(alvos, td); return; }
@@ -1630,8 +1630,8 @@ function abrirLista() {
   }
 }
 function aplicarEmLote(alvos, campo, v, retorno) {
-  if (alvos.length > 1 && !isAdmin() && (campo === 'TRATATIVA' || campo === 'RETORNO')) { toast('A tratativa deve ser registrada em um processo por vez.', 'aviso'); return; }
-  if (alvos.length > 1 && campo === 'SERVIDOR' && !isAdmin() && v === S.user.nome) {
+  if (alvos.length > 1 && !gestor() && (campo === 'TRATATIVA' || campo === 'RETORNO')) { toast('A tratativa deve ser registrada em um processo por vez.', 'aviso'); return; }
+  if (alvos.length > 1 && campo === 'SERVIDOR' && !gestor() && v === S.user.nome) {
     const novos = alvos.filter(x => x.SERVIDOR !== S.user.nome && !x.TRATATIVA && !x.SERVIDOR);
     const livres = Math.max(0, S.limite - meusAbertos());
     if (novos.length > livres) {
@@ -1715,7 +1715,7 @@ function desfazer() {
   const r = S.porId[u.id];
   if (!r) return;
   if (bruto(r, u.campo) !== u.para) { toast('Esta célula foi alterada depois; não é seguro desfazer.', 'aviso'); return; }
-  if (u.campo === 'STATUS' && !isAdmin()) return;
+  if (u.campo === 'STATUS' && !gestor()) return;
   salvar(r, u.campo, u.de, undefined, true);
   toast('Alteração desfeita.', 'ok', 1800);
 }
@@ -2129,11 +2129,11 @@ function renderSelBar() {
   const n = S.view === 'grid' && S.user ? selecionados().length : 0;
   S.selFixa = n > 0;
   if (!n) { b.hidden = true; marcarCabecalhoSel(); return; }
-  const adm = isAdmin(), prev = S.aba === 'PREV';
+  const adm = isAdmin(), ges = gestor(), prev = S.aba === 'PREV';
   let h = '<span class="sb-n"><b>' + n + '</b> ' + (n === 1 ? 'SAC selecionado' : 'SACs selecionados') + '</span><span class="sb-div"></span>';
-  h += adm ? '<button data-l="SERVIDOR">Servidor ▾</button>' : '<button data-l="meu">Atribuir a mim</button>';
-  if (adm) h += '<button data-l="TRATATIVA">Tratativa ▾</button>';
-  if (adm && !prev) h += '<button data-l="STATUS">Status ▾</button>';
+  h += ges ? '<button data-l="SERVIDOR">Servidor ▾</button>' : '<button data-l="meu">Atribuir a mim</button>';
+  if (ges) h += '<button data-l="TRATATIVA">Tratativa ▾</button>';
+  if (ges && !prev) h += '<button data-l="STATUS">Status ▾</button>';
   if (adm && prev && S.assunto === S.a164com) h += '<button data-l="LOTE_RESP">Respondido em lote ▾</button>';
   if (adm) h += '<button data-l="mover">Mover ▾</button>';
   h += '<button data-l="copiar">Copiar</button>';
@@ -2225,7 +2225,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.6</span>';
+  h += '<span class="ver">versão 5.7</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3300,8 +3300,7 @@ function criarBackend(fb, op) {
     if (campo === 'RETORNO' && valor && r.TRATATIVA !== 'RETORNO') return 'A descrição do retorno só é preenchida quando a tratativa for RETORNO.';
     if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === A164_COM)) return 'RESPONDIDO EM LOTE existe somente em A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
     if (isAdmin()) return '';
-    if (isApoio() && EMISSAO_IDS.indexOf(r.ABA) < 0) return 'O perfil Apoio só altera as planilhas de emissão.';
-    if (isApoio() && campo === 'SERVIDOR') return 'O perfil Apoio não atribui atendimentos a servidores.';
+    if (isApoio()) return EMISSAO_IDS.indexOf(r.ABA) < 0 ? 'O perfil Apoio só altera as planilhas de emissão.' : '';
     if (campo === 'STATUS') return 'Somente o administrador altera o status do processo.';
     if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
     if (campo === 'ASSUNTO') return 'Somente o administrador altera o assunto.';
@@ -3318,7 +3317,7 @@ function criarBackend(fb, op) {
       case 'NSAC': return normSac(v);
       case 'CPF': { const c = normCpf(v); if (v && !c) throw new Error('CPF inválido: use até 11 dígitos.'); return c; }
       case 'RENACH': return normRenach(v);
-      case 'SERVIDOR': if (v && servidorasTodas().indexOf(v) < 0 && v !== eu.nome) throw new Error('Nome não disponível na lista de servidoras: ' + v); return v;
+      case 'SERVIDOR': if (v && servidorasTodas().indexOf(v) < 0 && (v !== eu.nome || isApoio())) throw new Error('Nome não disponível na lista de servidoras: ' + v); return v;
       case 'TRATATIVA': {
         const lista = tratativasDa(r && r.ABA);
         if (v && lista.indexOf(v) < 0 && !(r && r.ABA !== 'PREV' && TRAT_LEGADO.indexOf(v) >= 0)) throw new Error('Tratativa inválida para esta aba: ' + v);
@@ -3347,10 +3346,10 @@ function criarBackend(fb, op) {
   }
 
   const hojeISO = () => agora().slice(0, 10);
-  async function registrarHora(id, tratativa) {
+  async function registrarHora(id, tratativa, soHistorico) {
     const v = { QUANDO: fb.serverTimestamp(), USUARIO: eu.nome, TRATATIVA: String(tratativa || '') };
     try {
-      if (isAdmin()) { await fb.push(R('tratHoraHist/' + id), v); return; }
+      if (isAdmin() || soHistorico) { await fb.push(R('tratHoraHist/' + id), v); return; }
       if (!v.TRATATIVA) { await fb.push(R('tratHoraHist/' + id), v); return; }
       await Promise.all([fb.set(R('tratHora/' + id), v), fb.push(R('tratHoraHist/' + id), v)]);
     } catch (e) { console.warn('horário da tratativa', e); }
@@ -3538,8 +3537,8 @@ function criarBackend(fb, op) {
       const base = cache[d.id];
       if (!base || base.ABA === LIXEIRA) throw new Error('Registro não encontrado (pode ter sido excluído).');
       if (base.EXCL) throw new Error('Este registro foi excluído. Restaure-o em Configurações › Excluídos para alterá-lo.');
-      if (SO_ADMIN.indexOf(campo) >= 0 && !isAdmin()) throw new Error(motivoBloqueio(base, campo, d.valor) || 'Acesso restrito ao administrador.');
-      if (campo === 'SERVIDOR' && !isAdmin() && String(d.valor || '').trim() === eu.nome && base.SERVIDOR !== eu.nome && !base.TRATATIVA) {
+      if (SO_ADMIN.indexOf(campo) >= 0 && !isAdmin() && !(isApoio() && (campo === 'STATUS' || campo === 'DATA'))) throw new Error(motivoBloqueio(base, campo, d.valor) || 'Acesso restrito ao administrador.');
+      if (campo === 'SERVIDOR' && !isAdmin() && !isApoio() && String(d.valor || '').trim() === eu.nome && base.SERVIDOR !== eu.nome && !base.TRATATIVA) {
         const n = abertosDe(eu.nome), lim = limite();
         if (n >= lim) throw new Error('Você já tem ' + n + ' atendimento(s) sem tratativa no seu nome (limite de ' + lim + '). Finalize os que estão com você para pegar mais.');
       }
@@ -3554,7 +3553,7 @@ function criarBackend(fb, op) {
         const dupId = Object.keys(cache).find(k => k !== d.id && cache[k].ABA !== LIXEIRA && (cache[k].CHAVE === novaChave || (campo === 'NSAC' && valor && (cache[k].NSAC === valor || k === chaveParaId(valor)))));
         if (dupId) throw new Error('Este protocolo já está cadastrado na aba ' + nomeAba(cache[dupId].ABA) + '.');
       }
-      let resultado = null, antes = null, mud = null;
+      let resultado = null, antes = null, mud = null, apoioComServ = false;
       try {
         const tx = await fb.runTransaction(R('registros/' + d.id), cur => {
           if (cur === null) return null;
@@ -3564,6 +3563,7 @@ function criarBackend(fb, op) {
           if (d.anterior !== undefined && d.anterior !== null && atual !== String(d.anterior) && !(campo === 'STATUS' && !cur.STATUS && d.anterior === '')) {
             resultado = { conflito: true, por: cur.ATUALIZADO_POR, atual: atual }; return undefined;
           }
+          if (campo === 'TRATATIVA' && isApoio()) apoioComServ = !!cur.SERVIDOR;
           if (motivoBloqueio(cur, campo, valor)) { resultado = { bloqueio: motivoBloqueio(cur, campo, valor) }; return undefined; }
           resultado = null;
           antes = Object.assign({}, cur);
@@ -3587,7 +3587,7 @@ function criarBackend(fb, op) {
         if (!tx.committed && !(resultado && resultado.igual)) throw new Error('Registro não encontrado (pode ter sido excluído).');
         if (tx.committed && mud) {
           await registrarHistorico(d.id, atualReg, mud, antes);
-          if (mud.TRATATIVA !== undefined) await registrarHora(d.id, mud.TRATATIVA);
+          if (mud.TRATATIVA !== undefined) await registrarHora(d.id, mud.TRATATIVA, apoioComServ);
         }
         return { registro: arr(d.id, atualReg) };
       } catch (e) { throw erroFirebase(e); }
