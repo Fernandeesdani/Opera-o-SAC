@@ -2242,7 +2242,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.0</span>';
+  h += '<span class="ver">versão 6.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3493,6 +3493,7 @@ function criarBackend(fb, op) {
       bloco.forEach(id => { upd['registros/' + id] = novos[id]; });
       try { await fb.update(R(''), upd); gravados += bloco.length; bloco.forEach(id => { cache[id] = novos[id]; }); }
       catch (e) {
+        if (/denied/i.test(String(e && e.message)) && isApoio()) throw new Error('O Firebase não deixou o perfil Apoio incluir os casos porque as regras do banco publicadas são de uma versão antiga. O administrador precisa abrir Firebase › Realtime Database › Regras, colar o conteúdo do arquivo database.rules.json mais recente e clicar em Publicar.');
         if (/denied/i.test(String(e && e.message)) && !isAdmin()) throw erroFirebase(e);
         let negados = 0;
         for (const id of bloco) {
