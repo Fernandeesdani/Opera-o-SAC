@@ -643,6 +643,8 @@ const S = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isAdmin = () => !!S.user && S.user.perfil === 'ADMIN';
+const isApoio = () => !!S.user && S.user.perfil === 'APOIO';
+const semAvisos = () => isAdmin() || isApoio();
 const ICO_FILTRO = '<svg viewBox="0 0 10 10"><path d="M1 3h8L5 8z" fill="currentColor"/></svg>';
 const ICO_FUNIL = '<svg viewBox="0 0 10 10"><path d="M0.5 1h9L6 5v4L4 8V5z" fill="currentColor"/></svg>';
 const normTxt = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -806,7 +808,7 @@ function mesclar(arr) {
   S.reg.push(o); S.porId[o.ID] = o;
   return o;
 }
-function ocultoParaMim(o) { return !isAdmin() && !!S.user && !!o.SERVIDOR && o.SERVIDOR !== S.user.nome; }
+function ocultoParaMim(o) { return !isAdmin() && !isApoio() && !!S.user && !!o.SERVIDOR && o.SERVIDOR !== S.user.nome; }
 const vazio = r => !r.SERVIDOR && !r.TRATATIVA && !r.ARQ && !r.EXCL && !concluido(r);
 function naVista(o) { if (ocultoParaMim(o) && S.aba !== 'MEUS') return false; if (S.aba === 'PARADOS') return !o.ARQ && !o.EXCL && !!o.SERVIDOR && !o.TRATATIVA && !!(S.paradosMin && S.paradosMin[o.ID] != null); if (S.aba === 'MEUS') return !o.ARQ && !o.EXCL && !!S.user && o.SERVIDOR === S.user.nome; return !o.ARQ && !o.EXCL && o.ABA === S.aba && (S.aba !== 'PREV' || assuntoDe(o) === S.assunto); }
 function aplicarRemoto(lista) {
@@ -830,7 +832,7 @@ const temNotif = () => typeof Notification !== 'undefined';
 function montarBotaoAvisos() {
   const b = $('#bAvisos');
   if (!b) return;
-  b.hidden = !S.user || isAdmin() || !temNotif() || Notification.permission === 'granted';
+  b.hidden = !S.user || semAvisos() || !temNotif() || Notification.permission === 'granted';
   if (temNotif() && Notification.permission === 'denied') b.textContent = '🔕 Avisos bloqueados';
 }
 $('#bSino').addEventListener('click', () => { if ($('#painelSino')) $('#painelSino').remove(); else abrirSino(); });
@@ -866,7 +868,7 @@ function agoraSP() {
   return p.year + '-' + p.month + '-' + p.day + ' ' + (p.hour === '24' ? '00' : p.hour) + ':' + p.minute + ':' + p.second;
 }
 function verificarMeusParados() {
-  if (!S.user || isAdmin() || !S.iniciado) return;
+  if (!S.user || semAvisos() || !S.iniciado) return;
   const lim = S.minParado || 30;
   const sp = x => { const v = Date.parse(String(x || '').replace(' ', 'T') + '-03:00'); return isNaN(v) ? 0 : v; };
   const abertos = S.reg.filter(r => r.SERVIDOR === S.user.nome && !r.TRATATIVA && !r.EXCL && !r.ARQ);
@@ -893,7 +895,7 @@ function verificarMeusParados() {
 }
 setInterval(verificarMeusParados, 60000);
 function registrarNotif(tipo, titulo, corpo, lote) {
-  if (!S.user || isAdmin()) return;
+  if (!S.user || semAvisos()) return;
   const k = chaveLS('notifs');
   let l = lsLer(k, []);
   const hora = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
@@ -907,7 +909,7 @@ function registrarNotif(tipo, titulo, corpo, lote) {
 function montarSino() {
   const b = $('#bSino');
   if (!b) return;
-  b.hidden = !S.user || isAdmin();
+  b.hidden = !S.user || semAvisos();
   const n = lsLer(chaveLS('notifs'), []).filter(x => !x.lida).length;
   b.innerHTML = '🔔' + (n ? '<span class="mn">' + n + '</span>' : '');
   b.title = n ? n + ' notificação(ões) não lida(s)' : 'Notificações · tudo em dia';
@@ -932,7 +934,7 @@ function abrirSino() {
   setTimeout(() => document.addEventListener('mousedown', function f(e) { if (!e.target.closest('#painelSino') && !e.target.closest('#bSino')) { el.remove(); document.removeEventListener('mousedown', f); } }), 0);
 }
 function avisarNovos(lista) {
-  if (!S.user || isAdmin() || !S.iniciado) return;
+  if (!S.user || semAvisos() || !S.iniciado) return;
   if (Date.now() - (S.ultNovo || 0) > 4000) { S.novosPend = {}; S.loteNotif = 'n' + Date.now(); }
   S.ultNovo = Date.now();
   S.novosPend = S.novosPend || {};
@@ -967,16 +969,18 @@ async function iniciar() {
     const d = await chamar('carregar');
     Object.assign(S, {
       user: d.usuario, abas: d.abas.map(a => Object.assign({}, a)), nomeExtra: d.nomeExtra || '', tratGeral: d.tratGeral, tratPrev: d.tratPrev, status: d.status, loteResp: d.loteResp,
-      assuntos: d.assuntos, assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, limite: d.limite || 20, campos: d.campos,
+      assuntos: d.assuntos, tiposApoio: d.tiposApoio || [], assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, limite: d.limite || 20, campos: d.campos,
       ultimoLote: d.ultimoLote, ultimaImportacao: d.ultimaImportacao, ultimoBackup: d.ultimoBackup
     });
     S.reg = []; S.porId = {}; S.sel.clear(); S.desfazer = [];
     d.registros.forEach(a => { const o = deArr(a); S.reg.push(o); S.porId[o.ID] = o; });
     $('#uNome').textContent = S.user.nome;
-    $('#uPerfil').textContent = isAdmin() ? 'Administrador' : 'Servidor';
+    $('#uPerfil').textContent = isAdmin() ? 'Administrador' : isApoio() ? 'Apoio' : 'Servidor';
     $('#uAv').textContent = S.user.nome.charAt(0).toUpperCase();
     $('#olaTxt').textContent = 'Olá, ' + S.user.nome.split(' ')[0];
-    $('#adminOps').hidden = !isAdmin();
+    $('#adminOps').hidden = !isAdmin() && !isApoio();
+    ['#bExportar', '#bLimpar'].forEach(q => { $(q).hidden = !isAdmin(); });
+    $('#bMeus').hidden = isApoio();
     document.querySelectorAll('.soadm').forEach(el => el.hidden = !isAdmin());
     const dias = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
     $('#hojeTxt').textContent = dias[new Date().getDay()] + ', ' + hojeBR();
@@ -1019,7 +1023,8 @@ const COLS = {
   OQF: { k: 'OQF', t: 'O QUE FAZER', w: 0, ro: true, esq: true },
   LOTE: { k: 'LOTE_RESP', t: 'RESPONDIDO EM LOTE', w: 188, lista: true },
   HORA: { k: 'HORA_TRAT', t: 'TRATADO EM', w: 190, ro: true },
-  STATUS: { k: 'STATUS', t: 'STATUS', w: 112, lista: true }
+  STATUS: { k: 'STATUS', t: 'STATUS', w: 112, lista: true },
+  APOIO: { k: 'APOIO', t: 'INCLUÍDO POR (APOIO)', w: 170, ro: true }
 };
 function colunasDe(aba, assunto) {
   const adm = isAdmin();
@@ -1032,7 +1037,7 @@ function colunasDe(aba, assunto) {
     return c;
   }
   if (aba === 'DSIM') return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, [COLS.OBS, COLS.STATUS]);
-  return [COLS.NSAC, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, [COLS.OBS, COLS.STATUS]);
+  return [COLS.NSAC, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, [COLS.OBS, COLS.STATUS, COLS.APOIO]);
 }
 const ehA164 = r => r.ABA === 'PREV' && /A164/.test(assuntoDe(r));
 const bruto = (r, k) => (k === 'CPF' || k === 'RENACH') ? (r[k] || '') : valorDe(r, k);
@@ -1050,7 +1055,7 @@ function valorDe(r, k) {
   return r[k] || '';
 }
 function opcoesDe(r, campo) {
-  if (campo === 'SERVIDOR') return isAdmin() ? [''].concat(S.servidoras) : ['', S.user.nome];
+  if (campo === 'SERVIDOR') return isAdmin() ? [''].concat(S.servidoras) : isApoio() ? [] : ['', S.user.nome];
   if (campo === 'TRATATIVA') { const l = r.ABA === 'PREV' ? S.tratPrev : S.tratGeral; return [''].concat(l, r.TRATATIVA && l.indexOf(r.TRATATIVA) < 0 ? [r.TRATATIVA] : []); }
   if (campo === 'STATUS') return S.status.slice();
   if (campo === 'LOTE_RESP') return ['', S.loteResp];
@@ -1065,14 +1070,17 @@ function motivoBloqueio(r, campo, valor) {
   if (campo === 'HORA_TRAT') return 'TRATADO EM é registrado automaticamente quando o servidor coloca a tratativa e não pode ser alterado.';
   if (campo === 'RETORNO' && r.TRATATIVA !== 'RETORNO') return 'A descrição do retorno é preenchida quando a tratativa for RETORNO.';
   if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === S.a164com)) return 'Campo exclusivo de A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
+  if (campo === 'APOIO') return 'INCLUÍDO POR (APOIO) é preenchido automaticamente com o nome de quem colou o caso.';
   if (isAdmin()) return '';
+  if (isApoio() && EMISSAO.indexOf(r.ABA) < 0) return 'O perfil Apoio só altera as planilhas de emissão.';
+  if (isApoio() && campo === 'SERVIDOR') return 'O perfil Apoio não atribui atendimentos a servidores.';
   if (campo === 'STATUS') return 'Somente o administrador altera o status do processo.';
   if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
   if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
   if (r.SERVIDOR && r.SERVIDOR !== S.user.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
   if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesmo(a).';
   if (campo === 'SERVIDOR' && valor === S.user.nome && r.SERVIDOR !== S.user.nome && !r.TRATATIVA && meusAbertos() >= S.limite) return 'Você já tem ' + meusAbertos() + ' atendimento(s) sem tratativa no seu nome (limite de ' + S.limite + '). Finalize os que estão com você para pegar mais.';
-  if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
+  if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL' && !(isApoio() && r.APOIO === S.user.nome)) return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
   return '';
 }
 
@@ -1122,6 +1130,7 @@ function montarRapidos() {
 }
 $('#bMeus').addEventListener('click', () => { if (S.aba === 'MEUS' && S.view === 'grid') abrirAba(S.abaAntes || 'HAB1', S.abaAntes === 'PREV' ? S.assunto : undefined); else { S.abaAntes = S.aba === 'MEUS' ? S.abaAntes : S.aba; abrirAba('MEUS'); } });
 function irParaRegistro(r) {
+  if (!S.abas.some(a => a.id === r.ABA && abaVisivel(a))) { toast('Este protocolo está em ' + nomeAba(r.ABA) + ', fora das planilhas que você acessa.', 'aviso'); return; }
   S.rapido = 'todos'; montarRapidos();
   abrirAba(r.ABA, r.ABA === 'PREV' ? assuntoDe(r) : undefined);
   let i = S.ordem.indexOf(r);
@@ -1132,11 +1141,11 @@ function aplicarNomeExtra() {
   const a = S.abas.find(x => x.id === 'DSIM');
   if (a) { a.nome = S.nomeExtra || 'Aba extra'; a.curto = S.nomeExtra || 'Extra'; a.cor = '#8A95A3'; }
 }
-function abaVisivel(a) { return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
+function abaVisivel(a) { if (isApoio()) return EMISSAO.indexOf(a.id) >= 0; return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
 function montarAbas() {
   aplicarNomeExtra();
   const cont = {};
-  const adm = isAdmin();
+  const adm = isAdmin() || isApoio();
   S.reg.forEach(r => { if (adm ? (!r.ARQ && !r.EXCL && !r.TRATATIVA && !concluido(r)) : vazio(r)) cont[r.ABA] = (cont[r.ABA] || 0) + 1; });
   $('#abas').innerHTML = S.abas.filter(abaVisivel).map(a => {
     const extra = a.id === 'DSIM', vazia = extra && !S.nomeExtra;
@@ -1242,12 +1251,13 @@ function renderCab() {
   const so = S.ordenacao[chaveVista()];
   S.largAuto = null;
   $('#grid colgroup').innerHTML = '<col style="width:66px">' + cols.map(() => '<col>').join('');
-  ajustarLarguras();
   $('#grid thead').innerHTML =
     '<tr class="cab"><th class="rn" title="Selecionar todos os registros exibidos"><span class="ckb" id="ckTodos"></span></th>' + cols.map(c => {
       const on = f[c.k] || (so && so.col === c.k);
       return '<th title="' + esc(c.t) + '"><span class="tt">' + esc(c.t) + '</span><button class="fbtn' + (on ? ' on' : '') + '" data-col="' + c.k + '" title="Filtrar / classificar">' + (f[c.k] ? ICO_FUNIL : ICO_FILTRO) + '</button></th>';
     }).join('') + '</tr>';
+  S.cabW = [...document.querySelectorAll('#grid thead tr.cab th:not(.rn)')].map(cabNecessario);
+  ajustarLarguras();
 }
 const ICO_COPIAR = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M10.5 3.2V2.6A1.6 1.6 0 0 0 8.9 1H3.6A1.6 1.6 0 0 0 2 2.6v5.3a1.6 1.6 0 0 0 1.6 1.6h.6"/></svg>';
 function cpHTML(v, cls) { return v ? '<span class="cp-v' + (cls ? ' ' + cls : '') + '">' + esc(v) + '</span><button class="cp-b" data-cp="' + esc(v) + '" title="Copiar ' + esc(v) + '" tabindex="-1">' + ICO_COPIAR + '</button>' : ''; }
@@ -1298,7 +1308,7 @@ function fontesGrade() {
   tr.remove();
   const th = document.querySelector('#grid thead tr.cab th:not(.rn)');
   if (th) { const c = getComputedStyle(th); MED.f.cab = { font: c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily, esp: parseFloat(c.letterSpacing) || 0, pad: (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.paddingRight) || 0) + 2 }; }
-  else MED.f.cab = { font: '600 11.5px ' + cs.fontFamily, esp: .3, pad: 40 };
+  else { MED.f.cab = { font: '600 11.5px ' + cs.fontFamily, esp: .3, pad: 40 }; const f = MED.f; MED.f = null; return f; }
   return MED.f;
 }
 function larguraConteudo(r, c, F) {
@@ -1313,13 +1323,27 @@ function larguraConteudo(r, c, F) {
   if (c.link) return m(v, F.sacn);
   return m(v, F.base);
 }
+function cabNecessario(th) {
+  const c = getComputedStyle(th), px = v => parseFloat(v) || 0;
+  let w = px(c.paddingLeft) + px(c.paddingRight) + px(c.borderLeftWidth) + px(c.borderRightWidth) + 4;
+  const filhos = [...th.children].filter(el => getComputedStyle(el).position !== 'absolute' && getComputedStyle(el).display !== 'none');
+  filhos.forEach(el => {
+    const e = getComputedStyle(el);
+    w += px(e.marginLeft) + px(e.marginRight);
+    if (el.classList.contains('tt')) w += medir(el.textContent, e.fontStyle + ' ' + e.fontWeight + ' ' + e.fontSize + ' ' + e.fontFamily, px(e.letterSpacing)) + px(e.paddingLeft) + px(e.paddingRight);
+    else w += el.getBoundingClientRect().width;
+  });
+  if (filhos.length > 1) w += px(c.columnGap) * (filhos.length - 1);
+  if (!filhos.length) w += medir(th.textContent, c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily, px(c.letterSpacing));
+  return Math.ceil(w);
+}
 function ajustarLarguras() {
   const cols = colAtual();
   if (!$('#grid thead tr.cab')) return;
   const F = fontesGrade();
   const lin = S.ordem.length > 4000 ? S.ordem.slice(0, 4000) : S.ordem;
-  const larg = cols.map(c => {
-    let m = medir(String(c.t).toUpperCase(), F.cab.font, F.cab.esp) + F.cab.pad + 10;
+  const larg = cols.map((c, ci) => {
+    let m = S.cabW && S.cabW.length === cols.length ? S.cabW[ci] : medir(String(c.t).toUpperCase(), F.cab.font, F.cab.esp) + F.cab.pad + 10;
     for (let i = 0; i < lin.length; i++) { const w = larguraConteudo(lin[i], c, F) + F.pad + 4; if (w > m) m = w; }
     return Math.ceil(Math.max(64, Math.min(m, 640)));
   });
@@ -1665,7 +1689,7 @@ async function salvar(r, campo, valor, retorno, semDesfazer) {
   const copia = Object.assign({}, r);
   const anteriorRet = r.RETORNO;
   r[campo] = valor;
-  if (campo === 'TRATATIVA' && valor && !copia.TRATATIVA) { if (!r.SERVIDOR && !isAdmin()) r.SERVIDOR = S.user.nome; r.DATA = hojeBR(); }
+  if (campo === 'TRATATIVA' && valor && !copia.TRATATIVA) { if (!r.SERVIDOR && !isAdmin() && !isApoio()) r.SERVIDOR = S.user.nome; r.DATA = hojeBR(); }
   if (campo === 'TRATATIVA' && valor === 'RETORNO' && retorno !== undefined) r.RETORNO = retorno;
   atualizarTudo(false);
   S.pendentes++; marcarSalvo('salvando');
@@ -1741,7 +1765,7 @@ document.addEventListener('paste', e => {
   const txt = e.clipboardData && e.clipboardData.getData('text');
   if (!txt) return;
   e.preventDefault();
-  if (!isAdmin()) { toast('A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
+  if (!isAdmin()) { toast(isApoio() ? 'Para incluir casos, use o botão COLAR.' : 'A inclusão de registros é exclusiva do administrador.', 'aviso'); return; }
   if (S.ativo && S.ordem[S.ativo.i] && !pareceImportacao(txt)) { colarNasCelulas(txt); return; }
   if (S.aba === 'MEUS' || S.aba === 'PARADOS') { toast('Abra uma planilha ou use o botão COLAR para incluir registros.', 'aviso'); return; }
   importarColagem(txt);
@@ -1966,7 +1990,7 @@ const ico = (k, cor) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + cor + 
 const PERIODOS_BAR = [['hoje', 'Hoje'], ['semana', 'Esta semana'], ['mes', 'Este mês'], ['tudo', 'Todo o histórico']];
 function renderProd() {
   const [de, ate] = periodo(S.periodoBar);
-  const admin = isAdmin();
+  const admin = isAdmin() || isApoio();
   const mini = $('#prodMini');
   if (admin) { mini.innerHTML = ''; mini.hidden = true; $('#prod').hidden = true; return; }
   const tot = Object.values(contar(de, ate, S.user.nome)).reduce((s, n) => s + n, 0);
@@ -2196,12 +2220,12 @@ function renderStatus() {
     h += '<span>Sem tratativa: ' + todas.filter(r => !r.TRATATIVA && !concluido(r)).length + '</span>';
     h += semServ ? '<a data-st="semserv">Sem servidor: ' + semServ + '</a>' : '<span>Sem servidor: 0</span>';
     h += '<span>Com retorno: ' + ret + '</span>';
-    if (!isAdmin()) { const ab = meusAbertos(); h += '<span class="' + (ab >= S.limite ? 'lim-cheio' : '') + '" title="Atendimentos no seu nome ainda sem tratativa">Comigo sem tratativa: <b>' + ab + '/' + S.limite + '</b></span>'; }
+    if (!isAdmin() && !isApoio()) { const ab = meusAbertos(); h += '<span class="' + (ab >= S.limite ? 'lim-cheio' : '') + '" title="Atendimentos no seu nome ainda sem tratativa">Comigo sem tratativa: <b>' + ab + '/' + S.limite + '</b></span>'; }
     if (S.sel.size) h += '<span><b>' + S.sel.size + ' selecionado(s)</b> · Esc limpa</span>';
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.4</span>';
+  h += '<span class="ver">versão 5.5</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2272,6 +2296,7 @@ function botoesDest(ops, sel) {
   return '<div class="dest">' + ops.map((o, i) => '<button class="dest-op' + (i === sel ? ' on' : '') + '" data-i="' + i + '" style="--c:' + o.cor + '">' + (o.cod ? '<span class="cod">' + o.cod + '</span>' : '<span class="pt"></span>') + '<span class="dtx"><b>' + esc(o.rotulo) + '</b>' + (o.desc ? '<small>' + esc(o.desc) + '</small>' : '') + '</span></button>').join('') + '</div>';
 }
 function abrirColar() {
+  if (isApoio()) { abrirColarApoio(); return; }
   if (!isAdmin()) return;
   if (S.view !== 'grid') abrirAba(S.aba);
   const ops = [
@@ -2283,6 +2308,27 @@ function abrirColar() {
   const m = modal('COLAR · o que será importado?', '<p class="obs">Escolha o tipo de conteúdo que você vai colar.</p>' + botoesDest(ops, sel.i),
     [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => passoColagem(ops[sel.i]), 0); } }], 600);
   opcoesDest(m, ops, sel, passoColagem);
+}
+function abrirColarApoio() {
+  if (S.view !== 'grid') abrirAba(S.aba);
+  const ops = (S.tiposApoio || []).map(t => '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>').join('');
+  const m = modal('COLAR · EMISSÃO',
+    '<p class="obs">Cole as linhas com o <b>Nº do SAC</b> e o <b>CPF</b> (com ou sem cabeçalho) e escolha o <b>Tipo de RENACH</b>. Todos os casos colados vão para a planilha desse tipo, com o seu nome na coluna INCLUÍDO POR (APOIO).</p>' +
+    '<div class="lin" style="margin-bottom:10px"><label style="font-weight:600;margin-right:8px" for="apTipo">Tipo de RENACH</label><select id="apTipo" style="min-width:300px"><option value="">Selecione…</option>' + ops + '</select></div>' +
+    '<textarea id="colTxt" rows="8" placeholder="Clique aqui e pressione Ctrl+V" style="width:100%;font-family:Consolas,monospace;font-size:12px;border:1px solid #C9D5E3;border-radius:6px;padding:10px"></textarea>' +
+    '<div class="lin"><button class="btn btn-sm" id="colLer">Ler da área de transferência</button></div>',
+    [{ t: 'Cancelar' }, { t: 'Ver prévia', pri: true, f: async () => {
+      const tipo = m.querySelector('#apTipo').value, t = m.querySelector('#colTxt').value;
+      if (!tipo) throw new Error('Selecione o Tipo de RENACH.');
+      if (!t.trim()) throw new Error('Cole as linhas na caixa antes de continuar.');
+      setTimeout(() => previaColar(t, 'EMISSAO', tipo), 0);
+    } }], 640);
+  const ta = m.querySelector('#colTxt');
+  m.querySelector('#apTipo').focus();
+  m.querySelector('#colLer').onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (!t || !t.trim()) { toast('A área de transferência está vazia.', 'aviso'); return; } ta.value = t; }
+    catch (e) { toast('O navegador não liberou a leitura automática. Use Ctrl+V na caixa.', 'aviso'); ta.focus(); }
+  };
 }
 function passoColagem(dest) {
   const txtObs = dest.modo === 'PREV' ? 'Cole as linhas com o <b>CPF</b> e o <b>tipo</b> (ex.: A164+MBCA+TEVE, CCAB+A164+MBCA+TEVE, TRRC,S, Desbloqueio Outro Estado, Desbloqueio via SIM). Cada linha vai para o seu assunto.'
@@ -2347,13 +2393,13 @@ function escolherAssunto(txt) {
     [{ t: 'Cancelar' }, { t: 'Ver prévia', pri: true, f: async () => { setTimeout(() => colagemPreventivo(txt, ops[sel.i].assunto), 0); } }], 600);
   opcoesDest(m, ops, sel, o => colagemPreventivo(txt, o.assunto));
 }
-async function previaColar(txt, modo) {
-  if (!isAdmin()) return;
+async function previaColar(txt, modo, tipoFixo) {
+  if (!isAdmin() && !(isApoio() && tipoFixo)) return;
   const emissao = modo === 'EMISSAO';
   const itens = window.BACK.lerColagem(txt || '');
   if (!itens.length) { toast('Nenhum registro encontrado. Copie as linhas com Protocolo e CPF.', 'aviso', 7000); return; }
   carregando(true, 'Analisando ' + itens.length + ' registro(s)…');
-  const params = emissao ? { itens: itens, previa: true, modo: 'EMISSAO' } : { itens: itens, previa: true, destino: modo };
+  const params = emissao ? { itens: itens, previa: true, modo: 'EMISSAO', tipoFixo: tipoFixo || '' } : { itens: itens, previa: true, destino: modo };
   let p;
   try { p = await chamar('colar', params); } catch (e) { carregando(false); toast(e.message, 'erro'); return; }
   carregando(false);
@@ -2361,14 +2407,14 @@ async function previaColar(txt, modo) {
   let h = '';
   if (emissao) {
     h += '<div class="resumo resumo-abas">' + EMISSAO.map(id => { const a = S.abas.find(x => x.id === id); return '<div style="--c:' + a.cor + '"><span>' + esc(a.nome) + '</span><b>' + (p.porAba[id] || 0) + '</b></div>'; }).join('') +
-      '<div style="--c:#8A95A3"><span>Não classificados</span><b>' + (p.naoClassificados || 0) + '</b></div></div>';
+      (tipoFixo ? '' : '<div style="--c:#8A95A3"><span>Não classificados</span><b>' + (p.naoClassificados || 0) + '</b></div>') + '</div>';
   }
   h += '<div class="resumo">' +
     '<div style="--c:#14365C"><span>Identificados</span><b>' + p.lidos + '</b></div>' +
     '<div style="--c:#1F8F4E"><span>Novos</span><b>' + p.novos + '</b></div>' +
     '<div style="--c:#C99A2E"><span>Já cadastrados</span><b>' + p.duplicados + '</b></div>' +
     '<div style="--c:#8A95A3"><span>Repetidos na colagem</span><b>' + p.repetidos + '</b></div></div>' +
-    '<p class="obs">' + (emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES. Sem RENACH vai para <b>2ª Via | Definitiva</b> com "Renach eletronico" em OBSERVAÇÕES. Desbloqueio via SIM vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO VIA SIM" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
+    '<p class="obs">' + (tipoFixo ? 'Tipo de RENACH escolhido: <b>' + esc(((S.tiposApoio || []).find(t => t[0] === tipoFixo) || ['', tipoFixo])[1]) + '</b>. Todos os casos novos vão para a planilha indicada em Destino, com o seu nome em INCLUÍDO POR (APOIO).' : emissao ? 'Cada linha vai para a aba do seu Tipo de RENACH. Desbloqueio de outro Estado vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO OUTRO ESTADO" em OBSERVAÇÕES. Sem RENACH vai para <b>2ª Via | Definitiva</b> com "Renach eletronico" em OBSERVAÇÕES. Desbloqueio via SIM vai para <b>Nova Habilitação | Reabilitação</b> com "DESBLOQUEIO VIA SIM" em OBSERVAÇÕES.' + (p.naoClassificados ? ' Os <b>não classificados</b> também serão importados e ficam no botão "não classificados" para você escolher a aba.' : '') : 'Destino: <b>' + esc(nomeAba(modo)) + '</b>.' + (modo === 'DSIM' ? ' A coluna OBSERVAÇÕES receberá "DESBLOQUEIO VIA SIM".' : '')) +
     ' Nada é gravado antes da confirmação. Já cadastrados não são duplicados nem alterados.</p>';
   h += '<div class="rolar" style="max-height:300px"><table class="tb"><tr><th>Protocolo</th><th>CPF</th><th>Tipo de RENACH</th>' + (emissao ? '<th>Destino</th>' : '') + '<th>Situação</th></tr>' +
     p.linhas.slice(0, 300).map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td>' +
@@ -2377,17 +2423,18 @@ async function previaColar(txt, modo) {
     (p.linhas.length > 300 ? '<p class="obs" style="margin-top:6px">Mostrando 300 de ' + p.linhas.length + ' linhas.</p>' : '') + '</div>';
   modal('Prévia · ' + (emissao ? 'Emissão' : nomeAba(modo)) + ' · ' + p.lidos + ' linha(s)', h, [{ t: 'Cancelar' }, { t: p.novos ? 'Confirmar importação (' + p.novos + ')' : 'Nada novo para importar', pri: true, f: async () => {
     if (!p.novos) return;
-    setTimeout(() => importar(itens, modo), 0);
+    setTimeout(() => importar(itens, modo, tipoFixo), 0);
   } }], 900);
 }
-async function importar(itens, modo) {
+async function importar(itens, modo, tipoFixo) {
   const emissao = modo === 'EMISSAO';
   $('#bColar').disabled = true;
   carregando(true, 'Importando…');
   S.importando = true;
   try {
-    const r = await chamar('colar', emissao ? { itens: itens, modo: 'EMISSAO' } : { itens: itens, destino: modo });
-    S.ultimoLote = r.lote; S.ultimaImportacao = r.ultimaImportacao;
+    const r = await chamar('colar', emissao ? { itens: itens, modo: 'EMISSAO', tipoFixo: tipoFixo || '' } : { itens: itens, destino: modo });
+    if (r.lote) S.ultimoLote = r.lote;
+    if (isAdmin()) S.ultimaImportacao = r.ultimaImportacao;
     await new Promise(ok => setTimeout(ok, 250));
     let abrir = modo;
     if (emissao) { abrir = EMISSAO.slice().sort((x, y) => (r.porAba[y] || 0) - (r.porAba[x] || 0))[0]; if (!r.porAba[abrir]) abrir = EMISSAO.indexOf(S.aba) >= 0 ? S.aba : 'HAB1'; }
@@ -2565,11 +2612,11 @@ function renderConfig() {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
       A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos desse servidor ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
-        '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidor</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
+        '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidor</option><option value="APOIO"' + (u[2] === 'APOIO' ? ' selected' : '') + '>Apoio</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
         '<td><select data-k="ativo"><option value="SIM"' + (u[3] === 'SIM' ? ' selected' : '') + '>Sim</option><option value="NAO"' + (u[3] !== 'SIM' ? ' selected' : '') + '>Não</option></select></td>' +
         '<td>' + esc(String(u[5] || '—').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td class="acoes"><button class="btn btn-sm" data-acao="salvarU">Salvar</button> <button class="btn btn-sm" data-acao="resetU">Redefinir senha</button>' + (u[0] === S.user.usuario ? '' : ' <button class="btn btn-sm btn-perigo" data-acao="excluirU" title="Excluir este perfil de vez">Excluir</button>') + '</td></tr>').join('') +
       '</table><div class="lin"><b style="color:#14365C">Novo usuário:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:160px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:170px">' +
-      '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:150px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidor</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" data-acao="novoU">Adicionar</button></div></div></div>';
+      '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:150px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidor</option><option value="APOIO">Apoio</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" data-acao="novoU">Adicionar</button></div></div></div>';
     h += '<div class="sec"><h3>Limite de atendimentos por servidor</h3><div class="cnt"><p class="obs">Quantos atendimentos <b>sem tratativa</b> cada servidor pode ter no próprio nome ao mesmo tempo. Quando ele coloca a tratativa, a vaga é liberada e ele pode pegar outro. O administrador pode atribuir sem limite.</p>' +
       '<div class="lin"><input type="number" id="limAtrib" min="1" max="500" value="' + (A.limite || 20) + '" style="width:90px"><button class="btn-pri" data-acao="salvarLimite">Salvar limite</button></div></div></div>';
     h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login do servidor deve ser igual ao nome desta lista.</p>' +
@@ -2924,7 +2971,7 @@ window.__configMudou = function (c) {
   if (!S.user) return;
   if (c.minParado) S.minParado = c.minParado;
   if (c.nomeExtra !== undefined && c.nomeExtra !== S.nomeExtra) { S.nomeExtra = c.nomeExtra; montarAbas(); }
-  S.servidoras = c.servidoras; S.contam = c.contam; if (S.user && !isAdmin() && S.servidoras.indexOf(S.user.nome) < 0) S.servidoras.push(S.user.nome); S.limite = c.limite || 20;
+  S.servidoras = c.servidoras; S.contam = c.contam; if (S.user && !isAdmin() && !isApoio() && S.servidoras.indexOf(S.user.nome) < 0) S.servidoras.push(S.user.nome); S.limite = c.limite || 20;
   if (S.view === 'grid') renderProd(); else if ($('#prodBox')) renderProducao();
 };
 window.__erroInicio = function (msg) {
@@ -2989,9 +3036,19 @@ const REGRAS_PADRAO = [
   ['PREVENTIVO', 'Preventivo', '']
 ];
 const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
-  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR', 'ATRIB_EM'];
+  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR', 'ATRIB_EM', 'APOIO'];
 const EDITAVEIS = ['NSAC', 'CPF', 'RENACH', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
 const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA', 'LOTE_RESP'];
+const TIPOS_APOIO = [
+  { id: 'HAB1', rotulo: '1ª Habilitação', aba: 'HAB1', obs: '' },
+  { id: 'VIA2', rotulo: '2ª Via | Definitiva', aba: 'VIA2', obs: '' },
+  { id: 'RENOV', rotulo: 'Renovação', aba: 'RENOV', obs: '' },
+  { id: 'ADIC', rotulo: 'Adição', aba: 'ADIC', obs: '' },
+  { id: 'REAB', rotulo: 'Nova Habilitação | Reabilitação', aba: 'REAB', obs: '' },
+  { id: 'SEMRENACH', rotulo: 'Sem RENACH', aba: 'VIA2', obs: 'Renach eletronico' },
+  { id: 'DESBSIM', rotulo: 'Desbloqueio via SIM', aba: 'REAB', obs: 'DESBLOQUEIO VIA SIM' },
+  { id: 'DESBUF', rotulo: 'Desbloqueio outro Estado', aba: 'REAB', obs: 'DESBLOQUEIO OUTRO ESTADO' }
+];
 function assuntoPorTexto(texto, nsac) {
   const t = norm(texto).replace(/[^A-Z0-9]/g, '');
   if (!t) return '';
@@ -3122,6 +3179,7 @@ function criarBackend(fb, op) {
 
   const pub = () => ({ usuario: eu.usuario, nome: eu.nome, perfil: eu.perfil });
   const isAdmin = () => !!eu && eu.perfil === 'ADMIN';
+  const isApoio = () => !!eu && eu.perfil === 'APOIO';
   let horas = {};
   const arr = (id, r) => CAMPOS.map(c => {
     if (c === 'ID') return id;
@@ -3224,13 +3282,15 @@ function criarBackend(fb, op) {
     if (campo === 'RETORNO' && valor && r.TRATATIVA !== 'RETORNO') return 'A descrição do retorno só é preenchida quando a tratativa for RETORNO.';
     if (campo === 'LOTE_RESP' && !(r.ABA === 'PREV' && r.ASSUNTO === A164_COM)) return 'RESPONDIDO EM LOTE existe somente em A164 + MBCA + TEVE (COM NÚMERO DE SAC).';
     if (isAdmin()) return '';
+    if (isApoio() && EMISSAO_IDS.indexOf(r.ABA) < 0) return 'O perfil Apoio só altera as planilhas de emissão.';
+    if (isApoio() && campo === 'SERVIDOR') return 'O perfil Apoio não atribui atendimentos a servidores.';
     if (campo === 'STATUS') return 'Somente o administrador altera o status do processo.';
     if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
     if (campo === 'ASSUNTO') return 'Somente o administrador altera o assunto.';
     if (r.SERVIDOR && r.SERVIDOR !== eu.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
     if (campo === 'SERVIDOR' && valor && valor !== eu.nome) return 'Você só pode atribuir atendimentos a você mesma.';
     if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
-    if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL') return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
+    if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL' && !(isApoio() && r.APOIO === eu.nome)) return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
     return '';
   }
 
@@ -3446,7 +3506,7 @@ function criarBackend(fb, op) {
       ouvir();
       return {
         usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), minParado: minParado(), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
-        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
+        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, tiposApoio: TIPOS_APOIO.map(t => [t.id, t.rotulo]), servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
         ultimoBackup: isAdmin() ? (meta.ultimoBackup || '') : '', agora: agora()
@@ -3636,7 +3696,12 @@ function criarBackend(fb, op) {
     },
 
     async colar(d) {
-      exigirLogin(true);
+      exigirLogin();
+      const apoio = isApoio();
+      if (!isAdmin() && !apoio) throw new Error('Acesso restrito ao administrador.');
+      const fixo = apoio ? TIPOS_APOIO.find(t => t.id === d.tipoFixo) : null;
+      if (apoio && !fixo) throw new Error('Selecione o Tipo de RENACH.');
+      if (apoio) d.modo = 'EMISSAO';
       const itens = (d.itens || []).slice(0, 20000);
       if (!itens.length) throw new Error('Nenhum registro encontrado na área de transferência.');
       const regras = compilarRegras(REGRAS_PADRAO);
@@ -3651,13 +3716,14 @@ function criarBackend(fb, op) {
       let repetidos = 0, outra = 0;
       ABAS.forEach(a => porAba[a.id] = 0);
       itens.forEach(it => {
-        const nsac = normSac(it.nsac), cpf = normCpf(it.cpf), tipo = String(it.tipo || '').trim().slice(0, 300);
+        const nsac = normSac(it.nsac), cpf = normCpf(it.cpf), tipo = fixo ? fixo.rotulo : String(it.tipo || '').trim().slice(0, 300);
         if (!nsac && !cpf) return;
         const aprendida = tipo ? mapa[chaveParaId(norm(tipo))] : '';
         let cls = aprendida && ABAS.some(a => a.id === aprendida) ? { aba: aprendida, assunto: '' } : classificar({ texto: tipo }, regras, nsac);
         if (cls && cls.aba === 'PREV' && !cls.assunto) { const c2 = classificar({ texto: tipo, aba: 'PREV' }, regras, nsac); cls = c2 && c2.assunto ? c2 : { aba: 'PREV', assunto: nsac ? A164_COM : A164_SEM }; }
         let obs = '', dica = '';
-        if (emissao) {
+        if (fixo) { cls = { aba: fixo.aba, assunto: '' }; obs = fixo.obs; }
+        else if (emissao) {
           const tn = norm(tipo);
           if (/SEM RENACH/.test(tn)) { cls = { aba: 'VIA2', assunto: '' }; obs = 'Renach eletronico'; }
           else if (/DESBLOQUEIO/.test(tn) && /\bSIM\b/.test(tn)) { cls = { aba: 'REAB', assunto: '' }; obs = 'DESBLOQUEIO VIA SIM'; }
@@ -3678,13 +3744,13 @@ function criarBackend(fb, op) {
           duplicados.push(nsac || cpf);
           previa.push([nsac, cpf, tipo, nomeAba(cache[exId].ABA), 'Já cadastrado']);
           const ex = cache[exId];
-          if (!ex.CPF && cpf && ex.ABA !== LIXEIRA) complementar[exId] = cpf;
+          if (!apoio && !ex.CPF && cpf && ex.ABA !== LIXEIRA) complementar[exId] = cpf;
           return;
         }
         novos[id] = novoRegistro({
           ORD: ordem(q, Object.keys(novos).length + 1),
           ABA: aba, ASSUNTO: assunto, NSAC: nsac, CPF: cpf, DATA: dia, LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q.slice(0, 10),
-          CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: OQF[assunto] || '', OBSERVACOES: obs || (aba === 'DSIM' ? 'DESBLOQUEIO VIA SIM' : '')
+          CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: OQF[assunto] || '', OBSERVACOES: obs || (aba === 'DSIM' ? 'DESBLOQUEIO VIA SIM' : ''), APOIO: apoio ? eu.nome : ''
         });
         porAba[aba]++;
         previa.push([nsac, cpf, tipo, aba === 'NC' ? (dica ? 'Parece ' + dica : '') : nomeAba(aba) + (assunto ? ' › ' + assunto : ''), aba === 'NC' ? 'Não classificado' : 'Novo', obs]);
@@ -3697,14 +3763,14 @@ function criarBackend(fb, op) {
       for (const id of Object.keys(complementar)) {
         try { await fb.update(R('registros/' + id), { CPF: complementar[id], ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome }); } catch (e) { }
       }
-      if (g.gravados) {
+      if (g.gravados && !apoio) {
         await fb.update(R('meta'), { ultimoLote: L, ultimaImportacao: { quando: q, usuario: eu.nome, n: g.gravados } }).catch(() => {});
         meta.ultimoLote = L; meta.ultimaImportacao = { quando: q, usuario: eu.nome, n: g.gravados };
       }
       return {
         lidos: itens.length, inseridos: g.gravados, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra,
-        naoClassificados: porAba.NC, porAba: porAba, amostraDup: duplicados.slice(0, 30), lote: meta.ultimoLote || '',
-        ultimaImportacao: meta.ultimaImportacao || null
+        naoClassificados: porAba.NC, porAba: porAba, amostraDup: duplicados.slice(0, 30), lote: apoio ? (g.gravados ? L : '') : (meta.ultimoLote || ''),
+        ultimaImportacao: apoio ? null : (meta.ultimaImportacao || null)
       };
     },
 
@@ -3790,13 +3856,13 @@ function criarBackend(fb, op) {
         if (vigentes().some(k => norm(usuarios[k].nome) === norm(nome))) throw new Error('Já existe alguém com o nome ' + nome + '.');
         const conta = await criarContaUnica(usuario, d.senha, false);
         const upd = {};
-        upd['usuarios/' + conta.uid] = { usuario: usuario, nome: nome, perfil: d.perfil === 'ADMIN' ? 'ADMIN' : 'SERVIDORA', ativo: true, trocarSenha: true, criadoEm: agora(), ultimoAcesso: '' };
+        upd['usuarios/' + conta.uid] = { usuario: usuario, nome: nome, perfil: d.perfil === 'ADMIN' ? 'ADMIN' : d.perfil === 'APOIO' ? 'APOIO' : 'SERVIDORA', ativo: true, trocarSenha: true, criadoEm: agora(), ultimoAcesso: '' };
         upd['logins/' + usuario] = conta.email;
         try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
       } else {
         const uid = uidDe(d.usuario);
         if (!uid) throw new Error('Usuário não encontrado.');
-        const perfil = d.perfil === 'ADMIN' ? 'ADMIN' : 'SERVIDORA';
+        const perfil = d.perfil === 'ADMIN' ? 'ADMIN' : d.perfil === 'APOIO' ? 'APOIO' : 'SERVIDORA';
         const ativo = d.ativo !== 'NAO' && d.ativo !== false;
         if (uid === eu.uid && (perfil !== 'ADMIN' || !ativo)) throw new Error('Você não pode remover o seu próprio acesso de administrador.');
         const mud = { perfil: perfil, ativo: ativo };
