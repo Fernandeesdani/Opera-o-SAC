@@ -1240,9 +1240,9 @@ function renderCab() {
   const cols = colAtual();
   const f = S.filtros[chaveVista()] || {};
   const so = S.ordenacao[chaveVista()];
-  const total = 66 + cols.reduce((s, c) => s + (c.w || 220), 0);
-  $('#grid').style.width = 'max(100%, ' + total + 'px)';
-  $('#grid colgroup').innerHTML = '<col style="width:66px">' + cols.map(c => '<col' + (c.w ? ' style="width:' + c.w + 'px"' : '') + '>').join('');
+  S.largAuto = null;
+  $('#grid colgroup').innerHTML = '<col style="width:66px">' + cols.map(() => '<col>').join('');
+  ajustarLarguras();
   $('#grid thead').innerHTML =
     '<tr class="cab"><th class="rn" title="Selecionar todos os registros exibidos"><span class="ckb" id="ckTodos"></span></th>' + cols.map(c => {
       const on = f[c.k] || (so && so.col === c.k);
@@ -1264,6 +1264,72 @@ function copiarAntigo(v, ok) {
 document.addEventListener('mousedown', e => { const b = e.target.closest('.cp-b'); if (b && !b.closest('#grid')) { e.preventDefault(); e.stopPropagation(); copiarTexto(b.dataset.cp); } }, true);
 function selecionarTexto(el) { if (!el) return; const rg = document.createRange(); rg.selectNodeContents(el); const sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(rg); }
 function textoSelecionadoNaGrade() { const sl = window.getSelection(); if (!sl || sl.isCollapsed) return ''; const n = sl.anchorNode; return n && n.parentElement && n.parentElement.closest('#grid') ? sl.toString() : ''; }
+const MED = { ctx: null, cache: new Map(), f: null };
+function medir(txt, fonte, esp) {
+  if (!txt) return 0;
+  const ch = fonte + '|' + (esp || 0) + '|' + txt;
+  let w = MED.cache.get(ch);
+  if (w != null) return w;
+  if (!MED.ctx) MED.ctx = document.createElement('canvas').getContext('2d');
+  MED.ctx.font = fonte;
+  w = MED.ctx.measureText(txt).width + (esp || 0) * txt.length;
+  if (MED.cache.size > 20000) MED.cache.clear();
+  MED.cache.set(ch, w);
+  return w;
+}
+function fontesGrade() {
+  if (MED.f) return MED.f;
+  const tb = $('#grid tbody');
+  const tr = document.createElement('tr');
+  tr.style.visibility = 'hidden'; tr.style.position = 'absolute';
+  tr.innerHTML = '<td class="c">x<span class="sacn">x</span><span class="st st-PENDENTE">x</span><span class="trt">x</span><span class="ret">x</span><span class="lote">x</span><button class="cp-b">' + ICO_COPIAR + '</button></td>';
+  tb.appendChild(tr);
+  const td = tr.firstChild, cs = getComputedStyle(td);
+  const fo = el => { const c = getComputedStyle(el); return { font: c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily, esp: parseFloat(c.letterSpacing) || 0, pad: (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.paddingRight) || 0) + (parseFloat(c.borderLeftWidth) || 0) + (parseFloat(c.borderRightWidth) || 0) }; };
+  const cpb = td.querySelector('.cp-b'), cpc = getComputedStyle(cpb);
+  const retAntes = getComputedStyle(td.querySelector('.ret'), '::before');
+  MED.f = {
+    base: fo(td), sacn: fo(td.querySelector('.sacn')), st: fo(td.querySelector('.st')), trt: fo(td.querySelector('.trt')), ret: fo(td.querySelector('.ret')), lote: fo(td.querySelector('.lote')),
+    pad: (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 2,
+    cp: cpb.getBoundingClientRect().width + (parseFloat(cpc.marginLeft) || 0) + 2,
+    bola: (parseFloat(retAntes.width) || 0) + (parseFloat(retAntes.marginRight) || 0) + 1
+  };
+  tr.remove();
+  const th = document.querySelector('#grid thead tr.cab th:not(.rn)');
+  if (th) { const c = getComputedStyle(th); MED.f.cab = { font: c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily, esp: parseFloat(c.letterSpacing) || 0, pad: (parseFloat(c.paddingLeft) || 0) + (parseFloat(c.paddingRight) || 0) + 2 }; }
+  else MED.f.cab = { font: '600 11.5px ' + cs.fontFamily, esp: .3, pad: 40 };
+  return MED.f;
+}
+function larguraConteudo(r, c, F) {
+  const v = valorDe(r, c.k);
+  if (!v) return 0;
+  const m = (t, f) => medir(t, f.font, f.esp) + f.pad;
+  if (c.k === 'NSAC' || c.k === 'CPF') return m(v, c.link ? F.sacn : F.base) + F.cp;
+  if (c.k === 'STATUS') return m(v, F.st);
+  if (c.k === 'TRATATIVA' && v === 'RETORNO') return m('RETORNO' + (r.RETORNO ? ' · ' + r.RETORNO : ''), F.ret) + F.bola;
+  if (c.k === 'TRATATIVA') return m(v, F.trt);
+  if (c.k === 'LOTE_RESP') return m(v, F.lote);
+  if (c.link) return m(v, F.sacn);
+  return m(v, F.base);
+}
+function ajustarLarguras() {
+  const cols = colAtual();
+  if (!$('#grid thead tr.cab')) return;
+  const F = fontesGrade();
+  const lin = S.ordem.length > 4000 ? S.ordem.slice(0, 4000) : S.ordem;
+  const larg = cols.map(c => {
+    let m = medir(String(c.t).toUpperCase(), F.cab.font, F.cab.esp) + F.cab.pad + 4;
+    for (let i = 0; i < lin.length; i++) { const w = larguraConteudo(lin[i], c, F) + F.pad; if (w > m) m = w; }
+    return Math.ceil(Math.max(64, Math.min(m, 640)));
+  });
+  const ass = larg.join(',');
+  if (S.largAuto === ass) return;
+  S.largAuto = ass;
+  const el = $('#grid colgroup').children;
+  if (el.length !== cols.length + 1) return;
+  larg.forEach((w, i) => { el[i + 1].style.width = w + 'px'; });
+  $('#grid').style.width = (66 + larg.reduce((a, b) => a + b, 0)) + 'px';
+}
 function celula(r, c) {
   const v = valorDe(r, c.k);
   if ((c.k === 'NSAC' || c.k === 'CPF') && v) return cpHTML(v, c.link ? 'sacn' : '');
@@ -1277,6 +1343,7 @@ function celula(r, c) {
 function renderCorpo() {
   const wrap = $('#gridWrap');
   const cols = colAtual();
+  ajustarLarguras();
   const total = S.ordem.length;
   const tb = $('#grid tbody');
   if (!total) {
@@ -1327,7 +1394,7 @@ $('#gridWrap').addEventListener('scroll', () => {
     if (Date.now() - (S.abriuEm || 0) > 600) fecharLista();
   });
 });
-window.addEventListener('resize', () => { if (S.view === 'grid' && S.user) renderCorpo(); });
+window.addEventListener('resize', () => { MED.f = null; MED.cache.clear(); S.largAuto = null; if (S.view === 'grid' && S.user) renderCorpo(); });
 function tdDe(i, col) { return document.querySelector('#grid tbody tr[data-i="' + i + '"] td[data-col="' + col + '"]'); }
 function selecionar(i, col, rolar) {
   if (i < 0 || i >= S.ordem.length) return;
@@ -2126,7 +2193,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 5.2</span>';
+  h += '<span class="ver">versão 5.3</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
