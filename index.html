@@ -651,7 +651,19 @@ body{background:#F4F6FA}
 .ev-inicio{background:#E6F4EC;color:#14642F}.ev-pausa{background:#FFF5E1;color:#8A5A00}.ev-saiu{background:#EEF2F7;color:#4A5B70}.ev-nao{background:#FDECEC;color:#A11D1D}
 .fila-pag>*{max-width:1100px;margin-left:auto;margin-right:auto}
 .fila-pag .fl-prod,.fila-pag .fl-painel{margin-left:auto;margin-right:auto}
-.fl-ola h1{margin:0 0 4px;font-size:22px;color:var(--marinho)}
+.fl-ola h1{margin:0;font-size:22px;color:var(--marinho)}
+.fl-ola-t{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.fl-oi{font-size:15px;color:var(--sub)}
+.fl-oi b{color:var(--marinho)}
+.fl-tipos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
+.fl-rot{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--sub);margin-right:4px}
+.fl-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:16px;padding:4px 12px;border:1px solid;background:#fff}
+.fl-chip::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.fl-chip.c-emi{color:#14642F;border-color:#A9D8BC;background:#F1FAF4}
+.fl-chip.c-desb{color:#A11D1D;border-color:#EBB4B4;background:#FFF5F5}
+.fl-chip.c-atu{color:#1C4F8F;border-color:#B5CDEC;background:#F2F7FD}
+.fl-chip.c-mais{color:var(--sub);border-color:var(--linha2);border-style:dashed;background:transparent}
+.fl-chip.c-mais::before{display:none}
 .fl-ola p{margin:0 0 14px;color:var(--sub)}
 .fl-ola p b{color:var(--txt)}
 .fl-prod{display:flex;align-items:center;gap:26px;flex-wrap:wrap;background:var(--marinho);color:#fff;border-radius:10px;padding:14px 22px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,54,92,.18)}
@@ -2451,7 +2463,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.1</span>';
+  h += '<span class="ver">versão 7.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2923,8 +2935,11 @@ function renderFila() {
   const fs = minhasFilas(), vis = fs.filter(filaVisivelNaHome), p = producaoServ();
   const acaoF = f => f === 'DSIM' || f === 'PREV:DESBLOQUEIO VIA SIM' ? 'Para desbloquear' : /^PREV:/.test(f) ? 'Para atualizar' : 'Para emitir';
   const curto = f => f === 'PREV:' + S.a164com ? 'A164 + MBCA + TEVE (com nº de SAC)' : filaNome(f);
-  const tipos = fs.length ? vis.map(curto).join(' · ') + (fs.length > vis.length ? (vis.length ? ' · ' : '') + 'demais assuntos do Preventivo' : '') : '';
-  box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><h1>Minha fila</h1><p>Olá, <b>' + esc(S.user.nome) + '</b>.' + (fs.length ? ' Você está na fila <b>' + esc(tipos) + '</b>.' : ' O administrador ainda não definiu os tipos de processo que você atua.') + '</p></div>' +
+  const clsF = f => f === 'DSIM' || f === 'PREV:DESBLOQUEIO VIA SIM' ? 'desb' : /^PREV:/.test(f) ? 'atu' : 'emi';
+  const extras = fs.length - vis.length;
+  const chips = vis.map(f => '<span class="fl-chip c-' + clsF(f) + '">' + esc(curto(f)) + '</span>').join('') + (extras ? '<span class="fl-chip c-mais" title="' + esc(fs.filter(f => !filaVisivelNaHome(f)).map(filaNome).join('\n')) + '">+ ' + extras + ' assunto' + (extras > 1 ? 's' : '') + ' do Preventivo</span>' : '');
+  box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><div class="fl-ola-t"><h1>Minha fila</h1><span class="fl-oi">Olá, <b>' + esc(S.user.nome) + '</b> 👋</span></div>' +
+    (fs.length ? '<div class="fl-tipos"><span class="fl-rot">Você atua em</span>' + chips + '</div>' : '<p>O administrador ainda não definiu os tipos de processo que você atua.</p>') + '</div>' +
     '<div class="fl-prod"><div class="fl-hoje"><span>Hoje</span><b>' + p.hoje + '</b><span>processos<br>tratados</span></div>' +
     '<div><b>' + p.emi + '</b><span>Emitidos</span></div><div><b>' + p.desb + '</b><span>Desbloqueados</span></div><div><b>' + p.atu + '</b><span>Atualizados</span></div><div><b>' + p.ret + '</b><span>Retornos</span></div>' +
     '<div class="fl-sep"></div><div><b>' + p.sem + '</b><span>Na semana</span></div><div><b>' + p.mes + '</b><span>No mês</span></div></div>' +
