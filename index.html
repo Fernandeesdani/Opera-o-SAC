@@ -773,6 +773,13 @@ body{background:#F4F6FA}
 .adm-kpi .k-ok b{color:#7FD6A2}
 .adm-kpi .k-al b{color:#FFC861}
 .adm-kpi .k-esp{flex:1}
+.adm-kpi .k-atu{flex-direction:row;align-items:center;gap:8px;padding:10px 16px}
+.adm-kpi .k-atu>div{display:flex;align-items:baseline;gap:6px;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;border:1px solid}
+.adm-kpi .k-atu>div b{font-size:20px}
+.adm-kpi .ka-ok{background:#E6F4EC;border-color:#9FD3B3;color:#14642F}
+.adm-kpi .ka-pa{background:#FFF5E1;border-color:#F0CF8A;color:#8A5A00}
+.adm-kpi .ka-no{background:#FDECEC;border-color:#EBA9A9;color:#A11D1D}
+.adm-kpi .k-atu:hover>div{filter:brightness(.97)}
 #barraAbas .tit-abas{color:var(--marinho);font-weight:700}
 #abas .aba.aba-t{background:#fff;border:1px solid #DCE4EE;border-bottom:1px solid #DCE4EE;border-radius:10px;height:68px;box-shadow:0 1px 3px rgba(20,54,92,.06);position:relative;overflow:hidden}
 #abas .aba.aba-t::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
@@ -1446,7 +1453,7 @@ function renderAdmKpi() {
     '<div><b>' + semServ + '</b><span>Sem servidor</span></div><div><b>' + comServ + '</b><span>Com servidor</span></div>' +
     '<div class="k-al"><b>' + ret + '</b><span>Retornos hoje</span></div><div class="k-ok"><b>' + hoje + '</b><span>Tratados hoje pela equipe</span></div>' +
     '<div class="k-esp"></div>' +
-    '<div class="k-click k-ok" id="kAtu" title="Abrir Atuação do dia"><b>' + (at == null ? '…' : at[0]) + (at == null ? '' : '<small style="font-size:13px;color:#C9DAEE;font-weight:400"> / ' + at[1] + '</small>') + '</b><span>Servidores atuando agora</span></div>';
+    '<div class="k-click k-atu" id="kAtu" title="Abrir Atuação do dia">' + (at == null ? '<span>Carregando atuação…</span>' : '<div class="ka-ok"><b>' + at[0] + '</b>atuando agora</div><div class="ka-pa"><b>' + at[1] + '</b>em pausa</div><div class="ka-no"><b>' + at[2] + '</b>não iniciaram</div>') + '</div>';
   box.hidden = false;
   box.querySelector('#kAtu').onclick = () => { S.cfgAba = 'atuacao'; abrirConfig(); };
 }
@@ -1456,7 +1463,8 @@ async function atualizarAtuandoAgora() {
     const d = await chamar('atuacaoDia', {});
     const ps = d.pessoas.filter(p => p.ativo);
     const ag = ps.filter(p => { const e = p.eventos; return e.length && e[e.length - 1][0] === 'INICIO'; }).length;
-    S.atuandoAgora = [ag, ps.length];
+    const nao = ps.filter(p => !p.eventos.length).length;
+    S.atuandoAgora = [ag, ps.length - ag - nao, nao];
   } catch (e) { }
   renderAdmKpi();
   clearTimeout(S.atuAgT); S.atuAgT = setTimeout(atualizarAtuandoAgora, 60000);
@@ -2586,7 +2594,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.2</span>';
+  h += '<span class="ver">versão 8.3</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
