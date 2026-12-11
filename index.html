@@ -563,6 +563,12 @@ body{background:#F4F6FA}
 .at-oqf{flex-basis:100%;background:#FFF8E6;border:1px solid #F0D9A0;border-radius:8px;padding:8px 12px}
 .at-oqf b{font-size:16px;color:#7A5200}
 .at-obs{margin-top:4px}
+.at-obs2{margin-top:12px}
+.at-obs2 label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#5E6E82;margin-bottom:4px}
+.at-obs2 label small,.at-ret label small{text-transform:none;letter-spacing:0;font-weight:400}
+.at-obs2 textarea{width:100%;box-sizing:border-box;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;font-size:13px;resize:vertical}
+.at-obs-b{background:none;border:0;color:var(--medio);font-weight:600;font-size:13px;cursor:pointer;padding:2px 0}
+.at-obs-b:hover{text-decoration:underline}
 .at-obs label small{text-transform:none;letter-spacing:0;font-weight:400}
 .at-obs label,.at-ret label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#5E6E82;margin-bottom:4px}
 .at-obs textarea,.at-ret textarea{width:100%;box-sizing:border-box;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;font-size:13px;resize:vertical}
@@ -2546,7 +2552,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.5</span>';
+  h += '<span class="ver">versão 7.6</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3138,10 +3144,11 @@ function atuarCard(r) {
     '<div class="ac-tit">' + (r.NSAC ? esc(r.NSAC) : 'Sem nº de protocolo') + '</div>' +
     '<div class="ac-grade">' + cel('Nº do SAC', r.NSAC) + cel('CPF', cpf) + (ren || prev ? cel('RENACH', ren) + cel('CPF + RENACH', cpf && ren ? cpf + ' ' + ren : '', 'alt') : '') + '</div>' +
     '<div class="ac-proc"><h4>PROCESSO</h4>' + (acao[1] === 'emi' ? lin('Tipo de processo', filaNome(filaDe(r))) : '') + lin('O que fazer', oqf) + lin('Data', r.DATA) + (prev ? '' : lin('Status', r.STATUS)) + lin('Incluído por (Apoio)', r.APOIO) + lin('Respondido em lote', r.LOTE_RESP) + '</div>' +
-    (prev ? '' : '<div class="at-obs"><label for="atObs">Observações <small>(opcional — vai para a coluna OBSERVAÇÕES)</small></label><textarea id="atObs" rows="2" placeholder="Escreva aqui se precisar registrar alguma observação">' + esc(r.OBSERVACOES || '') + '</textarea></div>') +
+
     '<div class="at-trat"><div class="at-tt">Registrar tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
     ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
-    '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div>' +
+    '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Motivo do retorno <small>(fica na coluna TRATATIVA, junto com RETORNO)</small></label><textarea id="atRetTxt" rows="2" placeholder="Ex.: (761) NUM. CPF JA PERTENCE A CANDIDATO OU CONDUTOR CADASTRADO NA BINCO"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div>' +
+    (prev ? '' : '<div class="at-obs2">' + (r.OBSERVACOES ? '' : '<button class="at-obs-b" id="atObsB">+ Adicionar observação</button>') + '<div id="atObsBox"' + (r.OBSERVACOES ? '' : ' hidden') + '><label for="atObs">Observação <small>(opcional — só se precisar anotar algo além da tratativa; vai para a coluna OBSERVAÇÕES)</small></label><textarea id="atObs" rows="2" placeholder="Ex.: cidadão informou novo telefone">' + esc(r.OBSERVACOES || '') + '</textarea></div></div>') +
     '<div class="at-rod"><button class="at-pular" id="atPular" title="Este processo sai do seu nome e vai para outro servidor que atua neste tipo">⤼ Pular este processo</button></div></div>' +
     '</div>';
   const card = a.querySelector('.at-card');
@@ -3151,13 +3158,15 @@ function atuarCard(r) {
   card.querySelector('#atRetS').onclick = () => atuarGravar(r, 'RETORNO', card.querySelector('#atRetTxt').value.trim());
   card.querySelector('#atRetTxt').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); card.querySelector('#atRetS').click(); } });
   card.querySelector('#atPular').onclick = () => atuarPular(r);
+  const obB = card.querySelector('#atObsB'); if (obB) obB.onclick = () => { obB.remove(); card.querySelector('#atObsBox').hidden = false; card.querySelector('#atObs').focus(); };
   card.querySelectorAll('.ac-cel .cp-v').forEach(v => v.addEventListener('click', () => selecionarTexto(v)));
   const ob = card.querySelector('#atObs'); if (ob) ob.addEventListener('keydown', ev => ev.stopPropagation());
 }
-async function atuarSalvarObs(r) {
+async function atuarSalvarObs(r, retorno) {
   const ob = $('#atObs');
   if (!ob) return;
-  const v = ob.value.trim();
+  let v = ob.value.trim();
+  if (retorno && v && v.toUpperCase() === String(retorno).trim().toUpperCase()) v = String(r.OBSERVACOES || '').trim();
   if (v !== String(r.OBSERVACOES || '').trim()) await salvar(r, 'OBSERVACOES', v, undefined, true);
 }
 async function atuarPular(r) {
@@ -3200,7 +3209,7 @@ async function atuarGravar(r, v, retorno) {
   const card = $('#atArea .at-card');
   S.atuarSalvando = true;
   if (card) card.classList.add('saindo');
-  try { await atuarSalvarObs(r); await salvar(r, 'TRATATIVA', v, v === 'RETORNO' ? retorno : undefined); }
+  try { await atuarSalvarObs(r, v === 'RETORNO' ? retorno : ''); await salvar(r, 'TRATATIVA', v, v === 'RETORNO' ? retorno : undefined); }
   finally { S.atuarSalvando = false; }
   const atual = S.porId[r.ID];
   if (atual && !atual.TRATATIVA) { if (card) card.classList.remove('saindo'); return; }
