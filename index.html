@@ -668,7 +668,7 @@ body{background:#F4F6FA}
 .fl-f span{font-size:12.5px;color:var(--sub)}
 .fl-f b{font-size:30px;color:var(--marinho);line-height:1.1}
 .fl-f small{font-size:11px;color:var(--medio);font-weight:600}
-.fl-acao{display:flex;justify-content:center;margin-bottom:16px}
+.fl-acao{display:flex;justify-content:center;margin-bottom:6px}
 .fl-iniciar{min-width:230px;height:50px;border:0;border-radius:8px;background:#1F5FBF;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(31,95,191,.3)}
 .fl-iniciar:hover{background:#1A50A3}
 .fl-iniciar:disabled{background:#9AAEC8;cursor:default;box-shadow:none}
@@ -2451,7 +2451,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.9</span>';
+  h += '<span class="ver">versão 7.0</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2931,7 +2931,6 @@ function renderFila() {
     '<div class="fl-painel">' +
     (vis.length ? '<div class="fl-filas">' + vis.map(f => '<div class="fl-f"><span>' + esc(curto(f)) + '</span><b>' + contaFila(f) + '</b><small>' + acaoF(f) + '</small></div>').join('') + '</div>' : (fs.length ? '<p class="obs" style="text-align:center">Seus tipos são do Preventivo; os processos aparecem ao iniciar.</p>' : '<p class="obs" style="text-align:center">Peça ao administrador para configurar seus tipos em <b>Configurações › Distribuição</b>. Enquanto isso, use as planilhas normalmente.</p>')) +
     '<div class="fl-acao"><button class="fl-iniciar" id="flIniciar"' + (fs.length || filaAtuar().meus.length ? '' : ' disabled') + '>▶ Iniciar</button></div>' +
-    '<ol class="fl-passos"><li>Clique em <b>Iniciar</b>. O sistema entrega um processo por vez, já no seu nome, na ordem de prioridade definida pelo administrador.</li><li>Copie o Nº do SAC, CPF ou RENACH e trate o processo no sistema.</li><li>Escolha a <b>tratativa</b> e o próximo processo abre sozinho. Se precisar, use <b>Atribuir a outro servidor</b> ou <b>Pausar</b>.</li></ol>' +
     '</div></div>';
   box.querySelector('#flIniciar').onclick = () => abrirAtuar();
 }
