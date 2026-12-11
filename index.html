@@ -918,7 +918,9 @@ const gestor = () => isAdmin() || isApoio();
 const ICO_FILTRO = '<svg viewBox="0 0 10 10"><path d="M1 3h8L5 8z" fill="currentColor"/></svg>';
 const ICO_FUNIL = '<svg viewBox="0 0 10 10"><path d="M0.5 1h9L6 5v4L4 8V5z" fill="currentColor"/></svg>';
 const normTxt = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const concluido = r => (r.ABA === 'PREV' ? r.TRATATIVA === 'ATUALIZADO' : (r.STATUS === 'ENCERRADO' || r.STATUS === 'TRAMITADO'));
+const concluido = r => (r.ABA === 'PREV' ? (r.TRATATIVA === 'ATUALIZADO' || r.TRATATIVA === 'DESBLOQUEADO') : (r.STATUS === 'ENCERRADO' || r.STATUS === 'TRAMITADO'));
+const ehDesbAss = a => /DESBLOQUEIO/i.test(String(a || ''));
+const tratDaPrev = a => ehDesbAss(a) ? (S.tratPrevDesb && S.tratPrevDesb.length ? S.tratPrevDesb : ['DESBLOQUEADO', 'RETORNO']) : S.tratPrev;
 
 const pad = n => ('0' + n).slice(-2);
 const brDe = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
@@ -1239,7 +1241,7 @@ async function iniciar() {
   try {
     const d = await chamar('carregar');
     Object.assign(S, {
-      user: d.usuario, abas: d.abas.map(a => Object.assign({}, a)), nomeExtra: d.nomeExtra || '', tratGeral: d.tratGeral, tratPrev: d.tratPrev, status: d.status, loteResp: d.loteResp,
+      user: d.usuario, abas: d.abas.map(a => Object.assign({}, a)), nomeExtra: d.nomeExtra || '', tratGeral: d.tratGeral, tratPrev: d.tratPrev, tratPrevDesb: d.tratPrevDesb || ['DESBLOQUEADO', 'RETORNO'], status: d.status, loteResp: d.loteResp,
       assuntos: d.assuntos, tiposApoio: d.tiposApoio || [], assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, limite: d.limite || 20, campos: d.campos,
       ultimoLote: d.ultimoLote, ultimaImportacao: d.ultimaImportacao, ultimoBackup: d.ultimoBackup
     });
@@ -1330,7 +1332,7 @@ function valorDe(r, k) {
 }
 function opcoesDe(r, campo) {
   if (campo === 'SERVIDOR') return gestor() ? [''].concat(S.servidoras) : ['', S.user.nome];
-  if (campo === 'TRATATIVA') { const l = r.ABA === 'PREV' ? S.tratPrev : S.tratGeral; return [''].concat(l, r.TRATATIVA && l.indexOf(r.TRATATIVA) < 0 ? [r.TRATATIVA] : []); }
+  if (campo === 'TRATATIVA') { const l = r.ABA === 'PREV' ? tratDaPrev(assuntoDe(r)) : S.tratGeral; return [''].concat(l, r.TRATATIVA && l.indexOf(r.TRATATIVA) < 0 ? [r.TRATATIVA] : []); }
   if (campo === 'STATUS') return S.status.slice();
   if (campo === 'LOTE_RESP') return ['', S.loteResp];
   return [];
@@ -2188,7 +2190,7 @@ function abrirFiltro(col, btn) {
   fecharFlutuantes();
   const titulo = colAtual().find(c => c.k === col).t;
   const base = linhasVista().filter(r => passa(r, col));
-  const fixos = col === 'SERVIDOR' ? S.servidoras : col === 'TRATATIVA' ? (S.aba === 'PREV' ? S.tratPrev : (S.aba === 'MEUS' || S.aba === 'PARADOS') ? S.tratGeral.concat(S.tratPrev.filter(x => S.tratGeral.indexOf(x) < 0)) : S.tratGeral) : col === 'STATUS' ? S.status : col === 'LOTE_RESP' ? [S.loteResp] : [];
+  const fixos = col === 'SERVIDOR' ? S.servidoras : col === 'TRATATIVA' ? (S.aba === 'PREV' ? tratDaPrev(S.assunto) : (S.aba === 'MEUS' || S.aba === 'PARADOS') ? S.tratGeral.concat(S.tratPrev.filter(x => S.tratGeral.indexOf(x) < 0)) : S.tratGeral) : col === 'STATUS' ? S.status : col === 'LOTE_RESP' ? [S.loteResp] : [];
   let vals = Array.from(new Set(base.map(r => valorDe(r, col)).concat(fixos, fixos.length && col !== 'STATUS' ? [''] : [])));
   if (col === 'DATA') vals.sort((a, b) => chaveBR(b).localeCompare(chaveBR(a)));
   else if (fixos.length) vals.sort((a, b) => { const ia = fixos.indexOf(a), ib = fixos.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b, 'pt-BR'); });
@@ -2584,7 +2586,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.1</span>';
+  h += '<span class="ver">versão 8.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2920,7 +2922,7 @@ function lerLinhasPrev(txt) {
     achar('RENACH', v => /^[A-Z]{0,2}\d{6,11}$/i.test(v.replace(/\s+/g, '')));
     achar('TIPO', v => /[A-Za-zÀ-ú]/.test(v) && !/^[A-Z]{2,6}\d+$/i.test(v.replace(/\s+/g, '')));
     achar('SERVIDOR', v => S.servidoras.some(n => normTxt(n) === normTxt(v)));
-    achar('TRATATIVA', v => S.tratPrev.some(n => normTxt(n) === normTxt(v)));
+    achar('TRATATIVA', v => S.tratPrev.concat(S.tratPrevDesb || []).some(n => normTxt(n) === normTxt(v)));
     achar('LOTE_RESP', v => normTxt(v) === normTxt(S.loteResp));
     return o;
   });
@@ -2962,7 +2964,7 @@ function abrirLimpar() {
   const prev = S.aba === 'PREV';
   const vista = S.reg.filter(r => r.ABA === S.aba && (!prev || assuntoDe(r) === S.assunto));
   const ativos = vista.filter(r => !r.ARQ), arq = vista.filter(r => r.ARQ);
-  const grupos = prev ? [{ k: 'ATUALIZADO', t: 'Tratativa ATUALIZADO', f: r => r.TRATATIVA === 'ATUALIZADO' }]
+  const grupos = prev ? (ehDesbAss(S.assunto) ? [{ k: 'DESBLOQUEADO', t: 'Tratativa DESBLOQUEADO', f: r => r.TRATATIVA === 'DESBLOQUEADO' }] : [{ k: 'ATUALIZADO', t: 'Tratativa ATUALIZADO', f: r => r.TRATATIVA === 'ATUALIZADO' }])
     : [{ k: 'ENCERRADO', t: 'Status ENCERRADO', f: r => r.STATUS === 'ENCERRADO' }, { k: 'TRAMITADO', t: 'Status TRAMITADO', f: r => r.STATUS === 'TRAMITADO' }];
   grupos.forEach(g => g.n = ativos.filter(g.f).length);
   const onde = nomeAba(S.aba) + (prev ? ' › ' + S.assunto : '');
@@ -3021,7 +3023,7 @@ function minhasFilas() { if (!S.user) return []; const x = distAtual().serv.find
 const livre = r => !r.TRATATIVA && !r.ARQ && !r.EXCL && !concluido(r) && r.ABA !== 'LIXEIRA' && r.ABA !== 'NC';
 const pulouEu = r => String(r.PULOS || '').split('|').indexOf(S.user.nome) >= 0;
 function acaoDe(r) {
-  const desb = r.ABA === 'DSIM' || (r.ABA === 'PREV' && assuntoDe(r) === 'DESBLOQUEIO VIA SIM') || /DESBLOQUEIO VIA SIM/i.test(String(r.OBSERVACOES || '')) || /DESBLOQUEIO VIA SIM/i.test(String(r.TEXTO_ORIGEM || ''));
+  const desb = r.ABA === 'DSIM' || (r.ABA === 'PREV' && ehDesbAss(assuntoDe(r))) || /DESBLOQUEIO VIA SIM/i.test(String(r.OBSERVACOES || '')) || /DESBLOQUEIO VIA SIM/i.test(String(r.TEXTO_ORIGEM || ''));
   if (desb) return ['PARA DESBLOQUEAR', 'desb'];
   if (r.ABA === 'PREV') return ['PARA ATUALIZAR', 'atu'];
   return ['PARA EMITIR', 'emi'];
@@ -3054,9 +3056,9 @@ function abrirFila() {
 function renderFila() {
   const box = $('#vFila'); if (!box || S.view !== 'fila') return;
   const fs = minhasFilas(), vis = fs.filter(filaVisivelNaHome), p = producaoServ();
-  const acaoF = f => f === 'DSIM' || f === 'PREV:DESBLOQUEIO VIA SIM' ? 'Para desbloquear' : /^PREV:/.test(f) ? 'Para atualizar' : 'Para emitir';
+  const acaoF = f => f === 'DSIM' || /^PREV:.*DESBLOQUEIO/i.test(f) ? 'Para desbloquear' : /^PREV:/.test(f) ? 'Para atualizar' : 'Para emitir';
   const curto = f => f === 'PREV:' + S.a164com ? 'A164 + MBCA + TEVE (com nº de SAC)' : filaNome(f);
-  const clsF = f => f === 'DSIM' || f === 'PREV:DESBLOQUEIO VIA SIM' ? 'desb' : /^PREV:/.test(f) ? 'atu' : 'emi';
+  const clsF = f => f === 'DSIM' || /^PREV:.*DESBLOQUEIO/i.test(f) ? 'desb' : /^PREV:/.test(f) ? 'atu' : 'emi';
   const extras = fs.length - vis.length;
   const chips = vis.map(f => '<span class="fl-chip c-' + clsF(f) + '">' + esc(curto(f)) + '</span>').join('') + (extras ? '<span class="fl-chip c-mais" title="' + esc(fs.filter(f => !filaVisivelNaHome(f)).map(filaNome).join('\n')) + '">+ ' + extras + ' assunto' + (extras > 1 ? 's' : '') + ' do Preventivo</span>' : '');
   box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><div class="fl-ola-t"><h1>Minha fila</h1><span class="fl-oi">Olá, <b>' + esc(S.user.nome) + '</b> 👋</span></div>' +
@@ -3267,7 +3269,7 @@ function renderDistrib() {
   }
   const E = S.distEdit;
   const vagos = f => S.reg.filter(r => !r.SERVIDOR && livre(r) && filaDe(r) === f).length;
-  const acaoF = f => f === 'DSIM' || f === 'PREV:DESBLOQUEIO VIA SIM' ? ['Para desbloquear', 'desb'] : /^PREV:/.test(f) ? ['Para atualizar', 'atu'] : ['Para emitir', 'emi'];
+  const acaoF = f => f === 'DSIM' || /^PREV:.*DESBLOQUEIO/i.test(f) ? ['Para desbloquear', 'desb'] : /^PREV:/.test(f) ? ['Para atualizar', 'atu'] : ['Para emitir', 'emi'];
   let h = '<p class="obs">Para cada servidor, escolha <b>os tipos de processo que ele realiza</b> e coloque-os na <b>ordem de prioridade</b> (o 1º aparece primeiro para ele). Quando o servidor clica em <b>▶ Iniciar</b>, os processos abrem um por vez na janela de atuação, já no nome dele. Se ele pausar ou pular, o processo volta para a fila e vai para outro servidor que atua naquele tipo.</p>' +
     '<label class="dist-sac"><input type="checkbox" id="distSac"' + (E.sacPrimeiro ? ' checked' : '') + '> <b>Priorizar sempre os casos com Nº do SAC.</b> Os casos sem número (Preventivo sem protocolo) só aparecem quando não houver mais casos com SAC nos tipos do servidor.</label>' +
     '<div class="dist-grade">' + E.serv.map((x, si) => {
@@ -3864,7 +3866,9 @@ const nomeAba = id => { const a = ABAS.find(a => a.id === id); return a ? a.nome
 const ordem = (q, n) => String(q).replace(/\D/g, '') + '-' + ('00000' + n).slice(-5);
 const lote = () => { const p = partesSP(); return 'L' + p.year + p.month + p.day + '-' + p.hour + p.minute + p.second; };
 const concluido = r => r.STATUS === 'ENCERRADO' || r.STATUS === 'TRAMITADO';
-const tratativasDa = aba => (aba === 'PREV' ? TRAT_PREV : TRAT_GERAL);
+const TRAT_PREV_DESB = ['DESBLOQUEADO', 'RETORNO'];
+const ehDesbPrev = assunto => /DESBLOQUEIO/i.test(String(assunto || ''));
+const tratativasDa = (aba, assunto) => (aba === 'PREV' ? (ehDesbPrev(assunto) ? TRAT_PREV_DESB : TRAT_PREV) : TRAT_GERAL);
 
 function compilarRegras(regras) {
   return (regras || [])
@@ -4077,7 +4081,7 @@ function criarBackend(fb, op) {
       case 'RENACH': return normRenach(v);
       case 'SERVIDOR': if (v && servidorasTodas().indexOf(v) < 0 && (v !== eu.nome || isApoio())) throw new Error('Nome não disponível na lista de servidoras: ' + v); return v;
       case 'TRATATIVA': {
-        const lista = tratativasDa(r && r.ABA);
+        const lista = tratativasDa(r && r.ABA, r && assuntoAtual(r.ASSUNTO));
         if (v && lista.indexOf(v) < 0 && !(r && r.ABA !== 'PREV' && TRAT_LEGADO.indexOf(v) >= 0)) throw new Error('Tratativa inválida para esta aba: ' + v);
         return v;
       }
@@ -4282,7 +4286,7 @@ function criarBackend(fb, op) {
       if (isAdmin()) { await migrarLixeira(); await esvaziarDsim(); await ocultarHorasAntigas(); }
       ouvir();
       return {
-        usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), minParado: minParado(), distribuicao: distribuicao(), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
+        usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), minParado: minParado(), distribuicao: distribuicao(), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, tratPrevDesb: TRAT_PREV_DESB, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
         assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, tiposApoio: TIPOS_APOIO.map(t => [t.id, t.rotulo]), servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
@@ -4360,7 +4364,7 @@ function criarBackend(fb, op) {
       const assunto = aba === 'PREV' ? (ASSUNTOS.indexOf(assuntoAtual(d.assunto)) >= 0 ? assuntoAtual(d.assunto) : (assuntoAtual(r.ASSUNTO) || ASSUNTOS[0])) : '';
       const mud = { ABA: aba, ASSUNTO: assunto, OQF: OQF[assunto] || '', ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
       if (aba !== 'PREV' && ['ATUALIZADO'].indexOf(r.TRATATIVA) >= 0) mud.TRATATIVA = '';
-      if (aba === 'PREV' && r.TRATATIVA && TRAT_PREV.indexOf(r.TRATATIVA) < 0) mud.TRATATIVA = '';
+      if (aba === 'PREV' && r.TRATATIVA && tratativasDa('PREV', assuntoAtual(mud.ASSUNTO != null ? mud.ASSUNTO : r.ASSUNTO)).indexOf(r.TRATATIVA) < 0) mud.TRATATIVA = '';
       try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
       const antes = Object.assign({}, r);
       cache[d.id] = Object.assign({}, r, mud);
@@ -4595,7 +4599,7 @@ function criarBackend(fb, op) {
         const renach = temA164(assunto) ? normRenach(l.RENACH || sep.renach) : '';
         if (!nsac && !cpf) { invalidos++; previa.push([cpf, String(l.TIPO || ''), assunto, 'Sem CPF']); continue; }
         const serv = servs.find(s => norm(s) === norm(l.SERVIDOR)) || '';
-        const trat = TRAT_PREV.find(t => norm(t) === norm(l.TRATATIVA)) || '';
+        const trat = tratativasDa('PREV', assunto).find(t => norm(t) === norm(l.TRATATIVA)) || '';
         let data = hoje();
         if (l.DATA) { try { data = validar('DATA', l.DATA) || data; } catch (e) { } }
         const chave = chaveDe(nsac, cpf, assunto);
