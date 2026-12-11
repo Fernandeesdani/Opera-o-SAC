@@ -1497,9 +1497,11 @@ function renderAdmKpi() {
     '<div><b>' + semServ + '</b><span>Sem servidor</span></div><div><b>' + comServ + '</b><span>Com servidor</span></div>' +
     '<div class="k-al"><b>' + ret + '</b><span>Retornos hoje</span></div><div class="k-ok"><b>' + hoje + '</b><span>Tratados hoje pela equipe</span></div>' +
     '<div class="k-esp"></div>' +
+    '<div class="k-click k-colar" id="kColarA" title="Colar Nº do SAC e CPF escolhendo o tipo"><button class="btn-colar">+ COLAR CASOS</button></div>' +
     '<div class="k-click k-atu" id="kAtu" title="Abrir Atuação do dia">' + (at == null ? '<span>Carregando atuação…</span>' : '<div class="ka-ok"><b>' + at[0] + '</b>atuando agora</div><div class="ka-pa"><b>' + at[1] + '</b>em pausa</div><div class="ka-no"><b>' + at[2] + '</b>não iniciaram</div>') + '</div>';
   box.hidden = false;
   box.querySelector('#kAtu').onclick = () => mostrarAtuacaoResumo();
+  box.querySelector('#kColarA').onclick = () => abrirColarApoio();
 }
 function mostrarAtuacaoResumo() {
   const ps = S.atuPessoas || [];
@@ -2652,7 +2654,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.6</span>';
+  h += '<span class="ver">versão 8.7</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -4570,9 +4572,10 @@ function criarBackend(fb, op) {
       exigirLogin();
       const apoio = isApoio();
       if (!isAdmin() && !apoio) throw new Error('Acesso restrito ao administrador.');
-      const fixo = apoio ? TIPOS_APOIO.find(t => t.id === d.tipoFixo) : null;
+      const fixo = apoio || d.tipoFixo ? TIPOS_APOIO.find(t => t.id === d.tipoFixo) : null;
+      const formSimples = !!fixo;
       if (apoio && !fixo) throw new Error('Selecione o Tipo de RENACH.');
-      if (apoio) d.modo = 'EMISSAO';
+      if (formSimples) d.modo = 'EMISSAO';
       const itens = (d.itens || []).slice(0, 20000);
       if (!itens.length) throw new Error('Nenhum registro encontrado na área de transferência.');
       const regras = compilarRegras(REGRAS_PADRAO);
@@ -4580,7 +4583,7 @@ function criarBackend(fb, op) {
       try { mapa = (await fb.get(R('mapaRenach'))).val() || {}; } catch (e) { mapa = {}; }
       const { porChave, porSac } = indices();
       const porCpf = {};
-      if (apoio) Object.keys(cache).forEach(id => { const x = cache[id]; if (x && x.ABA !== LIXEIRA && x.CPF && !porCpf[x.CPF]) porCpf[x.CPF] = id; });
+      if (formSimples) Object.keys(cache).forEach(id => { const x = cache[id]; if (x && x.ABA !== LIXEIRA && x.CPF && !porCpf[x.CPF]) porCpf[x.CPF] = id; });
       const ondeEsta = id => { const x = cache[id] || {}; return nomeAba(x.ABA) + (x.ABA === 'PREV' && x.ASSUNTO ? ' › ' + assuntoAtual(x.ASSUNTO) : '') + (x.EXCL ? ' (excluído)' : x.ARQ ? ' (arquivado)' : ''); };
       const vistoSac = {}, vistoCpf = {};
       const q = agora(), L = lote(), dia = hoje();
@@ -4610,7 +4613,7 @@ function criarBackend(fb, op) {
           cls = { aba: destino, assunto: '' };
         }
         const aba = cls ? cls.aba : 'NC', assunto = cls ? cls.assunto : '';
-        if (apoio) {
+        if (formSimples) {
           const destTxt = nomeAba(aba) + (assunto ? ' › ' + assunto : '');
           const igualSac = nsac && (porSac[nsac] || (cache[chaveParaId(nsac)] && chaveParaId(nsac)));
           const igualCpf = cpf && porCpf[cpf];
@@ -4642,13 +4645,13 @@ function criarBackend(fb, op) {
         novos[id] = novoRegistro({
           ORD: ordem(q, Object.keys(novos).length + 1),
           ABA: aba, ASSUNTO: assunto, NSAC: nsac, CPF: cpf, DATA: dia, LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q.slice(0, 10),
-          CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: OQF[assunto] || '', OBSERVACOES: obs || (aba === 'DSIM' ? 'DESBLOQUEIO VIA SIM' : ''), APOIO: apoio ? eu.nome : ''
+          CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: OQF[assunto] || '', OBSERVACOES: obs || (aba === 'DSIM' ? 'DESBLOQUEIO VIA SIM' : ''), APOIO: formSimples ? eu.nome : ''
         });
         porAba[aba]++;
         previa.push([nsac, cpf, tipo, aba === 'NC' ? (dica ? 'Parece ' + dica : '') : nomeAba(aba) + (assunto ? ' › ' + assunto : ''), aba === 'NC' ? 'Não classificado' : 'Novo', obs]);
       });
       if (d.previa) {
-        return { previa: true, modo: emissao ? 'EMISSAO' : (destino || ''), naoIncluidos: apoio ? previa.filter(l => l[4] === 'Não será incluído').map(l => [l[0], l[1], l[5]]) : [], lidos: itens.length, novos: Object.keys(novos).length, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra, naoClassificados: porAba.NC, porAba: porAba, linhas: previa.slice(0, 2000) };
+        return { previa: true, modo: emissao ? 'EMISSAO' : (destino || ''), naoIncluidos: formSimples ? previa.filter(l => l[4] === 'Não será incluído').map(l => [l[0], l[1], l[5]]) : [], lidos: itens.length, novos: Object.keys(novos).length, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra, naoClassificados: porAba.NC, porAba: porAba, linhas: previa.slice(0, 2000) };
       }
       const g = await gravarNovos(novos);
       g.falhas.forEach(id => { porAba[novos[id].ABA]--; duplicados.push(novos[id].NSAC || novos[id].CPF); });
@@ -4661,7 +4664,7 @@ function criarBackend(fb, op) {
       }
       return {
         lidos: itens.length, inseridos: g.gravados, duplicados: duplicados.length, repetidos: repetidos, outraCategoria: outra,
-        naoClassificados: porAba.NC, porAba: porAba, naoIncluidos: apoio ? previa.filter(l => l[4] === 'Não será incluído').map(l => [l[0], l[1], l[5]]) : [], amostraDup: duplicados.slice(0, 30), lote: apoio ? (g.gravados ? L : '') : (meta.ultimoLote || ''),
+        naoClassificados: porAba.NC, porAba: porAba, naoIncluidos: formSimples ? previa.filter(l => l[4] === 'Não será incluído').map(l => [l[0], l[1], l[5]]) : [], amostraDup: duplicados.slice(0, 30), lote: apoio ? (g.gravados ? L : '') : (meta.ultimoLote || ''),
         ultimaImportacao: apoio ? null : (meta.ultimaImportacao || null)
       };
     },
