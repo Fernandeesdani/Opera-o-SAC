@@ -220,8 +220,8 @@ button{cursor:pointer}
 .seg button{border:0;border-right:1px solid var(--linha);background:#fff;height:30px;padding:0 16px;font-weight:600;font-size:12.5px;color:var(--sub)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--marinho);color:#fff}
-.sec{background:#fff;border:1px solid var(--linha);border-radius:6px;margin-bottom:16px;overflow:hidden}
-.sec h3{margin:0;padding:10px 14px;font-size:12px;color:var(--marinho);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--linha);background:var(--claro2)}
+.sec{background:#F5F9FE;border:1px solid #CFDDEE;border-radius:8px;margin-bottom:16px;overflow:hidden}
+.sec h3{margin:0;padding:11px 16px;font-size:12px;color:#fff;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid #0F2A47;background:linear-gradient(90deg,var(--marinho),var(--marinho2))}
 .sec .cnt{padding:14px}
 .obs{margin:0 0 10px;color:var(--sub);font-size:12px;line-height:1.5}
 .tb{border-collapse:collapse;width:100%;font-size:12.5px}
@@ -533,20 +533,20 @@ body{background:#F4F6FA}
 .atuar-b{background:#1F8F4E;color:#fff;border:0;border-radius:8px;padding:0 14px;height:34px;font-weight:700;cursor:pointer;letter-spacing:.3px;box-shadow:0 2px 6px rgba(31,143,78,.3)}
 .atuar-b:hover{background:#18763F}
 .atuar-b .mn{background:#fff;color:#1F8F4E;border-radius:9px;padding:0 7px;margin-left:4px;font-size:11.5px}
-#atuarBg{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0F2A47 0,#1C3E66 100%);display:flex;flex-direction:column;overflow:auto}
-.at-topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 22px;gap:16px}
+#atuarBg{position:fixed;inset:0;z-index:60;background:var(--fundo);display:flex;flex-direction:column;overflow:auto}
+.at-topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 22px;gap:16px;background:#fff;border-bottom:1px solid var(--linha);box-shadow:0 1px 4px rgba(20,54,92,.06)}
 .at-topo .btn{justify-self:start}
-.at-prod{justify-self:center;display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:16px;padding:8px 34px;box-shadow:0 6px 18px rgba(0,0,0,.25);min-width:220px}
+.at-prod{justify-self:center;display:flex;flex-direction:column;align-items:center;background:var(--claro);border:1px solid #C6DAF0;border-radius:12px;padding:6px 30px;min-width:220px}
 .at-prod span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#5E6E82}
-.at-prod b{font-size:34px;line-height:1.1;color:#1F8F4E}
+.at-prod b{font-size:32px;line-height:1.1;color:var(--marinho)}
 .at-fila{justify-self:end;display:flex;align-items:baseline;gap:8px;color:#CFE0F3}
 .at-fila span{font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .at-fila b{font-size:22px;color:#fff}
-.at-area{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:10px 20px 40px}
-.at-card{width:min(860px,100%);background:#fff;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);border-top:6px solid var(--c,#14365C);padding:22px 26px;transition:opacity .18s,transform .18s}
+.at-area{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:22px 20px 40px}
+.at-card{width:min(860px,100%);background:#fff;border:1px solid var(--linha);border-radius:10px;box-shadow:0 4px 14px rgba(20,54,92,.08);border-top:5px solid var(--marinho);padding:22px 26px;transition:opacity .18s,transform .18s}
 .at-card.saindo{opacity:.35;transform:translateX(-14px)}
 .at-cab{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.at-tag{background:var(--c,#14365C);color:#fff;font-weight:700;border-radius:20px;padding:4px 14px;font-size:13px}
+.at-tag{background:var(--claro);color:var(--marinho);border:1px solid #C6DAF0;font-weight:700;border-radius:20px;padding:4px 14px;font-size:13px}
 .at-data{margin-left:auto;color:#5E6E82;font-size:12.5px}
 .at-principal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
 .at-principal .at-c{background:#F3F7FC;border:1px solid #DCE6F2;border-radius:10px;padding:12px 16px}
@@ -560,6 +560,8 @@ body{background:#F4F6FA}
 #atuarBg .at-principal .cp-b{width:26px;height:26px}
 .at-oqf{flex-basis:100%;background:#FFF8E6;border:1px solid #F0D9A0;border-radius:8px;padding:8px 12px}
 .at-oqf b{font-size:16px;color:#7A5200}
+.at-obs{margin-top:4px}
+.at-obs label small{text-transform:none;letter-spacing:0;font-weight:400}
 .at-obs label,.at-ret label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#5E6E82;margin-bottom:4px}
 .at-obs textarea,.at-ret textarea{width:100%;box-sizing:border-box;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;font-size:13px;resize:vertical}
 .at-trat{margin-top:14px;border-top:1px solid #E3E9F0;padding-top:14px}
@@ -578,12 +580,12 @@ body{background:#F4F6FA}
 .at-fim p{color:#5E6E82;max-width:520px;margin:0 auto 14px}
 .at-tipos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .at-tipos span{background:#EEF3F9;border-radius:14px;padding:3px 12px;font-size:12px;color:#14365C;font-weight:600}
-.at-quem{justify-self:start;display:flex;flex-direction:column;color:#CFE0F3}
-.at-quem b{color:#fff;font-size:16px}
+.at-quem{justify-self:start;display:flex;flex-direction:column;color:var(--sub)}
+.at-quem b{color:var(--marinho);font-size:16px}
 .at-quem span{font-size:12px}
 .at-meio{justify-self:center;display:flex;align-items:center;gap:14px}
-.at-pausa{height:54px;padding:0 22px;border-radius:14px;border:0;background:#F2A516;color:#3B2600;font-weight:800;font-size:15px;letter-spacing:.4px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.at-pausa:hover{background:#FFB52E}
+.at-pausa{height:48px;padding:0 22px;border-radius:10px;border:1px solid #E0A126;background:#FFF4DC;color:#7A4E00;font-weight:800;font-size:15px;letter-spacing:.4px;cursor:pointer}
+.at-pausa:hover{background:#FFE7B3}
 .at-acao{display:inline-block;font-weight:800;font-size:20px;letter-spacing:1px;padding:6px 18px;border-radius:8px;margin-bottom:14px}
 .at-acao.at-emi{background:#E6F4EC;color:#14642F;border:2px solid #7DC09A}
 .at-acao.at-desb{background:#FDECEC;color:#A11D1D;border:2px solid #E69A9A}
@@ -592,9 +594,9 @@ body{background:#F4F6FA}
 .at-rod{display:flex;justify-content:flex-end;margin-top:14px}
 .at-pular{background:none;border:1px dashed #9AA9BA;border-radius:8px;padding:8px 14px;color:#4A5B70;font-weight:600;cursor:pointer}
 .at-pular:hover{border-color:#C26A00;color:#9A5400;background:#FFF8EE}
-.dist-sac{display:flex;gap:8px;align-items:flex-start;background:#F3F7FC;border:1px solid #DCE6F2;border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:13px;cursor:pointer}
+.dist-sac{display:flex;gap:8px;align-items:flex-start;background:var(--claro);border:1px solid #C6DAF0;border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:13px;cursor:pointer}
 .dist-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
-.dist-card{border:1px solid #DCE4EE;border-radius:10px;padding:12px 14px;background:#fff;box-shadow:0 1px 3px rgba(20,54,92,.06)}
+.dist-card{border:1px solid #C6DAF0;border-radius:10px;padding:12px 14px;background:#fff;box-shadow:0 1px 3px rgba(20,54,92,.06);border-top:3px solid var(--medio)}
 .dc-cab{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #EEF2F7;padding-bottom:6px;margin-bottom:6px}
 .dc-cab b{font-size:15px;color:#14365C}
 .dc-cab span{font-size:12px;color:#5E6E82}
@@ -1225,7 +1227,7 @@ function motivoBloqueio(r, campo, valor) {
   if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
   if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
   if (r.SERVIDOR && r.SERVIDOR !== S.user.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
-  if (campo !== 'TRATATIVA' && campo !== 'RETORNO' && campo !== 'SERVIDOR') return 'Você tem acesso apenas às colunas SERVIDOR e TRATATIVA.';
+  if (campo !== 'TRATATIVA' && campo !== 'RETORNO' && campo !== 'SERVIDOR' && campo !== 'OBSERVACOES') return 'Você tem acesso apenas às colunas SERVIDOR, TRATATIVA e OBSERVAÇÕES.';
   if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesmo(a).';
   if (campo === 'SERVIDOR' && valor === S.user.nome && r.SERVIDOR !== S.user.nome && !r.TRATATIVA && meusAbertos() >= S.limite) return 'Você já tem ' + meusAbertos() + ' atendimento(s) sem tratativa no seu nome (limite de ' + S.limite + '). Finalize os que estão com você para pegar mais.';
   if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL' && !(isApoio() && r.APOIO === S.user.nome)) return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
@@ -2398,7 +2400,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.6</span>';
+  h += '<span class="ver">versão 6.7</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2853,7 +2855,7 @@ function montarBotaoAtuar() {
   if (!b || !S.user || gestor()) return;
   const f = filaAtuar();
   b.hidden = false;
-  b.innerHTML = '▶ Iniciar' + (minhasFilas().length && f.total ? ' <span class="mn">' + f.total + '</span>' : '');
+  b.innerHTML = '▶ Iniciar';
 }
 $('#bAtuar').addEventListener('click', () => abrirAtuar());
 function prodHoje() { const h = periodo('hoje'); return Object.values(contar(h[0], h[1], S.user.nome)).reduce((a, b) => a + b, 0); }
@@ -2892,7 +2894,7 @@ function atuarTopo() {
   const bg = $('#atuarBg'); if (!bg) return;
   const f = filaAtuar();
   bg.querySelector('#atProd').innerHTML = '<span>Minha produção hoje</span><b>' + prodHoje() + '</b>';
-  bg.querySelector('#atFila').innerHTML = '<span>Na sua fila</span><b>' + f.total + '</b>';
+  bg.querySelector('#atFila').innerHTML = '';
 }
 async function atuarProximo() {
   if (!$('#atuarBg') || S.atuarOcupado) return;
@@ -2943,7 +2945,8 @@ function atuarCard(r) {
     '<div class="at-acao at-' + acao[1] + '">' + acao[0] + '</div>' +
     '<div class="at-cab"><span class="at-tag">' + esc(filaNome(filaDe(r))) + '</span>' + (r.STATUS && !prev ? '<span class="st st-' + esc(r.STATUS) + '">' + esc(r.STATUS) + '</span>' : '') + '<span class="at-data">' + esc(r.DATA ? 'Data: ' + r.DATA : '') + '</span></div>' +
     '<div class="at-principal">' + (r.NSAC ? campo('Nº do SAC', r.NSAC, true) : '<div class="at-c"><span>Nº do SAC</span><b class="sem">sem número de protocolo</b></div>') + campo('CPF', cpf, true) + '</div>' +
-    '<div class="at-sec">' + campo('RENACH', r.RENACH, true) + (oqf ? '<div class="at-c at-oqf"><span>O que fazer</span><b>' + esc(oqf) + '</b></div>' : '') + campo('Tipo informado', r.TEXTO_ORIGEM && r.TEXTO_ORIGEM !== filaNome(filaDe(r)) ? r.TEXTO_ORIGEM : '') + campo('Observações', r.OBSERVACOES) + campo('Incluído por (Apoio)', r.APOIO) + campo('Respondido em lote', r.LOTE_RESP) + '</div>' +
+    '<div class="at-sec">' + campo('RENACH', r.RENACH, true) + (oqf ? '<div class="at-c at-oqf"><span>O que fazer</span><b>' + esc(oqf) + '</b></div>' : '') + campo('Tipo informado', r.TEXTO_ORIGEM && r.TEXTO_ORIGEM !== filaNome(filaDe(r)) ? r.TEXTO_ORIGEM : '') +  campo('Incluído por (Apoio)', r.APOIO) + campo('Respondido em lote', r.LOTE_RESP) + '</div>' +
+    (prev ? '' : '<div class="at-obs"><label for="atObs">Observações <small>(opcional — vai para a coluna OBSERVAÇÕES)</small></label><textarea id="atObs" rows="2" placeholder="Escreva aqui se precisar registrar alguma observação">' + esc(r.OBSERVACOES || '') + '</textarea></div>') +
     '<div class="at-trat"><div class="at-tt">Tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
     ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
     '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div>' +
@@ -2956,10 +2959,19 @@ function atuarCard(r) {
   card.querySelector('#atRetS').onclick = () => atuarGravar(r, 'RETORNO', card.querySelector('#atRetTxt').value.trim());
   card.querySelector('#atRetTxt').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); card.querySelector('#atRetS').click(); } });
   card.querySelector('#atPular').onclick = () => atuarPular(r);
+  card.querySelectorAll('.at-c .cp-v').forEach(v => v.addEventListener('click', () => selecionarTexto(v)));
+  const ob = card.querySelector('#atObs'); if (ob) ob.addEventListener('keydown', ev => ev.stopPropagation());
+}
+async function atuarSalvarObs(r) {
+  const ob = $('#atObs');
+  if (!ob) return;
+  const v = ob.value.trim();
+  if (v !== String(r.OBSERVACOES || '').trim()) await salvar(r, 'OBSERVACOES', v, undefined, true);
 }
 async function atuarPular(r) {
   if (S.atuarSalvando) return;
   S.atuarSalvando = true;
+  await atuarSalvarObs(r);
   const card = $('#atArea .at-card'); if (card) card.classList.add('saindo');
   try {
     const res = await chamar('liberar', { ids: [r.ID], pular: true });
@@ -2981,7 +2993,7 @@ async function atuarGravar(r, v, retorno) {
   const card = $('#atArea .at-card');
   S.atuarSalvando = true;
   if (card) card.classList.add('saindo');
-  try { await salvar(r, 'TRATATIVA', v, v === 'RETORNO' ? retorno : undefined); }
+  try { await atuarSalvarObs(r); await salvar(r, 'TRATATIVA', v, v === 'RETORNO' ? retorno : undefined); }
   finally { S.atuarSalvando = false; }
   const atual = S.porId[r.ID];
   if (atual && !atual.TRATATIVA) { if (card) card.classList.remove('saindo'); return; }
@@ -3016,8 +3028,6 @@ function renderDistrib() {
         (x.f.length ? '<ol class="dc-lista">' + x.f.map((f, i) => '<li><span class="dc-n">' + (i + 1) + 'º</span><span class="dc-t">' + esc(filaNome(f)) + '<small class="ac-' + acaoF(f)[1] + '">' + acaoF(f)[0] + ' · ' + vagos(f) + ' vago(s)</small></span><span class="dc-b"><button data-mv="-1" data-i="' + i + '" title="Mais prioridade"' + (i ? '' : ' disabled') + '>▲</button><button data-mv="1" data-i="' + i + '" title="Menos prioridade"' + (i < x.f.length - 1 ? '' : ' disabled') + '>▼</button><button data-rm="' + i + '" title="Remover">✕</button></span></li>').join('') + '</ol>' : '<p class="obs" style="margin:6px 0">Este servidor ainda não recebe processos pelo botão Iniciar.</p>') +
         (livres.length ? '<div class="dc-add"><select data-add><option value="">+ Adicionar tipo de processo…</option>' + livres.map(f => '<option value="' + esc(f) + '">' + esc(filaNome(f)) + '</option>').join('') + '</select></div>' : '') + '</div>';
     }).join('') + '</div>' +
-    '<h4 style="margin:18px 0 6px;color:#14365C">Quem realiza cada tipo</h4><table class="tb"><tr><th>Tipo de processo</th><th>Servidores (prioridade de cada um)</th><th style="width:100px">Vagos agora</th></tr>' +
-    todas.map(f => { const q = E.serv.filter(x => x.f.indexOf(f) >= 0).map(x => esc(x.n) + ' <small>(' + (x.f.indexOf(f) + 1) + 'º)</small>'); return '<tr><td><b>' + esc(filaNome(f)) + '</b></td><td>' + (q.length ? q.join(', ') : '<span class="tag tag-nc">ninguém</span>') + '</td><td style="text-align:center">' + vagos(f) + '</td></tr>'; }).join('') + '</table>' +
     '<div class="lin" style="margin-top:14px"><button class="btn-pri" id="distSalvar"' + (S.distSujo ? '' : ' disabled') + '>Salvar distribuição</button><button class="btn" id="distDesf"' + (S.distSujo ? '' : ' disabled') + '>Descartar alterações</button>' + (S.distSujo ? '<span class="obs" style="margin:0;color:#B26A00">Há alterações não salvas.</span>' : '') + '</div>';
   box.innerHTML = h;
   const mudou = () => { S.distSujo = true; renderDistrib(); };
@@ -3805,7 +3815,7 @@ function criarBackend(fb, op) {
     if (campo === 'ASSUNTO') return 'Somente o administrador altera o assunto.';
     if (r.SERVIDOR && r.SERVIDOR !== eu.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
     if (campo === 'SERVIDOR' && valor && valor !== eu.nome) return 'Você só pode atribuir atendimentos a você mesma.';
-    if (campo !== 'TRATATIVA' && campo !== 'RETORNO' && campo !== 'SERVIDOR') return 'Você tem acesso apenas às colunas SERVIDOR e TRATATIVA.';
+    if (campo !== 'TRATATIVA' && campo !== 'RETORNO' && campo !== 'SERVIDOR' && campo !== 'OBSERVACOES') return 'Você tem acesso apenas às colunas SERVIDOR, TRATATIVA e OBSERVAÇÕES.';
     if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
     if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL' && !(isApoio() && r.APOIO === eu.nome)) return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
     return '';
