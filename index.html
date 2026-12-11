@@ -773,6 +773,9 @@ body{background:#F4F6FA}
 .adm-kpi .k-ok b{color:#7FD6A2}
 .adm-kpi .k-al b{color:#FFC861}
 .adm-kpi .k-esp{flex:1}
+.adm-kpi .k-colar{justify-content:center;padding:10px 18px}
+.adm-kpi .k-colar .btn-colar{height:38px;padding:0 22px;background:#2B6FD6;border-color:#2B6FD6;border-radius:8px;font-size:13.5px}
+.adm-kpi .k-colar .btn-colar:hover{background:#3B7FE6}
 .adm-kpi .k-atu{flex-direction:row;align-items:center;gap:8px;padding:10px 16px}
 .adm-kpi .k-atu>div{display:flex;align-items:baseline;gap:6px;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;border:1px solid}
 .adm-kpi .k-atu>div b{font-size:20px}
@@ -780,6 +783,10 @@ body{background:#F4F6FA}
 .adm-kpi .ka-pa{background:#FFF5E1;border-color:#F0CF8A;color:#8A5A00}
 .adm-kpi .ka-no{background:#FDECEC;border-color:#EBA9A9;color:#A11D1D}
 .adm-kpi .k-atu:hover>div{filter:brightness(.97)}
+.ptab td.pnome{cursor:pointer}
+.ptab td.pnome:hover{text-decoration:underline}
+.ptab tr.pdest td{background:#FFF4CC !important;font-weight:700}
+.ptab tr.pdest td.pnome{box-shadow:inset 4px 0 0 #F2A516}
 .ar-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .ar-g{border:1px solid;border-radius:10px;padding:10px 12px;min-height:80px}
 .ar-g h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between}
@@ -1446,8 +1453,28 @@ async function rolarDatas() {
   }
   clearTimeout(S.rolarT); S.rolarT = setTimeout(rolarDatas, 10 * 60000);
 }
+function renderApoioKpi(box) {
+  const eu = S.user.nome, hj = isoDeChave(periodo('hoje')[0]), h = new Date(hj + 'T12:00:00');
+  const ini = new Date(h); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7));
+  const sem = ini.toISOString().slice(0, 10), mes = hj.slice(0, 8) + '01';
+  let dia = 0, nsem = 0, nmes = 0, pend = 0, semServ = 0;
+  S.reg.forEach(r => {
+    if (r.APOIO === eu) { const d = String(r.CRIADO_EM || r.IMPORTADO_EM || '').slice(0, 10); if (d === hj) dia++; if (d >= sem && d <= hj) nsem++; if (d >= mes && d <= hj) nmes++; }
+    if (r.ARQ || r.EXCL || r.TRATATIVA || concluido(r)) return;
+    if (EMISSAO.indexOf(r.ABA) < 0 && !(r.ABA === 'PREV' && assuntoDe(r) === S.a164com)) return;
+    pend++; if (!r.SERVIDOR) semServ++;
+  });
+  box.innerHTML = '<div class="k-pri"><b>' + dia + '</b><span>casos incluídos<br>por você hoje</span></div>' +
+    '<div><b>' + nsem + '</b><span>Na semana</span></div><div><b>' + nmes + '</b><span>No mês</span></div>' +
+    '<div class="k-esp"></div>' +
+    '<div><b>' + pend + '</b><span>Pendentes nas planilhas</span></div><div class="k-al"><b>' + semServ + '</b><span>Sem servidor</span></div>' +
+    '<div class="k-click k-colar" id="kColar" title="Incluir casos"><button class="btn-colar">+ COLAR CASOS</button></div>';
+  box.hidden = false;
+  box.querySelector('#kColar').onclick = () => abrirColar();
+}
 function renderAdmKpi() {
   const box = $('#admKpi'); if (!box) return;
+  if (isApoio() && S.view === 'grid') { renderApoioKpi(box); return; }
   if (!isAdmin() || S.view !== 'grid') { box.hidden = true; return; }
   let pend = 0, semServ = 0, comServ = 0, ret = 0, hoje = 0;
   const h = periodo('hoje');
@@ -1529,7 +1556,7 @@ function abrirAba(id, assunto) {
   S.sel.clear();
   $('#vCfg').hidden = true; $('#vFila').hidden = true; $('#vGrid').hidden = false; $('#views').classList.remove('livre');
   $('#prodLinha').hidden = false; $('#barraAbas').hidden = false;
-  if (isAdmin()) renderAdmKpi(); else if ($('#admKpi')) $('#admKpi').hidden = true;
+  if (gestor()) renderAdmKpi(); else if ($('#admKpi')) $('#admKpi').hidden = true;
   $('#gridWrap').scrollTop = 0;
   S.ativo = null;
   refiltrar();
@@ -1548,7 +1575,7 @@ function atualizarTudo(cabecalho) {
     if (cabecalho) renderCab();
     renderCorpo();
     renderProd();
-    if (isAdmin()) { clearTimeout(S.kpiT); S.kpiT = setTimeout(renderAdmKpi, 120); }
+    if (gestor()) { clearTimeout(S.kpiT); S.kpiT = setTimeout(renderAdmKpi, 120); }
   } else if ($('#prodBox')) renderProducao();
   if (!gestor()) { montarBotaoAtuar(); if ($('#atuarBg')) atuarConferir(); if (S.view === 'fila') { clearTimeout(S.filaT); S.filaT = setTimeout(renderFila, 150); } }
   else if ($('#exclBox') && !(document.activeElement && document.activeElement.id === 'exBusca')) renderExcluidos();
@@ -2617,7 +2644,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.4</span>';
+  h += '<span class="ver">versão 8.5</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3563,7 +3590,7 @@ function renderProducao() {
   const totalGeral = soma(tot);
   let h = '<table class="ptab"><thead><tr><th class="ptit" colspan="' + (S.abas.length + 2) + '">PRODUTIVIDADE</th></tr>' +
     '<tr class="ph"><th>NOME</th>' + S.abas.map(a => '<th>' + esc(a.nome) + '</th>').join('') + '<th>TOTAL</th></tr></thead><tbody>' +
-    linhas.map(l => { const t = soma(l.c); return '<tr><td>' + esc(l.n) + '</td>' + S.abas.map(a => '<td class="clk' + (l.c[a.id] ? '' : ' z') + '" data-n="' + esc(l.n) + '" data-a="' + a.id + '">' + l.c[a.id] + '</td>').join('') + '<td class="clk' + (t ? '' : ' z') + '" data-n="' + esc(l.n) + '"><b>' + t + '</b></td></tr>'; }).join('') +
+    linhas.map(l => { const t = soma(l.c); return '<tr' + (S.prodDest === l.n ? ' class="pdest"' : '') + '><td class="pnome" data-nome="' + esc(l.n) + '" title="Clique para destacar esta linha">' + esc(l.n) + '</td>' + S.abas.map(a => '<td class="clk' + (l.c[a.id] ? '' : ' z') + '" data-n="' + esc(l.n) + '" data-a="' + a.id + '">' + l.c[a.id] + '</td>').join('') + '<td class="clk' + (t ? '' : ' z') + '" data-n="' + esc(l.n) + '"><b>' + t + '</b></td></tr>'; }).join('') +
     '<tr class="tot"><td>TOTAL DA EQUIPE</td>' + S.abas.map(a => '<td>' + tot[a.id] + '</td>').join('') + '<td>' + totalGeral + '</td></tr>' +
     '<tr class="pct"><td>% por categoria</td>' + S.abas.map(a => '<td>' + (totalGeral ? Math.round(tot[a.id] * 100 / totalGeral) : 0) + '%</td>').join('') + '<td>100%</td></tr></tbody></table>';
   const pers = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['semana', 'Semana'], ['mes', 'Mês'], ['tudo', 'Todo o histórico']];
@@ -3586,7 +3613,7 @@ function renderProducao() {
       : '<tr><td colspan="' + (S.abas.length + 2) + '" style="text-align:center;color:#8A95A3;height:32px">Sem produção no período.</td></tr>') + '</tbody></table></div>' +
     '<div><table class="ptab"><thead><tr><th class="ptit peq" colspan="4">SITUAÇÃO DOS PROTOCOLOS</th></tr><tr class="ph"><th>ABA</th><th>Recebidos</th><th>Em andamento</th><th>Concluídos</th></tr></thead><tbody>' +
     S.abas.map(a => '<tr><td>' + esc(a.nome) + '</td><td>' + sit[a.id].rec + '</td><td>' + sit[a.id].and + '</td><td>' + sit[a.id].con + '</td></tr>').join('') +
-    '</tbody></table><p class="obs" style="margin-top:8px">Recebidos: sem tratativa. Em andamento: com tratativa e ainda não concluídos. Concluídos: status ENCERRADO ou TRAMITADO; no Preventivo, tratativa ATUALIZADO.</p></div></div>';
+    '</tbody></table><p class="obs" style="margin-top:8px">Recebidos: sem tratativa. Em andamento: com tratativa e ainda não concluídos. Concluídos: status ENCERRADO ou TRAMITADO; no Preventivo, tratativa ATUALIZADO ou DESBLOQUEADO.</p></div></div>';
   h += tempoAtuacaoHTML();
   box.innerHTML = h;
 }
@@ -3618,7 +3645,7 @@ function tempoAtuacaoHTML() {
   h += linhas.map(l => {
     const t = l.ts, n = t.length;
     const dur = n ? t[n - 1] - t[0] : null;
-    return '<tr><td>' + esc(l.n) + '</td><td>' + (n ? hm(t[0]) : '—') + '</td><td>' + (n ? hm(t[n - 1]) : '—') + '</td><td><b>' + (n ? fmtDurA(dur) : '—') + '</b></td><td>' + n + '</td><td>' + (n > 1 ? fmtDurA(Math.round(dur / (n - 1))) : '—') + '</td>' +
+    return '<tr' + (S.prodDest === l.n ? ' class="pdest"' : '') + '><td class="pnome" data-nome="' + esc(l.n) + '" title="Clique para destacar esta linha">' + esc(l.n) + '</td><td>' + (n ? hm(t[0]) : '—') + '</td><td>' + (n ? hm(t[n - 1]) : '—') + '</td><td><b>' + (n ? fmtDurA(dur) : '—') + '</b></td><td>' + n + '</td><td>' + (n > 1 ? fmtDurA(Math.round(dur / (n - 1))) : '—') + '</td>' +
       horas.map(x => { const v = l.ph[x] || 0; return '<td class="hh" title="' + x + 'h: ' + v + ' tratativa(s)">' + (v ? '<i style="opacity:' + (0.25 + 0.75 * v / maxH).toFixed(2) + '">' + v + '</i>' : '') + '</td>'; }).join('') + '</tr>';
   }).join('');
   h += '</tbody></table><p class="obs" style="margin-top:6px">Baseado na coluna TRATADO EM do dia escolhido. Tempo de atuação: intervalo entre a primeira e a última tratativa do dia. Cada célula de hora mostra quantas tratativas o servidor registrou naquela hora.</p>';
@@ -3631,6 +3658,8 @@ $('#vCfg').addEventListener('click', async e => {
   const cf = e.target.closest('[data-cfg]');
   if (cf) { S.cfgAba = cf.dataset.cfg; renderConfig(); return; }
   if (e.target.closest('#prodBox')) {
+    const pn = e.target.closest('td.pnome');
+    if (pn) { S.prodDest = S.prodDest === pn.dataset.nome ? '' : pn.dataset.nome; renderProducao(); return; }
     const b = e.target.closest('[data-p]');
     if (b) { const [de, ate] = periodo(b.dataset.p); Object.assign(S.prod, { de: de, ate: ate, p: b.dataset.p }); renderProducao(); return; }
     const td = e.target.closest('td.clk');
