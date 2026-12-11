@@ -652,7 +652,7 @@ body{background:#F4F6FA}
 .fila-pag>*{max-width:1100px;margin-left:auto;margin-right:auto}
 .fila-pag .fl-prod,.fila-pag .fl-painel{margin-left:auto;margin-right:auto}
 .fl-ola h1{margin:0;font-size:22px;color:var(--marinho)}
-.fl-ola-t{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.fl-ola-t{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}
 .fl-oi{font-size:15px;color:var(--sub)}
 .fl-oi b{color:var(--marinho)}
 .fl-tipos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
@@ -2546,7 +2546,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.3</span>';
+  h += '<span class="ver">versão 7.5</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3022,10 +3022,8 @@ function renderFila() {
   const extras = fs.length - vis.length;
   const chips = vis.map(f => '<span class="fl-chip c-' + clsF(f) + '">' + esc(curto(f)) + '</span>').join('') + (extras ? '<span class="fl-chip c-mais" title="' + esc(fs.filter(f => !filaVisivelNaHome(f)).map(filaNome).join('\n')) + '">+ ' + extras + ' assunto' + (extras > 1 ? 's' : '') + ' do Preventivo</span>' : '');
   box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><div class="fl-ola-t"><h1>Minha fila</h1><span class="fl-oi">Olá, <b>' + esc(S.user.nome) + '</b> 👋</span></div>' +
-    (fs.length ? '<div class="fl-tipos"><span class="fl-rot">Você atua em</span>' + chips + '</div>' : '<p>O administrador ainda não definiu os tipos de processo que você atua.</p>') + '</div>' +
-    '<div class="fl-prod"><div class="fl-hoje"><span>Hoje</span><b>' + p.hoje + '</b><span>processos<br>tratados</span></div>' +
-    '<div><b>' + p.emi + '</b><span>Emitidos</span></div><div><b>' + p.desb + '</b><span>Desbloqueados</span></div><div><b>' + p.atu + '</b><span>Atualizados</span></div><div><b>' + p.ret + '</b><span>Retornos</span></div>' +
-    '<div class="fl-sep"></div><div><b>' + p.sem + '</b><span>Na semana</span></div><div><b>' + p.mes + '</b><span>No mês</span></div></div>' +
+    (fs.length ? '' : '<p>O administrador ainda não definiu os tipos de processo que você atua.</p>') + '</div>' +
+    '<div class="fl-prod"><div class="fl-hoje"><span>Hoje</span><b>' + p.hoje + '</b><span>processos<br>tratados</span></div></div>' +
     '<div class="fl-painel">' +
     (vis.length ? '<div class="fl-filas">' + vis.map(f => '<div class="fl-f"><span>' + esc(curto(f)) + '</span><b>' + contaFila(f) + '</b><small>' + acaoF(f) + '</small></div>').join('') + '</div>' : (fs.length ? '<p class="obs" style="text-align:center">Seus tipos são do Preventivo; os processos aparecem ao iniciar.</p>' : '<p class="obs" style="text-align:center">Peça ao administrador para configurar seus tipos em <b>Configurações › Distribuição</b>. Enquanto isso, use as planilhas normalmente.</p>')) +
     '<div class="fl-acao"><button class="fl-iniciar" id="flIniciar"' + (fs.length || filaAtuar().meus.length ? '' : ' disabled') + '>▶ Iniciar</button></div>' +
@@ -3044,7 +3042,7 @@ function montarBotaoAtuar() {
   const b = $('#bAtuar');
   if (!b || !S.user || gestor()) return;
   const f = filaAtuar();
-  b.hidden = false;
+  b.hidden = true;
   b.innerHTML = S.view === 'fila' ? '▦ Planilhas' : '☰ Minha fila';
   b.title = S.view === 'fila' ? 'Abrir as planilhas' : 'Voltar para a sua fila';
 }
@@ -3135,16 +3133,16 @@ function atuarCard(r) {
   const pego = r.ATRIB_EM ? String(r.ATRIB_EM).slice(11, 16) : '';
   const lin = (k, v) => v ? '<div><span>' + k + '</span><b>' + esc(v) + '</b></div>' : '';
   a.innerHTML = '<div class="at-card">' +
-    '<div class="ac-topo"><span class="ac-fila">' + esc(filaNome(filaDe(r))) + '</span>' + (r.DATA ? '<span class="ac-dias">desde ' + esc(r.DATA) + '</span>' : '') + '<span class="ac-pego">' + (pego ? 'Pego às ' + pego : '') + '</span></div>' +
+    '<div class="ac-topo"><span class="ac-fila">' + esc(filaNome(filaDe(r))) + '</span>' + '<span class="ac-pego">' + (pego ? 'Pego às ' + pego : '') + '</span></div>' +
     '<div class="ac-oque"><b>' + acao[0].charAt(0) + acao[0].slice(1).toLowerCase() + ':</b> ' + texto + ' Se não for possível, escolha <b>RETORNO</b> e informe o motivo.</div>' +
-    '<div class="ac-tit">' + (r.NSAC ? esc(r.NSAC) : 'Sem nº de protocolo') + '<small> · ' + esc(filaNome(filaDe(r))) + '</small></div>' +
+    '<div class="ac-tit">' + (r.NSAC ? esc(r.NSAC) : 'Sem nº de protocolo') + '</div>' +
     '<div class="ac-grade">' + cel('Nº do SAC', r.NSAC) + cel('CPF', cpf) + (ren || prev ? cel('RENACH', ren) + cel('CPF + RENACH', cpf && ren ? cpf + ' ' + ren : '', 'alt') : '') + '</div>' +
-    '<div class="ac-proc"><h4>PROCESSO</h4>' + lin('Planilha', filaNome(filaDe(r))) + lin('O que fazer', oqf) + lin('Tipo informado', r.TEXTO_ORIGEM) + lin('Data', r.DATA) + (prev ? '' : lin('Status', r.STATUS)) + lin('Incluído por (Apoio)', r.APOIO) + lin('Respondido em lote', r.LOTE_RESP) + '</div>' +
+    '<div class="ac-proc"><h4>PROCESSO</h4>' + (acao[1] === 'emi' ? lin('Tipo de processo', filaNome(filaDe(r))) : '') + lin('O que fazer', oqf) + lin('Data', r.DATA) + (prev ? '' : lin('Status', r.STATUS)) + lin('Incluído por (Apoio)', r.APOIO) + lin('Respondido em lote', r.LOTE_RESP) + '</div>' +
     (prev ? '' : '<div class="at-obs"><label for="atObs">Observações <small>(opcional — vai para a coluna OBSERVAÇÕES)</small></label><textarea id="atObs" rows="2" placeholder="Escreva aqui se precisar registrar alguma observação">' + esc(r.OBSERVACOES || '') + '</textarea></div>') +
     '<div class="at-trat"><div class="at-tt">Registrar tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
     ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
     '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div>' +
-    '</div>' +
+    '<div class="at-rod"><button class="at-pular" id="atPular" title="Este processo sai do seu nome e vai para outro servidor que atua neste tipo">⤼ Pular este processo</button></div></div>' +
     '</div>';
   const card = a.querySelector('.at-card');
   card.querySelectorAll('[data-trat]').forEach(b => b.onclick = () => atuarEscolher(r, b.dataset.trat));
@@ -3152,6 +3150,7 @@ function atuarCard(r) {
   card.querySelector('#atRetC').onclick = () => { rt.hidden = true; };
   card.querySelector('#atRetS').onclick = () => atuarGravar(r, 'RETORNO', card.querySelector('#atRetTxt').value.trim());
   card.querySelector('#atRetTxt').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); card.querySelector('#atRetS').click(); } });
+  card.querySelector('#atPular').onclick = () => atuarPular(r);
   card.querySelectorAll('.ac-cel .cp-v').forEach(v => v.addEventListener('click', () => selecionarTexto(v)));
   const ob = card.querySelector('#atObs'); if (ob) ob.addEventListener('keydown', ev => ev.stopPropagation());
 }
@@ -3160,6 +3159,21 @@ async function atuarSalvarObs(r) {
   if (!ob) return;
   const v = ob.value.trim();
   if (v !== String(r.OBSERVACOES || '').trim()) await salvar(r, 'OBSERVACOES', v, undefined, true);
+}
+async function atuarPular(r) {
+  if (S.atuarSalvando) return;
+  S.atuarSalvando = true;
+  await atuarSalvarObs(r);
+  const card = $('#atArea .at-card'); if (card) card.classList.add('saindo');
+  try {
+    const res = await chamar('liberar', { ids: [r.ID], pular: true });
+    (res.registros || []).forEach(x => mesclar(x));
+    S.atuarPulados.add(r.ID);
+    toast('Processo pulado' + (r.NSAC ? ' (' + r.NSAC + ')' : '') + '. Ele vai para outro servidor.', 'ok', 2500);
+  } catch (e) { toast(e.message, 'erro'); if (card) card.classList.remove('saindo'); S.atuarSalvando = false; return; }
+  S.atuarSalvando = false; S.atuarId = null;
+  atualizarTudo(false);
+  atuarProximo();
 }
 async function atuarTransferir(r, para) {
   if (S.atuarSalvando) return;
