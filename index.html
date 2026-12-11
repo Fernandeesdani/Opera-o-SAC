@@ -532,6 +532,8 @@ body{background:#F4F6FA}
 .ap-cx textarea{width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:12.5px;line-height:1.55;border:1px solid #C9D5E3;border-radius:6px;padding:8px 10px;resize:vertical}
 .atuar-b{background:#1F8F4E;color:#fff;border:0;border-radius:8px;padding:0 14px;height:34px;font-weight:700;cursor:pointer;letter-spacing:.3px;box-shadow:0 2px 6px rgba(31,143,78,.3)}
 .atuar-b:hover{background:#18763F}
+.atuar-b.topo-fila{margin-left:18px;background:var(--marinho);box-shadow:none}
+.atuar-b.topo-fila:hover{background:var(--marinho2)}
 .atuar-b .mn{background:#fff;color:#1F8F4E;border-radius:9px;padding:0 7px;margin-left:4px;font-size:11.5px}
 #atuarBg{position:fixed;inset:0;z-index:60;background:var(--fundo);display:flex;flex-direction:column;overflow:auto}
 .at-topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 22px;gap:16px;background:#fff;border-bottom:1px solid var(--linha);box-shadow:0 1px 4px rgba(20,54,92,.06)}
@@ -647,6 +649,54 @@ body{background:#F4F6FA}
 .atu-ev{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .atu-ev span{font-size:11.5px;border-radius:12px;padding:2px 9px;font-weight:600}
 .ev-inicio{background:#E6F4EC;color:#14642F}.ev-pausa{background:#FFF5E1;color:#8A5A00}.ev-saiu{background:#EEF2F7;color:#4A5B70}.ev-nao{background:#FDECEC;color:#A11D1D}
+.fila-pag>*{max-width:1100px;margin-left:auto;margin-right:auto}
+.fila-pag .fl-prod,.fila-pag .fl-painel{margin-left:auto;margin-right:auto}
+.fl-ola h1{margin:0 0 4px;font-size:22px;color:var(--marinho)}
+.fl-ola p{margin:0 0 14px;color:var(--sub)}
+.fl-ola p b{color:var(--txt)}
+.fl-prod{display:flex;align-items:center;gap:26px;flex-wrap:wrap;background:var(--marinho);color:#fff;border-radius:10px;padding:14px 22px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,54,92,.18)}
+.fl-prod>div{display:flex;flex-direction:column;line-height:1.15}
+.fl-prod>div b{font-size:20px}
+.fl-prod>div span{font-size:12px;color:#C9DAEE}
+.fl-prod .fl-hoje{flex-direction:row;align-items:center;gap:10px}
+.fl-prod .fl-hoje b{font-size:36px}
+.fl-prod .fl-hoje span{font-size:13px;color:#fff}
+.fl-prod .fl-sep{width:1px;align-self:stretch;background:rgba(255,255,255,.25)}
+.fl-painel{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:26px 28px 20px;box-shadow:0 1px 4px rgba(20,54,92,.05)}
+.fl-filas{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+.fl-f{min-width:180px;border:1px solid var(--linha);border-radius:10px;padding:12px 22px;text-align:center;display:flex;flex-direction:column;gap:4px;background:#fff}
+.fl-f span{font-size:12.5px;color:var(--sub)}
+.fl-f b{font-size:30px;color:var(--marinho);line-height:1.1}
+.fl-f small{font-size:11px;color:var(--medio);font-weight:600}
+.fl-acao{display:flex;justify-content:center;margin-bottom:16px}
+.fl-iniciar{min-width:230px;height:50px;border:0;border-radius:8px;background:#1F5FBF;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(31,95,191,.3)}
+.fl-iniciar:hover{background:#1A50A3}
+.fl-iniciar:disabled{background:#9AAEC8;cursor:default;box-shadow:none}
+.fl-passos{max-width:600px;margin:0 auto;color:var(--txt);font-size:13px;line-height:1.6;padding-left:22px}
+.ac-topo{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ac-fila{background:var(--claro);color:var(--medio);font-weight:700;border-radius:16px;padding:4px 13px;font-size:12.5px}
+.ac-dias{background:#EEF2F7;color:var(--sub);border-radius:16px;padding:3px 11px;font-size:12px}
+.ac-pego{margin-left:auto;font-size:12px;color:var(--sub)}
+.ac-oque{background:var(--claro);border-radius:8px;padding:11px 14px;font-size:14px;color:var(--txt);margin-bottom:14px}
+.ac-oque b{color:var(--marinho)}
+.ac-tit{font-size:20px;font-weight:800;color:var(--txt);margin-bottom:10px}
+.ac-tit small{font-size:13px;font-weight:400;color:var(--sub)}
+.ac-grade{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linha);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.ac-cel{padding:10px 14px;border-bottom:1px solid var(--linha);border-right:1px solid var(--linha)}
+.ac-cel:nth-child(2n){border-right:0}
+.ac-cel.alt{background:#F6F9FD}
+.ac-cel span{display:block;font-size:12px;color:var(--sub);margin-bottom:3px}
+.ac-cel b{font-size:16px;color:var(--txt);display:inline-flex;align-items:center;gap:6px}
+.ac-cel b.sem{color:#A8B3C0}
+#atuarBg .ac-cel .cp-v{font-size:16px;font-weight:700;color:var(--txt)}
+.ac-proc{border:1px solid var(--linha);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.ac-proc h4{margin:0 0 8px;font-size:12.5px;color:var(--medio);letter-spacing:.4px}
+.ac-proc div{display:grid;grid-template-columns:170px 1fr;font-size:13px;padding:2px 0}
+.ac-proc div span{color:var(--sub)}
+.ac-proc div b{font-weight:600;color:var(--txt)}
+.ac-transf{display:flex;gap:8px;align-items:center;margin-right:auto}
+.ac-transf select{height:32px;min-width:220px}
+.at-card{border-top-width:1px !important}
 .tb.dist td{vertical-align:middle}
 .tb.dist td.ord{white-space:nowrap}
 .tb.dist td.ord b{display:inline-block;width:26px;color:#14365C}
@@ -731,6 +781,7 @@ body{background:#F4F6FA}
       <button class="nc-aviso" id="bNC" hidden></button>
       <button class="parado-aviso" id="bParados" hidden title="Processos parados no nome de um servidor sem tratativa"></button>
     </div>
+    <button class="atuar-b topo-fila" id="bAtuar" hidden>☰ Minha fila</button>
     <span class="esp"></span>
     <span class="salvo off" id="salvo"><i></i><span>Conectando…</span></span>
     <div class="usr">
@@ -749,7 +800,6 @@ body{background:#F4F6FA}
     <div class="ola"><div class="ola-esq"><h1 id="olaTxt"></h1><div class="mprod" id="prodMini"></div></div>
       <div class="ferr">
         <button class="meus aviso-btn" id="bAvisos" hidden title="Receber aviso no computador quando chegarem processos novos">🔔 Ativar avisos</button>
-        <button class="atuar-b" id="bAtuar" hidden title="Começar a receber os processos, um por vez, na janela de atuação">▶ Iniciar</button>
         <button class="meus" id="bMeus">Meus atendimentos</button>
         <button class="meus sino" id="bSino" hidden title="Notificações">🔔</button>
         <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
@@ -771,6 +821,7 @@ body{background:#F4F6FA}
       <div id="gridWrap"><table id="grid"><colgroup></colgroup><thead></thead><tbody></tbody></table></div>
     </div>
     <div class="view" id="vCfg" hidden></div>
+    <div class="view" id="vFila" hidden></div>
   </div>
 
   <div class="status" id="status"></div>
@@ -1140,7 +1191,7 @@ async function iniciar() {
     aplicarNomeExtra();
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
     S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30; S.distrib = d.distribuicao || {}; S.atuando = false;
-    if (!gestor()) setTimeout(() => liberarDistribuidos(), 2500);
+    if (!gestor()) { setTimeout(() => liberarDistribuidos(), 2500); abrirFila(); }
     S.inicioSessao = Date.now(); S.ultTrat = lsLer(chaveLS('ut'), 0); S.ocioso = null;
     montarBotaoAvisos(); montarSino();
     setTimeout(verificarMeusParados, 4000);
@@ -1327,7 +1378,7 @@ function abrirAba(id, assunto) {
   if (assunto) S.assunto = assunto;
   if (isApoio() && id === 'PREV') S.assunto = S.a164com;
   S.sel.clear();
-  $('#vCfg').hidden = true; $('#vGrid').hidden = false; $('#views').classList.remove('livre');
+  $('#vCfg').hidden = true; $('#vFila').hidden = true; $('#vGrid').hidden = false; $('#views').classList.remove('livre');
   $('#prodLinha').hidden = false; $('#barraAbas').hidden = false;
   $('#gridWrap').scrollTop = 0;
   S.ativo = null;
@@ -1348,7 +1399,7 @@ function atualizarTudo(cabecalho) {
     renderCorpo();
     renderProd();
   } else if ($('#prodBox')) renderProducao();
-  if (!gestor()) { montarBotaoAtuar(); if ($('#atuarBg')) atuarConferir(); }
+  if (!gestor()) { montarBotaoAtuar(); if ($('#atuarBg')) atuarConferir(); if (S.view === 'fila') { clearTimeout(S.filaT); S.filaT = setTimeout(renderFila, 150); } }
   else if ($('#exclBox') && !(document.activeElement && document.activeElement.id === 'exBusca')) renderExcluidos();
   renderStatus();
 }
@@ -2400,7 +2451,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.8</span>';
+  h += '<span class="ver">versão 6.9</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2823,7 +2874,7 @@ async function abrirConfig() {
   if (!isAdmin()) return;
   fecharFlutuantes();
   S.view = 'cfg';
-  $('#vGrid').hidden = true; $('#vCfg').hidden = false; $('#views').classList.add('livre');
+  $('#vGrid').hidden = true; $('#vFila').hidden = true; $('#vCfg').hidden = false; $('#views').classList.add('livre');
   $('#prodLinha').hidden = true; $('#barraAbas').hidden = true; $('#subabas').hidden = true;
   $('#vCfg').innerHTML = '<div class="pagina"><p class="obs">Carregando…</p></div>';
   renderStatus();
@@ -2842,6 +2893,48 @@ function acaoDe(r) {
   if (r.ABA === 'PREV') return ['PARA ATUALIZAR', 'atu'];
   return ['PARA EMITIR', 'emi'];
 }
+function filaVisivelNaHome(f) { return !/^PREV:/.test(f) || f === 'PREV:' + S.a164com; }
+function contaFila(f) { const eu = S.user.nome; return S.reg.filter(r => filaDe(r) === f && livre(r) && (r.SERVIDOR === eu || (!r.SERVIDOR && !pulouEu(r)))).length; }
+function producaoServ() {
+  const eu = S.user.nome, h = periodo('hoje'), sem = periodo('semana'), mes = periodo('mes');
+  const c = { hoje: 0, emi: 0, desb: 0, atu: 0, ret: 0, sem: 0, mes: 0 };
+  S.reg.forEach(r => {
+    if (r.SERVIDOR !== eu || !r.TRATATIVA || S.contam.indexOf(r.TRATATIVA) < 0) return;
+    const k = chaveBR(r.DATA);
+    if (k >= mes[0] && k <= mes[1]) c.mes++;
+    if (k >= sem[0] && k <= sem[1]) c.sem++;
+    if (k < h[0] || k > h[1]) return;
+    c.hoje++;
+    if (r.TRATATIVA === 'RETORNO') c.ret++; else c[acaoDe(r)[1]]++;
+  });
+  return c;
+}
+function abrirFila() {
+  if (!S.user || gestor()) return;
+  fecharFlutuantes();
+  S.view = 'fila';
+  $('#vGrid').hidden = true; $('#vCfg').hidden = true; $('#vFila').hidden = false; $('#views').classList.add('livre');
+  $('#prodLinha').hidden = true; $('#barraAbas').hidden = true; $('#subabas').hidden = true;
+  if ($('#selBar')) $('#selBar').remove();
+  renderFila(); montarBotaoAtuar(); renderStatus();
+}
+function renderFila() {
+  const box = $('#vFila'); if (!box || S.view !== 'fila') return;
+  const fs = minhasFilas(), vis = fs.filter(filaVisivelNaHome), p = producaoServ();
+  const acaoF = f => f === 'DSIM' || f === 'PREV:DESBLOQUEIO VIA SIM' ? 'Para desbloquear' : /^PREV:/.test(f) ? 'Para atualizar' : 'Para emitir';
+  const curto = f => f === 'PREV:' + S.a164com ? 'A164 + MBCA + TEVE (com nº de SAC)' : filaNome(f);
+  const tipos = fs.length ? vis.map(curto).join(' · ') + (fs.length > vis.length ? (vis.length ? ' · ' : '') + 'demais assuntos do Preventivo' : '') : '';
+  box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><h1>Minha fila</h1><p>Olá, <b>' + esc(S.user.nome) + '</b>.' + (fs.length ? ' Você está na fila <b>' + esc(tipos) + '</b>.' : ' O administrador ainda não definiu os tipos de processo que você atua.') + '</p></div>' +
+    '<div class="fl-prod"><div class="fl-hoje"><span>Hoje</span><b>' + p.hoje + '</b><span>processos<br>tratados</span></div>' +
+    '<div><b>' + p.emi + '</b><span>Emitidos</span></div><div><b>' + p.desb + '</b><span>Desbloqueados</span></div><div><b>' + p.atu + '</b><span>Atualizados</span></div><div><b>' + p.ret + '</b><span>Retornos</span></div>' +
+    '<div class="fl-sep"></div><div><b>' + p.sem + '</b><span>Na semana</span></div><div><b>' + p.mes + '</b><span>No mês</span></div></div>' +
+    '<div class="fl-painel">' +
+    (vis.length ? '<div class="fl-filas">' + vis.map(f => '<div class="fl-f"><span>' + esc(curto(f)) + '</span><b>' + contaFila(f) + '</b><small>' + acaoF(f) + '</small></div>').join('') + '</div>' : (fs.length ? '<p class="obs" style="text-align:center">Seus tipos são do Preventivo; os processos aparecem ao iniciar.</p>' : '<p class="obs" style="text-align:center">Peça ao administrador para configurar seus tipos em <b>Configurações › Distribuição</b>. Enquanto isso, use as planilhas normalmente.</p>')) +
+    '<div class="fl-acao"><button class="fl-iniciar" id="flIniciar"' + (fs.length || filaAtuar().meus.length ? '' : ' disabled') + '>▶ Iniciar</button></div>' +
+    '<ol class="fl-passos"><li>Clique em <b>Iniciar</b>. O sistema entrega um processo por vez, já no seu nome, na ordem de prioridade definida pelo administrador.</li><li>Copie o Nº do SAC, CPF ou RENACH e trate o processo no sistema.</li><li>Escolha a <b>tratativa</b> e o próximo processo abre sozinho. Se precisar, use <b>Atribuir a outro servidor</b> ou <b>Pausar</b>.</li></ol>' +
+    '</div></div>';
+  box.querySelector('#flIniciar').onclick = () => abrirAtuar();
+}
 function filaAtuar() {
   const eu = S.user.nome, fs = minhasFilas(), sacPri = distAtual().sacPrimeiro;
   const pos = r => { const i = fs.indexOf(filaDe(r)); return i < 0 ? 999 : i; };
@@ -2855,9 +2948,10 @@ function montarBotaoAtuar() {
   if (!b || !S.user || gestor()) return;
   const f = filaAtuar();
   b.hidden = false;
-  b.innerHTML = '▶ Iniciar';
+  b.innerHTML = S.view === 'fila' ? '▦ Planilhas' : '☰ Minha fila';
+  b.title = S.view === 'fila' ? 'Abrir as planilhas' : 'Voltar para a sua fila';
 }
-$('#bAtuar').addEventListener('click', () => abrirAtuar());
+$('#bAtuar').addEventListener('click', () => { if (S.view === 'fila') abrirAba(S.aba && S.aba !== 'MEUS' && S.aba !== 'PARADOS' ? S.aba : 'HAB1'); else abrirFila(); montarBotaoAtuar(); });
 function prodHoje() { const h = periodo('hoje'); return Object.values(contar(h[0], h[1], S.user.nome)).reduce((a, b) => a + b, 0); }
 async function liberarDistribuidos(pular) {
   const ids = S.reg.filter(r => r.SERVIDOR === S.user.nome && r.DIST === S.user.nome && !r.TRATATIVA).map(r => r.ID);
@@ -2935,22 +3029,26 @@ function atuarVazio() {
 function atuarCard(r) {
   const a = $('#atArea'); if (!a) return;
   const prev = r.ABA === 'PREV';
-  const aba = S.abas.find(x => x.id === r.ABA) || { cor: '#14365C' };
   const ops = opcoesDe(r, 'TRATATIVA').filter(Boolean);
   const acao = acaoDe(r);
-  const campo = (rot, v, cp) => v ? '<div class="at-c"><span>' + rot + '</span><b>' + (cp ? cpHTML(v) : esc(v)) + '</b></div>' : '';
-  const cpf = valorDe(r, 'CPF');
+  const cpf = r.CPF || '', ren = r.RENACH || '';
   const oqf = prev ? (r.OQF || valorDe(r, 'OQF')) : '';
-  a.innerHTML = '<div class="at-card" style="--c:' + aba.cor + '">' +
-    '<div class="at-acao at-' + acao[1] + '">' + acao[0] + '</div>' +
-    '<div class="at-cab"><span class="at-tag">' + esc(filaNome(filaDe(r))) + '</span>' + (r.STATUS && !prev ? '<span class="st st-' + esc(r.STATUS) + '">' + esc(r.STATUS) + '</span>' : '') + '<span class="at-data">' + esc(r.DATA ? 'Data: ' + r.DATA : '') + '</span></div>' +
-    '<div class="at-principal">' + (r.NSAC ? campo('Nº do SAC', r.NSAC, true) : '<div class="at-c"><span>Nº do SAC</span><b class="sem">sem número de protocolo</b></div>') + campo('CPF', cpf, true) + '</div>' +
-    '<div class="at-sec">' + campo('RENACH', r.RENACH, true) + (oqf ? '<div class="at-c at-oqf"><span>O que fazer</span><b>' + esc(oqf) + '</b></div>' : '') + campo('Tipo informado', r.TEXTO_ORIGEM && r.TEXTO_ORIGEM !== filaNome(filaDe(r)) ? r.TEXTO_ORIGEM : '') +  campo('Incluído por (Apoio)', r.APOIO) + campo('Respondido em lote', r.LOTE_RESP) + '</div>' +
+  const texto = acao[1] === 'desb' ? 'desbloqueie o processo.' : acao[1] === 'atu' ? (oqf ? esc(oqf) + '.' : 'atualize o processo.') : 'emita o processo.';
+  const cel = (rot, v, extra) => '<div class="ac-cel' + (extra ? ' ' + extra : '') + '"><span>' + rot + '</span>' + (v ? '<b>' + cpHTML(v) + '</b>' : '<b class="sem">—</b>') + '</div>';
+  const pego = r.ATRIB_EM ? String(r.ATRIB_EM).slice(11, 16) : '';
+  const lin = (k, v) => v ? '<div><span>' + k + '</span><b>' + esc(v) + '</b></div>' : '';
+  const outros = (S.servidoras || []).filter(n => n !== S.user.nome);
+  a.innerHTML = '<div class="at-card">' +
+    '<div class="ac-topo"><span class="ac-fila">' + esc(filaNome(filaDe(r))) + '</span>' + (r.DATA ? '<span class="ac-dias">desde ' + esc(r.DATA) + '</span>' : '') + '<span class="ac-pego">' + (pego ? 'Pego às ' + pego : '') + '</span></div>' +
+    '<div class="ac-oque"><b>' + acao[0].charAt(0) + acao[0].slice(1).toLowerCase() + ':</b> ' + texto + ' Se não for possível, escolha <b>RETORNO</b> e informe o motivo.</div>' +
+    '<div class="ac-tit">' + (r.NSAC ? esc(r.NSAC) : 'Sem nº de protocolo') + '<small> · ' + esc(filaNome(filaDe(r))) + '</small></div>' +
+    '<div class="ac-grade">' + cel('Nº do SAC', r.NSAC) + cel('CPF', cpf) + (ren || prev ? cel('RENACH', ren) + cel('CPF + RENACH', cpf && ren ? cpf + ' ' + ren : '', 'alt') : '') + '</div>' +
+    '<div class="ac-proc"><h4>PROCESSO</h4>' + lin('Planilha', filaNome(filaDe(r))) + lin('O que fazer', oqf) + lin('Tipo informado', r.TEXTO_ORIGEM) + lin('Data', r.DATA) + (prev ? '' : lin('Status', r.STATUS)) + lin('Incluído por (Apoio)', r.APOIO) + lin('Respondido em lote', r.LOTE_RESP) + '</div>' +
     (prev ? '' : '<div class="at-obs"><label for="atObs">Observações <small>(opcional — vai para a coluna OBSERVAÇÕES)</small></label><textarea id="atObs" rows="2" placeholder="Escreva aqui se precisar registrar alguma observação">' + esc(r.OBSERVACOES || '') + '</textarea></div>') +
-    '<div class="at-trat"><div class="at-tt">Tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
+    '<div class="at-trat"><div class="at-tt">Registrar tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
     ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
     '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div>' +
-    '<div class="at-rod"><button class="at-pular" id="atPular" title="Este processo sai do seu nome e vai para outro servidor que atua neste tipo">⤼ Pular este processo</button></div></div>' +
+    '<div class="at-rod"><div class="ac-transf" id="atTransf" hidden><select id="atPara"><option value="">Escolha o servidor…</option>' + outros.map(n => '<option>' + esc(n) + '</option>').join('') + '</select><button class="btn btn-sm" id="atTrC">Cancelar</button><button class="btn-pri btn-sm" id="atTrS">Atribuir</button></div><button class="at-pular" id="atPular" title="Passa este processo para o nome de outro servidor">⇄ Atribuir a outro servidor</button></div></div>' +
     '</div>';
   const card = a.querySelector('.at-card');
   card.querySelectorAll('[data-trat]').forEach(b => b.onclick = () => atuarEscolher(r, b.dataset.trat));
@@ -2958,8 +3056,11 @@ function atuarCard(r) {
   card.querySelector('#atRetC').onclick = () => { rt.hidden = true; };
   card.querySelector('#atRetS').onclick = () => atuarGravar(r, 'RETORNO', card.querySelector('#atRetTxt').value.trim());
   card.querySelector('#atRetTxt').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); card.querySelector('#atRetS').click(); } });
-  card.querySelector('#atPular').onclick = () => atuarPular(r);
-  card.querySelectorAll('.at-c .cp-v').forEach(v => v.addEventListener('click', () => selecionarTexto(v)));
+  const tf = card.querySelector('#atTransf'), bp = card.querySelector('#atPular');
+  bp.onclick = () => { tf.hidden = false; bp.hidden = true; card.querySelector('#atPara').focus(); };
+  card.querySelector('#atTrC').onclick = () => { tf.hidden = true; bp.hidden = false; };
+  card.querySelector('#atTrS').onclick = () => { const n = card.querySelector('#atPara').value; if (!n) { toast('Escolha o servidor que vai receber o processo.', 'aviso'); return; } atuarTransferir(r, n); };
+  card.querySelectorAll('.ac-cel .cp-v').forEach(v => v.addEventListener('click', () => selecionarTexto(v)));
   const ob = card.querySelector('#atObs'); if (ob) ob.addEventListener('keydown', ev => ev.stopPropagation());
 }
 async function atuarSalvarObs(r) {
@@ -2968,16 +3069,16 @@ async function atuarSalvarObs(r) {
   const v = ob.value.trim();
   if (v !== String(r.OBSERVACOES || '').trim()) await salvar(r, 'OBSERVACOES', v, undefined, true);
 }
-async function atuarPular(r) {
+async function atuarTransferir(r, para) {
   if (S.atuarSalvando) return;
   S.atuarSalvando = true;
   await atuarSalvarObs(r);
   const card = $('#atArea .at-card'); if (card) card.classList.add('saindo');
   try {
-    const res = await chamar('liberar', { ids: [r.ID], pular: true });
-    (res.registros || []).forEach(x => mesclar(x));
+    const res = await chamar('transferir', { id: r.ID, para: para });
+    if (res.registro) mesclar(res.registro);
     S.atuarPulados.add(r.ID);
-    toast('Processo pulado' + (r.NSAC ? ' (' + r.NSAC + ')' : '') + '. Ele vai para outro servidor.', 'ok', 2500);
+    toast('Processo' + (r.NSAC ? ' ' + r.NSAC : '') + ' atribuído a ' + para + '.', 'ok', 2500);
   } catch (e) { toast(e.message, 'erro'); if (card) card.classList.remove('saindo'); S.atuarSalvando = false; return; }
   S.atuarSalvando = false; S.atuarId = null;
   atualizarTudo(false);
@@ -4565,6 +4666,28 @@ function criarBackend(fb, op) {
         } catch (e) {}
       }
       return { registros: regs };
+    },
+
+    async transferir(d) {
+      exigirLogin();
+      const para = String(d.para || '').trim();
+      if (!para || para === eu.nome || servidorasTodas().indexOf(para) < 0) throw new Error('Escolha um servidor válido para receber o processo.');
+      let ok = false, motivo = '';
+      try {
+        const tx = await fb.runTransaction(R('registros/' + d.id), cur => {
+          if (cur === null) return null;
+          if (cur.SERVIDOR !== eu.nome) { ok = false; motivo = 'Este processo não está mais no seu nome.'; return undefined; }
+          if (cur.TRATATIVA) { ok = false; motivo = 'Este processo já tem tratativa.'; return undefined; }
+          ok = true;
+          const p = String(cur.PULOS || '').split('|').filter(Boolean); if (p.indexOf(eu.nome) < 0) p.push(eu.nome);
+          return Object.assign({}, cur, { SERVIDOR: para, DIST: '', ATRIB_EM: agora(), PULOS: p.join('|').slice(0, 2000), ATUALIZADO_EM: hojeISO(), ATUALIZADO_POR: eu.nome });
+        });
+        const v = tx.snapshot.val();
+        if (v) cache[d.id] = v;
+        if (!ok) throw new Error(motivo || 'Não foi possível atribuir o processo.');
+        try { await fb.push(R('hist/' + d.id), { DATAHORA: agora(), USUARIO: eu.nome, NSAC: v.NSAC || '', CPF: v.CPF || '', ABA: v.ABA || '', CAMPO: 'SERVIDOR', ANTES: eu.nome, DEPOIS: para }); } catch (e) {}
+        return { registro: v ? arr(d.id, v) : null };
+      } catch (e) { if (/denied/i.test(String(e && e.message))) throw erroFirebase(e); throw e; }
     },
 
     async registrarAtuacao(d) {
