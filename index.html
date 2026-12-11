@@ -578,6 +578,73 @@ body{background:#F4F6FA}
 .at-fim p{color:#5E6E82;max-width:520px;margin:0 auto 14px}
 .at-tipos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .at-tipos span{background:#EEF3F9;border-radius:14px;padding:3px 12px;font-size:12px;color:#14365C;font-weight:600}
+.at-quem{justify-self:start;display:flex;flex-direction:column;color:#CFE0F3}
+.at-quem b{color:#fff;font-size:16px}
+.at-quem span{font-size:12px}
+.at-meio{justify-self:center;display:flex;align-items:center;gap:14px}
+.at-pausa{height:54px;padding:0 22px;border-radius:14px;border:0;background:#F2A516;color:#3B2600;font-weight:800;font-size:15px;letter-spacing:.4px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.at-pausa:hover{background:#FFB52E}
+.at-acao{display:inline-block;font-weight:800;font-size:20px;letter-spacing:1px;padding:6px 18px;border-radius:8px;margin-bottom:14px}
+.at-acao.at-emi{background:#E6F4EC;color:#14642F;border:2px solid #7DC09A}
+.at-acao.at-desb{background:#FDECEC;color:#A11D1D;border:2px solid #E69A9A}
+.at-acao.at-atu{background:#E8F0FB;color:#1C4F8F;border:2px solid #92B4E3}
+.at-c b.sem{color:#9AA5B3;font-style:italic;font-weight:600;font-size:15px}
+.at-rod{display:flex;justify-content:flex-end;margin-top:14px}
+.at-pular{background:none;border:1px dashed #9AA9BA;border-radius:8px;padding:8px 14px;color:#4A5B70;font-weight:600;cursor:pointer}
+.at-pular:hover{border-color:#C26A00;color:#9A5400;background:#FFF8EE}
+.dist-sac{display:flex;gap:8px;align-items:flex-start;background:#F3F7FC;border:1px solid #DCE6F2;border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:13px;cursor:pointer}
+.dist-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.dist-card{border:1px solid #DCE4EE;border-radius:10px;padding:12px 14px;background:#fff;box-shadow:0 1px 3px rgba(20,54,92,.06)}
+.dc-cab{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #EEF2F7;padding-bottom:6px;margin-bottom:6px}
+.dc-cab b{font-size:15px;color:#14365C}
+.dc-cab span{font-size:12px;color:#5E6E82}
+.dc-lista{list-style:none;margin:0;padding:0}
+.dc-lista li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #EEF2F7}
+.dc-n{font-weight:800;color:#1F8F4E;min-width:26px}
+.dc-t{flex:1;font-size:13px;font-weight:600;color:#14365C;display:flex;flex-direction:column}
+.dc-t small{font-weight:600;font-size:11px}
+.ac-emi{color:#14642F}.ac-desb{color:#A11D1D}.ac-atu{color:#1C4F8F}
+.dc-b{display:flex;gap:3px}
+.dc-b button{border:1px solid #C9D5E3;background:#fff;border-radius:4px;width:24px;height:22px;cursor:pointer;font-size:10px;color:#14365C}
+.dc-b button:disabled{opacity:.3;cursor:default}
+.dc-b button[data-rm]:hover{border-color:#C62828;color:#C62828}
+.dc-add{margin-top:8px}
+.dc-add select{width:100%;height:30px}
+.atu-topo{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.atu-kpis{display:flex;gap:10px}
+.atu-kpis .k{border-radius:10px;padding:8px 18px;display:flex;align-items:baseline;gap:8px;border:1px solid}
+.atu-kpis .k b{font-size:24px}
+.atu-kpis .k span{font-size:12px;font-weight:600}
+.atu-kpis .ok{background:#E6F4EC;border-color:#9FD3B3;color:#14642F}
+.atu-kpis .pausa{background:#FFF5E1;border-color:#F0CF8A;color:#8A5A00}
+.atu-kpis .nao{background:#FDECEC;border-color:#EBA9A9;color:#A11D1D}
+.atu-eixo,.atu-l{display:grid;grid-template-columns:230px 1fr 170px;gap:12px;align-items:center}
+.atu-horas{position:relative;height:18px}
+.atu-horas i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:#7A8899}
+.atu-l{border:1px solid #DCE4EE;border-left:6px solid #1F8F4E;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff;grid-template-areas:"n b q" "e e e"}
+.atu-l .atu-nome{grid-area:n}.atu-l .atu-bar{grid-area:b}.atu-l .atu-num{grid-area:q}.atu-l .atu-ev{grid-area:e}
+.atu-l.st-pausa{border-left-color:#F2A516}
+.atu-l.st-nao{border-left-color:#C62828;background:#FFF5F5}
+.atu-nome b{display:block;font-size:14px;color:#14365C}
+.atu-st{font-size:12px;font-weight:600}
+.st-ok .atu-st{color:#14642F}.st-pausa .atu-st{color:#8A5A00}.st-nao .atu-st{color:#C62828}
+.st-ok .atu-nome b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#1F8F4E;margin-right:6px;box-shadow:0 0 0 3px rgba(31,143,78,.2);animation:pulsa 1.6s infinite}
+.st-pausa .atu-nome b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#F2A516;margin-right:6px}
+.st-nao .atu-nome b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#C62828;margin-right:6px}
+@keyframes pulsa{50%{box-shadow:0 0 0 6px rgba(31,143,78,0)}}
+.atu-bar{position:relative;height:22px;background:#EEF2F7;border-radius:6px;overflow:hidden}
+.st-nao .atu-bar{background:#F7DADA}
+.atu-bar i{position:absolute;top:0;bottom:0;width:1px;background:rgba(20,54,92,.08)}
+.atu-bar b{position:absolute;top:3px;bottom:3px;background:#2FA463;border-radius:4px}
+.atu-bar b.vivo{background:repeating-linear-gradient(45deg,#2FA463 0 8px,#3DBB74 8px 16px)}
+.atu-agora{position:absolute;top:-2px;bottom:-2px;width:2px;background:#C62828;z-index:2}
+.atu-horas .atu-agora{top:12px;height:8px}
+.atu-num{display:flex;gap:14px;justify-content:flex-end}
+.atu-num span{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:#5E6E82;text-transform:uppercase;letter-spacing:.4px}
+.atu-num b{font-size:16px;color:#14365C;text-transform:none;letter-spacing:0}
+.atu-ev{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.atu-ev span{font-size:11.5px;border-radius:12px;padding:2px 9px;font-weight:600}
+.ev-inicio{background:#E6F4EC;color:#14642F}.ev-pausa{background:#FFF5E1;color:#8A5A00}.ev-saiu{background:#EEF2F7;color:#4A5B70}.ev-nao{background:#FDECEC;color:#A11D1D}
 .tb.dist td{vertical-align:middle}
 .tb.dist td.ord{white-space:nowrap}
 .tb.dist td.ord b{display:inline-block;width:26px;color:#14365C}
@@ -680,7 +747,7 @@ body{background:#F4F6FA}
     <div class="ola"><div class="ola-esq"><h1 id="olaTxt"></h1><div class="mprod" id="prodMini"></div></div>
       <div class="ferr">
         <button class="meus aviso-btn" id="bAvisos" hidden title="Receber aviso no computador quando chegarem processos novos">🔔 Ativar avisos</button>
-        <button class="atuar-b" id="bAtuar" hidden title="Abrir os processos um por vez, em cards">▶ Atuar</button>
+        <button class="atuar-b" id="bAtuar" hidden title="Começar a receber os processos, um por vez, na janela de atuação">▶ Iniciar</button>
         <button class="meus" id="bMeus">Meus atendimentos</button>
         <button class="meus sino" id="bSino" hidden title="Notificações">🔔</button>
         <div class="busca"><input id="iBusca" placeholder="Pesquisar Nº do SAC ou CPF" autocomplete="off"><div class="res-busca" id="resBusca" hidden></div></div>
@@ -851,7 +918,8 @@ $('#sCancelar').onclick = () => mostrar('app');
 function sair(msg) {
   S.iniciado = false; const an = $('#alertaNovos'); if (an) an.remove();
   S.token = null; S.user = null; S.reg = []; S.porId = {}; S.abas = []; S.sel.clear(); S.desfazer = [];
-  document.querySelectorAll('.modal-bg,.retpop,#lista,.fmenu,.cmenu,#selBar').forEach(x => x.remove());
+  document.querySelectorAll('.modal-bg,.retpop,#lista,.fmenu,.cmenu,#selBar,#atuarBg').forEach(x => x.remove());
+  S.atuando = false; S.atuarId = null;
   mostrar('login');
   $('#lErro').textContent = msg || '';
   $('#lUsuario').focus();
@@ -868,7 +936,7 @@ $('#menuUsr').addEventListener('click', async e => {
   $('#menuUsr').hidden = true;
   const m = b.dataset.m;
   if (m === 'senha') abrirTrocaSenha(false);
-  else if (m === 'sair') { try { await chamar('sair'); } catch (x) { } sair(); }
+  else if (m === 'sair') { if (S.atuando) await pausarAtuar(true); try { await chamar('sair'); } catch (x) { } sair(); }
   else if (m === 'cfg' && isAdmin()) abrirConfig();
   else if (m === 'hist' && isAdmin()) abrirHistorico();
 });
@@ -1069,7 +1137,8 @@ async function iniciar() {
     montarRapidos();
     aplicarNomeExtra();
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
-    S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30; S.distrib = d.distribuicao || []; S.atuarAuto = false;
+    S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30; S.distrib = d.distribuicao || {}; S.atuando = false;
+    if (!gestor()) setTimeout(() => liberarDistribuidos(), 2500);
     S.inicioSessao = Date.now(); S.ultTrat = lsLer(chaveLS('ut'), 0); S.ocioso = null;
     montarBotaoAvisos(); montarSino();
     setTimeout(verificarMeusParados, 4000);
@@ -1156,6 +1225,7 @@ function motivoBloqueio(r, campo, valor) {
   if (campo === 'DATA') return 'Somente o administrador pode corrigir a data.';
   if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
   if (r.SERVIDOR && r.SERVIDOR !== S.user.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
+  if (campo !== 'TRATATIVA' && campo !== 'RETORNO' && campo !== 'SERVIDOR') return 'Você tem acesso apenas às colunas SERVIDOR e TRATATIVA.';
   if (campo === 'SERVIDOR' && valor && valor !== S.user.nome) return 'Você só pode atribuir atendimentos a você mesmo(a).';
   if (campo === 'SERVIDOR' && valor === S.user.nome && r.SERVIDOR !== S.user.nome && !r.TRATATIVA && meusAbertos() >= S.limite) return 'Você já tem ' + meusAbertos() + ' atendimento(s) sem tratativa no seu nome (limite de ' + S.limite + '). Finalize os que estão com você para pegar mais.';
   if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL' && !(isApoio() && r.APOIO === S.user.nome)) return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
@@ -2328,7 +2398,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.4</span>';
+  h += '<span class="ver">versão 6.6</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2759,22 +2829,23 @@ async function abrirConfig() {
 }
 const filaDe = r => r.ABA === 'PREV' ? 'PREV:' + (assuntoDe(r) || '') : r.ABA;
 function filaNome(f) { return /^PREV:/.test(f) ? 'Preventivo › ' + f.slice(5) : nomeAba(f); }
-function filasTodas() {
-  const base = S.abas.filter(a => a.id !== 'PREV' && (a.id !== 'DSIM' || S.nomeExtra)).map(a => a.id).concat(S.assuntos.map(a => 'PREV:' + a));
-  const salvas = (S.distrib || []).map(x => x.f).filter(f => base.indexOf(f) >= 0);
-  return salvas.concat(base.filter(f => salvas.indexOf(f) < 0));
-}
-function minhasFilas() {
-  if (!S.user) return [];
-  return (S.distrib || []).filter(x => x.p.indexOf(S.user.nome) >= 0).map(x => x.f);
-}
+function filasTodas() { return S.abas.filter(a => a.id !== 'PREV' && (a.id !== 'DSIM' || S.nomeExtra)).map(a => a.id).concat(S.assuntos.map(a => 'PREV:' + a)); }
+function distAtual() { const d = S.distrib || {}; return { sacPrimeiro: d.sacPrimeiro !== false, serv: Array.isArray(d.serv) ? d.serv : [] }; }
+function minhasFilas() { if (!S.user) return []; const x = distAtual().serv.find(y => y.n === S.user.nome); return x ? x.f.slice() : []; }
 const livre = r => !r.TRATATIVA && !r.ARQ && !r.EXCL && !concluido(r) && r.ABA !== 'LIXEIRA' && r.ABA !== 'NC';
+const pulouEu = r => String(r.PULOS || '').split('|').indexOf(S.user.nome) >= 0;
+function acaoDe(r) {
+  const desb = r.ABA === 'DSIM' || (r.ABA === 'PREV' && assuntoDe(r) === 'DESBLOQUEIO VIA SIM') || /DESBLOQUEIO VIA SIM/i.test(String(r.OBSERVACOES || '')) || /DESBLOQUEIO VIA SIM/i.test(String(r.TEXTO_ORIGEM || ''));
+  if (desb) return ['PARA DESBLOQUEAR', 'desb'];
+  if (r.ABA === 'PREV') return ['PARA ATUALIZAR', 'atu'];
+  return ['PARA EMITIR', 'emi'];
+}
 function filaAtuar() {
-  const eu = S.user.nome, fs = minhasFilas();
+  const eu = S.user.nome, fs = minhasFilas(), sacPri = distAtual().sacPrimeiro;
   const pos = r => { const i = fs.indexOf(filaDe(r)); return i < 0 ? 999 : i; };
-  const ord = (a, b) => pos(a) - pos(b) || (Number(a.ORD) || 0) - (Number(b.ORD) || 0) || String(a.CRIADO_EM || '').localeCompare(String(b.CRIADO_EM || ''));
+  const ord = (a, b) => (sacPri ? (a.NSAC ? 0 : 1) - (b.NSAC ? 0 : 1) : 0) || pos(a) - pos(b) || (Number(a.ORD) || 0) - (Number(b.ORD) || 0) || String(a.CRIADO_EM || '').localeCompare(String(b.CRIADO_EM || ''));
   const meus = S.reg.filter(r => r.SERVIDOR === eu && livre(r)).sort(ord);
-  const vagos = S.reg.filter(r => !r.SERVIDOR && livre(r) && fs.indexOf(filaDe(r)) >= 0 && !(S.atuarPulados && S.atuarPulados.has(r.ID))).sort(ord);
+  const vagos = S.reg.filter(r => !r.SERVIDOR && livre(r) && fs.indexOf(filaDe(r)) >= 0 && !pulouEu(r) && !(S.atuarPulados && S.atuarPulados.has(r.ID))).sort(ord);
   return { meus, vagos, total: meus.length + vagos.length };
 }
 function montarBotaoAtuar() {
@@ -2782,28 +2853,41 @@ function montarBotaoAtuar() {
   if (!b || !S.user || gestor()) return;
   const f = filaAtuar();
   b.hidden = false;
-  b.innerHTML = '▶ Atuar' + (f.total ? ' <span class="mn">' + f.total + '</span>' : '');
-  if (!S.atuarAuto && S.iniciado !== undefined && minhasFilas().length && f.total && !$('#atuarBg') && !$('.modal-bg')) { S.atuarAuto = true; setTimeout(() => { if (!$('#atuarBg') && !$('.modal-bg') && S.view === 'grid') abrirAtuar(); }, 1200); }
+  b.innerHTML = '▶ Iniciar' + (minhasFilas().length && f.total ? ' <span class="mn">' + f.total + '</span>' : '');
 }
 $('#bAtuar').addEventListener('click', () => abrirAtuar());
 function prodHoje() { const h = periodo('hoje'); return Object.values(contar(h[0], h[1], S.user.nome)).reduce((a, b) => a + b, 0); }
-function abrirAtuar() {
-  if (!S.user || gestor()) return;
-  S.atuarAuto = true;
+async function liberarDistribuidos(pular) {
+  const ids = S.reg.filter(r => r.SERVIDOR === S.user.nome && r.DIST === S.user.nome && !r.TRATATIVA).map(r => r.ID);
+  if (!ids.length) return;
+  try { const r = await chamar('liberar', { ids: ids }); (r.registros || []).forEach(a => mesclar(a)); atualizarTudo(false); } catch (e) {}
+}
+async function abrirAtuar() {
+  if (!S.user || gestor() || $('#atuarBg')) return;
   if (!minhasFilas().length && !filaAtuar().meus.length) {
-    modal('Atuar', '<p>O administrador ainda não definiu os tipos de processo que você atua.</p><p class="obs">Peça para ele configurar em <b>Configurações › Distribuição</b>. Enquanto isso, você pode continuar trabalhando pela planilha.</p>', [{ t: 'OK', pri: true }], 460);
+    modal('Iniciar', '<p>O administrador ainda não definiu os tipos de processo que você atua.</p><p class="obs">Peça para ele configurar em <b>Configurações › Distribuição</b>. Enquanto isso, você pode continuar trabalhando pela planilha.</p>', [{ t: 'OK', pri: true }], 460);
     return;
   }
-  document.querySelectorAll('#atuarBg').forEach(x => x.remove());
   const bg = document.createElement('div');
   bg.id = 'atuarBg';
-  bg.innerHTML = '<div class="at-topo"><button class="btn" id="atSair">‹ Voltar à planilha</button><div class="at-prod" id="atProd"></div><div class="at-fila" id="atFila"></div></div><div class="at-area" id="atArea"></div>';
+  bg.innerHTML = '<div class="at-topo"><div class="at-quem"><b>' + esc(S.user.nome) + '</b><span id="atDesde"></span></div><div class="at-meio"><div class="at-prod" id="atProd"></div><button class="at-pausa" id="atPausa" title="Pausar: a janela fecha e os seus processos sem tratativa voltam para a fila dos outros servidores">❚❚ Pausar</button></div><div class="at-fila" id="atFila"></div></div><div class="at-area" id="atArea"></div>';
   document.body.appendChild(bg);
-  bg.querySelector('#atSair').onclick = fecharAtuar;
-  S.atuarId = null; S.atuarPulados = new Set();
+  bg.querySelector('#atPausa').onclick = () => pausarAtuar();
+  S.atuarId = null; S.atuarPulados = new Set(); S.atuando = true; S.atuarDesde = new Date();
+  bg.querySelector('#atDesde').textContent = 'em atuação desde ' + S.atuarDesde.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  chamar('registrarAtuacao', { tipo: 'INICIO' }).catch(() => {});
   atuarProximo();
 }
-function fecharAtuar() { const b = $('#atuarBg'); if (b) b.remove(); S.atuarId = null; S.atuarOcupado = false; atualizarTudo(false); }
+async function pausarAtuar(silencioso) {
+  const b = $('#atuarBg');
+  if (!S.atuando && !b) return;
+  S.atuando = false; S.atuarId = null;
+  if (b) b.remove();
+  await liberarDistribuidos();
+  try { await chamar('registrarAtuacao', { tipo: 'PAUSA' }); } catch (e) {}
+  atualizarTudo(false);
+  if (!silencioso) toast('Atuação pausada. Os processos sem tratativa voltaram para a fila dos outros servidores.', 'ok', 5000);
+}
 function atuarTopo() {
   const bg = $('#atuarBg'); if (!bg) return;
   const f = filaAtuar();
@@ -2811,23 +2895,21 @@ function atuarTopo() {
   bg.querySelector('#atFila').innerHTML = '<span>Na sua fila</span><b>' + f.total + '</b>';
 }
 async function atuarProximo() {
-  const bg = $('#atuarBg'); if (!bg) return;
-  if (S.atuarOcupado) return;
+  if (!$('#atuarBg') || S.atuarOcupado) return;
   S.atuarOcupado = true;
   try {
-    for (let tent = 0; tent < 15; tent++) {
+    for (let tent = 0; tent < 20; tent++) {
+      if (!$('#atuarBg')) return;
       const f = filaAtuar();
       const r = f.meus[0] || f.vagos[0];
       if (!r) { S.atuarId = null; atuarTopo(); atuarVazio(); return; }
       if (r.SERVIDOR !== S.user.nome) {
         try {
-          const res = await chamar('salvarCelula', { id: r.ID, campo: 'SERVIDOR', valor: S.user.nome, anterior: '' });
-          mesclar(res.registro);
-          if (res.conflito || (S.porId[r.ID] && S.porId[r.ID].SERVIDOR !== S.user.nome)) { S.atuarPulados.add(r.ID); continue; }
-        } catch (e) {
-          if (/limite/i.test(e.message)) { toast(e.message, 'aviso', 8000); S.atuarId = null; atuarTopo(); atuarVazio(e.message); return; }
-          S.atuarPulados.add(r.ID); continue;
-        }
+          const res = await chamar('pegar', { id: r.ID });
+          if (res.registro) mesclar(res.registro);
+          if (!res.pegou) { S.atuarPulados.add(r.ID); continue; }
+        } catch (e) { S.atuarPulados.add(r.ID); continue; }
+        if (!$('#atuarBg')) { liberarDistribuidos(); return; }
       }
       S.atuarId = r.ID;
       atuarTopo();
@@ -2844,26 +2926,28 @@ function atuarConferir() {
   if (S.atuarId && (!r || r.SERVIDOR !== S.user.nome || !livre(r))) { if (!S.atuarSalvando) atuarProximo(); return; }
   if (!S.atuarId && filaAtuar().total) atuarProximo();
 }
-function atuarVazio(msg) {
+function atuarVazio() {
   const a = $('#atArea'); if (!a) return;
-  a.innerHTML = '<div class="at-card at-fim"><div class="at-ok">✓</div><h2>' + (msg ? 'Limite atingido' : 'Fila em dia!') + '</h2><p>' + esc(msg || 'Não há processos esperando nos tipos que você atua. Assim que novos casos forem colados, eles aparecem aqui automaticamente.') + '</p><div class="at-tipos">' + minhasFilas().map(f => '<span>' + esc(filaNome(f)) + '</span>').join('') + '</div></div>';
+  a.innerHTML = '<div class="at-card at-fim"><div class="at-ok">✓</div><h2>Fila em dia!</h2><p>Não há processos esperando nos tipos que você atua. Assim que novos casos forem colados, eles aparecem aqui automaticamente.</p><div class="at-tipos">' + minhasFilas().map(f => '<span>' + esc(filaNome(f)) + '</span>').join('') + '</div></div>';
 }
 function atuarCard(r) {
   const a = $('#atArea'); if (!a) return;
   const prev = r.ABA === 'PREV';
   const aba = S.abas.find(x => x.id === r.ABA) || { cor: '#14365C' };
   const ops = opcoesDe(r, 'TRATATIVA').filter(Boolean);
+  const acao = acaoDe(r);
   const campo = (rot, v, cp) => v ? '<div class="at-c"><span>' + rot + '</span><b>' + (cp ? cpHTML(v) : esc(v)) + '</b></div>' : '';
   const cpf = valorDe(r, 'CPF');
   const oqf = prev ? (r.OQF || valorDe(r, 'OQF')) : '';
   a.innerHTML = '<div class="at-card" style="--c:' + aba.cor + '">' +
+    '<div class="at-acao at-' + acao[1] + '">' + acao[0] + '</div>' +
     '<div class="at-cab"><span class="at-tag">' + esc(filaNome(filaDe(r))) + '</span>' + (r.STATUS && !prev ? '<span class="st st-' + esc(r.STATUS) + '">' + esc(r.STATUS) + '</span>' : '') + '<span class="at-data">' + esc(r.DATA ? 'Data: ' + r.DATA : '') + '</span></div>' +
-    '<div class="at-principal">' + campo('Nº do SAC', r.NSAC, true) + campo('CPF', cpf, true) + '</div>' +
-    '<div class="at-sec">' + campo('RENACH', r.RENACH, true) + (oqf ? '<div class="at-c at-oqf"><span>O que fazer</span><b>' + esc(oqf) + '</b></div>' : '') + campo('Tipo informado', r.TEXTO_ORIGEM && r.TEXTO_ORIGEM !== filaNome(filaDe(r)) ? r.TEXTO_ORIGEM : '') + campo('Incluído por (Apoio)', r.APOIO) + campo('Respondido em lote', r.LOTE_RESP) + '</div>' +
-    (prev ? '' : '<div class="at-obs"><label for="atObs">Observações</label><textarea id="atObs" rows="2" placeholder="Opcional">' + esc(r.OBSERVACOES || '') + '</textarea></div>') +
+    '<div class="at-principal">' + (r.NSAC ? campo('Nº do SAC', r.NSAC, true) : '<div class="at-c"><span>Nº do SAC</span><b class="sem">sem número de protocolo</b></div>') + campo('CPF', cpf, true) + '</div>' +
+    '<div class="at-sec">' + campo('RENACH', r.RENACH, true) + (oqf ? '<div class="at-c at-oqf"><span>O que fazer</span><b>' + esc(oqf) + '</b></div>' : '') + campo('Tipo informado', r.TEXTO_ORIGEM && r.TEXTO_ORIGEM !== filaNome(filaDe(r)) ? r.TEXTO_ORIGEM : '') + campo('Observações', r.OBSERVACOES) + campo('Incluído por (Apoio)', r.APOIO) + campo('Respondido em lote', r.LOTE_RESP) + '</div>' +
     '<div class="at-trat"><div class="at-tt">Tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
     ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
-    '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div></div>' +
+    '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div>' +
+    '<div class="at-rod"><button class="at-pular" id="atPular" title="Este processo sai do seu nome e vai para outro servidor que atua neste tipo">⤼ Pular este processo</button></div></div>' +
     '</div>';
   const card = a.querySelector('.at-card');
   card.querySelectorAll('[data-trat]').forEach(b => b.onclick = () => atuarEscolher(r, b.dataset.trat));
@@ -2871,6 +2955,21 @@ function atuarCard(r) {
   card.querySelector('#atRetC').onclick = () => { rt.hidden = true; };
   card.querySelector('#atRetS').onclick = () => atuarGravar(r, 'RETORNO', card.querySelector('#atRetTxt').value.trim());
   card.querySelector('#atRetTxt').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); card.querySelector('#atRetS').click(); } });
+  card.querySelector('#atPular').onclick = () => atuarPular(r);
+}
+async function atuarPular(r) {
+  if (S.atuarSalvando) return;
+  S.atuarSalvando = true;
+  const card = $('#atArea .at-card'); if (card) card.classList.add('saindo');
+  try {
+    const res = await chamar('liberar', { ids: [r.ID], pular: true });
+    (res.registros || []).forEach(x => mesclar(x));
+    S.atuarPulados.add(r.ID);
+    toast('Processo pulado' + (r.NSAC ? ' (' + r.NSAC + ')' : '') + '. Ele vai para outro servidor.', 'ok', 2500);
+  } catch (e) { toast(e.message, 'erro'); if (card) card.classList.remove('saindo'); S.atuarSalvando = false; return; }
+  S.atuarSalvando = false; S.atuarId = null;
+  atualizarTudo(false);
+  atuarProximo();
 }
 function atuarEscolher(r, v) {
   const card = $('#atArea .at-card'); if (!card) return;
@@ -2882,11 +2981,8 @@ async function atuarGravar(r, v, retorno) {
   const card = $('#atArea .at-card');
   S.atuarSalvando = true;
   if (card) card.classList.add('saindo');
-  try {
-    const ob = card && card.querySelector('#atObs');
-    if (ob && ob.value.trim() !== String(r.OBSERVACOES || '').trim()) await salvar(r, 'OBSERVACOES', ob.value, undefined, true);
-    await salvar(r, 'TRATATIVA', v, v === 'RETORNO' ? retorno : undefined);
-  } finally { S.atuarSalvando = false; }
+  try { await salvar(r, 'TRATATIVA', v, v === 'RETORNO' ? retorno : undefined); }
+  finally { S.atuarSalvando = false; }
   const atual = S.porId[r.ID];
   if (atual && !atual.TRATATIVA) { if (card) card.classList.remove('saindo'); return; }
   toast('Tratativa registrada: ' + v + (r.NSAC ? ' · ' + r.NSAC : ''), 'ok', 1800);
@@ -2896,43 +2992,96 @@ async function atuarGravar(r, v, retorno) {
 document.addEventListener('keydown', e => {
   if (!$('#atuarBg') || $('.modal-bg')) return;
   const tag = (document.activeElement && document.activeElement.tagName) || '';
-  if (e.key === 'Escape') { const rt = $('#atRet'); if (rt && !rt.hidden) { rt.hidden = true; } else fecharAtuar(); e.preventDefault(); e.stopPropagation(); return; }
+  if (e.key === 'Escape') { const rt = $('#atRet'); if (rt && !rt.hidden) rt.hidden = true; e.preventDefault(); e.stopPropagation(); return; }
   if (tag === 'TEXTAREA' || tag === 'INPUT') return;
   if (/^[1-9]$/.test(e.key)) { const b = document.querySelectorAll('#atArea [data-trat]')[+e.key - 1]; if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }
 }, true);
 function renderDistrib() {
   const box = $('#distBox'); if (!box) return;
   const servs = (S.admin && S.admin.servidoras) || S.servidoras;
-  if (!S.distEdit) { S.distEdit = filasTodas().map(f => { const x = (S.distrib || []).find(y => y.f === f); return { f: f, p: x ? x.p.slice() : [] }; }); S.distSujo = false; }
+  const todas = filasTodas();
+  if (!S.distEdit) {
+    const d = distAtual();
+    S.distEdit = { sacPrimeiro: d.sacPrimeiro, serv: servs.map(n => { const x = d.serv.find(y => y.n === n); return { n: n, f: x ? x.f.filter(f => todas.indexOf(f) >= 0) : [] }; }) };
+    S.distSujo = false;
+  }
   const E = S.distEdit;
-  const pend = f => S.reg.filter(r => !r.SERVIDOR && livre(r) && filaDe(r) === f).length;
-  let h = '<p class="obs">Defina <b>quem atua em cada tipo de processo</b> e a <b>ordem de prioridade</b> das filas. Quando o servidor clica em <b>▶ Atuar</b> (ou entra no sistema), os processos dos tipos dele abrem um por vez em um card: primeiro os que já estão no nome dele, depois os vagos da fila mais prioritária, na ordem em que foram colados. O processo é atribuído a ele automaticamente quando o card abre, e um mesmo tipo pode ter vários servidores — cada processo vai para um só.</p>' +
-    '<table class="tb dist"><tr><th style="width:70px">Ordem</th><th>Tipo de processo</th><th>Quem atua</th><th style="width:90px">Vagos agora</th></tr>' +
-    E.map((x, i) => '<tr data-i="' + i + '"><td class="ord"><b>' + (i + 1) + 'º</b><button data-mv="-1" title="Subir"' + (i ? '' : ' disabled') + '>▲</button><button data-mv="1" title="Descer"' + (i < E.length - 1 ? '' : ' disabled') + '>▼</button></td><td><b>' + esc(filaNome(x.f)) + '</b></td><td><div class="dist-ps">' +
-      servs.map(n => '<label class="dist-p' + (x.p.indexOf(n) >= 0 ? ' on' : '') + '"><input type="checkbox" data-p="' + esc(n) + '"' + (x.p.indexOf(n) >= 0 ? ' checked' : '') + '>' + esc(n) + '</label>').join('') +
-      (x.p.length ? '' : '<span class="obs" style="margin:0">ninguém definido</span>') + '</div></td><td style="text-align:center">' + pend(x.f) + '</td></tr>').join('') + '</table>' +
-    '<h4 style="margin:16px 0 6px;color:#14365C">Resumo por servidor</h4><div class="dist-res">' +
-    servs.map(n => { const fs = E.filter(x => x.p.indexOf(n) >= 0).map(x => filaNome(x.f)); return '<div><b>' + esc(n) + '</b><span>' + (fs.length ? fs.map(esc).join(' · ') : '<i>nenhum tipo definido</i>') + '</span></div>'; }).join('') + '</div>' +
+  const vagos = f => S.reg.filter(r => !r.SERVIDOR && livre(r) && filaDe(r) === f).length;
+  const acaoF = f => f === 'DSIM' || f === 'PREV:DESBLOQUEIO VIA SIM' ? ['Para desbloquear', 'desb'] : /^PREV:/.test(f) ? ['Para atualizar', 'atu'] : ['Para emitir', 'emi'];
+  let h = '<p class="obs">Para cada servidor, escolha <b>os tipos de processo que ele realiza</b> e coloque-os na <b>ordem de prioridade</b> (o 1º aparece primeiro para ele). Quando o servidor clica em <b>▶ Iniciar</b>, os processos abrem um por vez na janela de atuação, já no nome dele. Se ele pausar ou pular, o processo volta para a fila e vai para outro servidor que atua naquele tipo.</p>' +
+    '<label class="dist-sac"><input type="checkbox" id="distSac"' + (E.sacPrimeiro ? ' checked' : '') + '> <b>Priorizar sempre os casos com Nº do SAC.</b> Os casos sem número (Preventivo sem protocolo) só aparecem quando não houver mais casos com SAC nos tipos do servidor.</label>' +
+    '<div class="dist-grade">' + E.serv.map((x, si) => {
+      const livres = todas.filter(f => x.f.indexOf(f) < 0);
+      return '<div class="dist-card" data-s="' + si + '"><div class="dc-cab"><b>' + esc(x.n) + '</b><span>' + (x.f.length ? x.f.length + ' tipo(s)' : 'nenhum tipo') + '</span></div>' +
+        (x.f.length ? '<ol class="dc-lista">' + x.f.map((f, i) => '<li><span class="dc-n">' + (i + 1) + 'º</span><span class="dc-t">' + esc(filaNome(f)) + '<small class="ac-' + acaoF(f)[1] + '">' + acaoF(f)[0] + ' · ' + vagos(f) + ' vago(s)</small></span><span class="dc-b"><button data-mv="-1" data-i="' + i + '" title="Mais prioridade"' + (i ? '' : ' disabled') + '>▲</button><button data-mv="1" data-i="' + i + '" title="Menos prioridade"' + (i < x.f.length - 1 ? '' : ' disabled') + '>▼</button><button data-rm="' + i + '" title="Remover">✕</button></span></li>').join('') + '</ol>' : '<p class="obs" style="margin:6px 0">Este servidor ainda não recebe processos pelo botão Iniciar.</p>') +
+        (livres.length ? '<div class="dc-add"><select data-add><option value="">+ Adicionar tipo de processo…</option>' + livres.map(f => '<option value="' + esc(f) + '">' + esc(filaNome(f)) + '</option>').join('') + '</select></div>' : '') + '</div>';
+    }).join('') + '</div>' +
+    '<h4 style="margin:18px 0 6px;color:#14365C">Quem realiza cada tipo</h4><table class="tb"><tr><th>Tipo de processo</th><th>Servidores (prioridade de cada um)</th><th style="width:100px">Vagos agora</th></tr>' +
+    todas.map(f => { const q = E.serv.filter(x => x.f.indexOf(f) >= 0).map(x => esc(x.n) + ' <small>(' + (x.f.indexOf(f) + 1) + 'º)</small>'); return '<tr><td><b>' + esc(filaNome(f)) + '</b></td><td>' + (q.length ? q.join(', ') : '<span class="tag tag-nc">ninguém</span>') + '</td><td style="text-align:center">' + vagos(f) + '</td></tr>'; }).join('') + '</table>' +
     '<div class="lin" style="margin-top:14px"><button class="btn-pri" id="distSalvar"' + (S.distSujo ? '' : ' disabled') + '>Salvar distribuição</button><button class="btn" id="distDesf"' + (S.distSujo ? '' : ' disabled') + '>Descartar alterações</button>' + (S.distSujo ? '<span class="obs" style="margin:0;color:#B26A00">Há alterações não salvas.</span>' : '') + '</div>';
   box.innerHTML = h;
-  box.querySelectorAll('tr[data-i]').forEach(tr => {
-    const i = +tr.dataset.i;
-    tr.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= E.length) return; const t = E[i]; E[i] = E[j]; E[j] = t; S.distSujo = true; renderDistrib(); });
-    tr.querySelectorAll('[data-p]').forEach(c => c.onchange = () => { const n = c.dataset.p; const x = E[i]; if (c.checked) { if (x.p.indexOf(n) < 0) x.p.push(n); } else x.p = x.p.filter(y => y !== n); S.distSujo = true; renderDistrib(); });
+  const mudou = () => { S.distSujo = true; renderDistrib(); };
+  box.querySelector('#distSac').onchange = ev => { E.sacPrimeiro = ev.target.checked; mudou(); };
+  box.querySelectorAll('.dist-card').forEach(card => {
+    const x = E.serv[+card.dataset.s];
+    card.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const i = +b.dataset.i, j = i + +b.dataset.mv; const t = x.f[i]; x.f[i] = x.f[j]; x.f[j] = t; mudou(); });
+    card.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { x.f.splice(+b.dataset.rm, 1); mudou(); });
+    const sel = card.querySelector('[data-add]'); if (sel) sel.onchange = () => { if (sel.value) { x.f.push(sel.value); mudou(); } };
   });
   box.querySelector('#distDesf').onclick = () => { S.distEdit = null; renderDistrib(); };
   box.querySelector('#distSalvar').onclick = async () => {
     try {
-      const r = await chamar('salvarDistribuicao', { lista: E });
-      S.distrib = r.lista; S.distEdit = null; renderDistrib();
+      const r = await chamar('salvarDistribuicao', { sacPrimeiro: E.sacPrimeiro, serv: E.serv });
+      S.distrib = r.distribuicao; S.distEdit = null; renderDistrib();
       toast('Distribuição salva. Os servidores já recebem os processos pela nova regra.', 'ok', 5000);
     } catch (e) { toast(e.message, 'erro'); }
   };
 }
+const fmtHM = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const fmtDurA = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); };
+async function renderAtuacao(dia) {
+  const box = $('#atuBox'); if (!box) return;
+  dia = dia || S.atuDia || isoDeChave(periodo('hoje')[0]);
+  S.atuDia = dia;
+  let d;
+  try { d = await chamar('atuacaoDia', { dia: dia }); } catch (e) { box.innerHTML = '<p class="obs">' + esc(e.message) + '</p>'; return; }
+  if (!$('#atuBox')) return;
+  const hojeIso = isoDeChave(periodo('hoje')[0]), ehHoje = dia === hojeIso;
+  const fim = ehHoje ? d.agora : new Date(dia + 'T23:59:59-03:00').getTime();
+  const [hi, hf] = [7, 20];
+  const t0 = new Date(dia + 'T' + String(hi).padStart(2, '0') + ':00:00-03:00').getTime(), t1 = new Date(dia + 'T' + hf + ':00:00-03:00').getTime();
+  const pct = ms => Math.max(0, Math.min(100, (ms - t0) / (t1 - t0) * 100));
+  const chaveDia = dia.split('-').reverse().join('/');
+  const prodDe = nome => { const k = chaveBR(chaveDia); return Object.values(contar(k, k, nome)).reduce((a, b) => a + b, 0); };
+  const pessoas = d.pessoas.filter(p => p.ativo).map(p => {
+    const seg = []; let ini = null, ultimo = null;
+    p.eventos.forEach(([t, em]) => { if (t === 'INICIO') { if (ini == null) ini = em; } else if (ini != null) { seg.push([ini, em, t]); ini = null; } ultimo = [t, em]; });
+    const atuando = ini != null && ehHoje;
+    if (ini != null) seg.push([ini, fim, atuando ? 'AGORA' : 'FIM']);
+    const total = seg.reduce((a, s) => a + (s[1] - s[0]), 0);
+    const st = atuando ? ['Atuando', 'ok'] : p.eventos.length ? ['Pausado', 'pausa'] : ['Não iniciou', 'nao'];
+    return { p, seg, total, st, ultimo, prim: p.eventos.length ? p.eventos[0][1] : null, prod: prodDe(p.nome) };
+  }).sort((a, b) => ({ ok: 0, pausa: 1, nao: 2 })[a.st[1]] - ({ ok: 0, pausa: 1, nao: 2 })[b.st[1]] || a.p.nome.localeCompare(b.p.nome));
+  const n = k => pessoas.filter(x => x.st[1] === k).length;
+  const horas = []; for (let h = hi; h <= hf; h++) horas.push(h);
+  let h = '<div class="atu-topo"><div class="atu-kpis"><div class="k ok"><b>' + n('ok') + '</b><span>atuando agora</span></div><div class="k pausa"><b>' + n('pausa') + '</b><span>em pausa</span></div><div class="k nao"><b>' + n('nao') + '</b><span>não iniciaram</span></div></div>' +
+    '<div class="lin" style="margin:0"><input type="date" id="atuDia" max="' + hojeIso + '" value="' + dia + '"><button class="btn btn-sm" id="atuAtual">↻ Atualizar</button>' + (ehHoje ? '<span class="obs" style="margin:0">atualiza sozinho a cada 30 s</span>' : '') + '</div></div>' +
+    '<div class="atu-eixo"><span></span><div class="atu-horas">' + horas.map(x => '<i style="left:' + pct(new Date(dia + 'T' + String(x).padStart(2, '0') + ':00:00-03:00').getTime()) + '%">' + x + 'h</i>').join('') + (ehHoje ? '<em class="atu-agora" style="left:' + pct(d.agora) + '%"></em>' : '') + '</div><span></span></div>' +
+    pessoas.map(x => '<div class="atu-l st-' + x.st[1] + '"><div class="atu-nome"><b>' + esc(x.p.nome) + '</b><span class="atu-st">' + x.st[0] + (x.st[1] === 'ok' && x.seg.length ? ' desde ' + fmtHM(x.seg[x.seg.length - 1][0]) : x.st[1] === 'pausa' && x.ultimo ? (x.ultimo[0] === 'SAIU' ? ' · saiu do sistema às ' : ' desde ') + fmtHM(x.ultimo[1]) : '') + '</span></div>' +
+      '<div class="atu-bar">' + horas.map(hh => '<i style="left:' + pct(new Date(dia + 'T' + String(hh).padStart(2, '0') + ':00:00-03:00').getTime()) + '%"></i>').join('') + x.seg.map(s => '<b class="' + (s[2] === 'AGORA' ? 'vivo' : '') + '" style="left:' + pct(s[0]) + '%;width:' + Math.max(.6, pct(s[1]) - pct(s[0])) + '%" title="' + fmtHM(s[0]) + ' – ' + (s[2] === 'AGORA' ? 'agora' : fmtHM(s[1]) + (s[2] === 'SAIU' ? ' (saiu do sistema)' : '')) + '"></b>').join('') + (ehHoje ? '<em class="atu-agora" style="left:' + pct(d.agora) + '%"></em>' : '') + '</div>' +
+      '<div class="atu-num"><span title="Tempo em atuação no dia"><b>' + (x.total ? fmtDurA(x.total) : '—') + '</b>atuando</span><span title="Produção no dia"><b>' + x.prod + '</b>produção</span></div>' +
+      (x.p.eventos.length ? '<div class="atu-ev">' + x.p.eventos.map(([t, em]) => '<span class="ev-' + t.toLowerCase() + '">' + (t === 'INICIO' ? '▶ Iniciou' : t === 'PAUSA' ? '❚❚ Pausou' : '⏏ Saiu') + ' ' + fmtHM(em) + '</span>').join('') + '</div>' : '<div class="atu-ev"><span class="ev-nao">Não clicou em Iniciar neste dia</span></div>') + '</div>').join('') +
+    (pessoas.length ? '' : '<p class="obs">Nenhum servidor cadastrado.</p>');
+  box.innerHTML = h;
+  box.querySelector('#atuDia').onchange = ev => { if (ev.target.value) renderAtuacao(ev.target.value); };
+  box.querySelector('#atuAtual').onclick = () => renderAtuacao();
+  clearTimeout(S.atuTimer);
+  if (ehHoje) S.atuTimer = setTimeout(() => { if ($('#atuBox')) renderAtuacao(); }, 30000);
+}
 function renderConfig() {
   const A = S.admin;
   let h = '<div class="pagina"><div class="topo-pag"><button class="btn" data-acao="voltar">‹ Voltar à planilha</button><h2>Configurações</h2>' +
-    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="distrib" class="' + (S.cfgAba === 'distrib' ? 'on' : '') + '">Distribuição</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button><button data-cfg="parados" class="' + (S.cfgAba === 'parados' ? 'on' : '') + '">Parados' + (S.paradosN ? ' <span class="tag tag-nc">' + S.paradosN + '</span>' : '') + '</button></div></div>';
+    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="distrib" class="' + (S.cfgAba === 'distrib' ? 'on' : '') + '">Distribuição</button><button data-cfg="atuacao" class="' + (S.cfgAba === 'atuacao' ? 'on' : '') + '">Atuação do dia</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button><button data-cfg="parados" class="' + (S.cfgAba === 'parados' ? 'on' : '') + '">Parados' + (S.paradosN ? ' <span class="tag tag-nc">' + S.paradosN + '</span>' : '') + '</button></div></div>';
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
@@ -2948,7 +3097,9 @@ function renderConfig() {
       '<div class="chips">' + A.servidoras.map((n, i) => '<span class="chip">' + esc(n) + '<button data-acao="remServ" data-i="' + i + '" title="Remover">×</button></span>').join('') + '</div>' +
       '<div class="lin"><input type="text" id="novoServ" placeholder="Novo nome" style="width:200px"><button class="btn" data-acao="addServ">Adicionar nome</button></div></div></div>';
   } else if (S.cfgAba === 'distrib') {
-    h += '<div class="sec"><h3>Distribuição automática dos processos</h3><div class="cnt" id="distBox"></div></div>';
+    h += '<div class="sec"><h3>Prioridade dos assuntos e quem realiza</h3><div class="cnt" id="distBox"></div></div>';
+  } else if (S.cfgAba === 'atuacao') {
+    h += '<div class="sec"><h3>Atuação dos servidores no dia</h3><div class="cnt" id="atuBox"><p class="obs">Carregando…</p></div></div>';
   } else if (S.cfgAba === 'parados') {
     h += '<div class="sec"><h3>Processos parados sem tratativa</h3><div class="cnt" id="parBox"><p class="obs">Carregando…</p></div></div>';
   } else if (S.cfgAba === 'excluidos') {
@@ -2963,6 +3114,7 @@ function renderConfig() {
   $('#vCfg').innerHTML = h;
   if (S.cfgAba === 'producao') renderProducao();
   if (S.cfgAba === 'distrib') { S.distEdit = null; renderDistrib(); }
+  if (S.cfgAba === 'atuacao') renderAtuacao();
   if (S.cfgAba === 'excluidos') renderExcluidos();
   if (S.cfgAba === 'parados') carregarParados(true);
 }
@@ -3174,7 +3326,7 @@ function tempoAtuacaoHTML() {
   h += linhas.map(l => {
     const t = l.ts, n = t.length;
     const dur = n ? t[n - 1] - t[0] : null;
-    return '<tr><td>' + esc(l.n) + '</td><td>' + (n ? hm(t[0]) : '—') + '</td><td>' + (n ? hm(t[n - 1]) : '—') + '</td><td><b>' + (n ? fmtDur(dur) : '—') + '</b></td><td>' + n + '</td><td>' + (n > 1 ? fmtDur(Math.round(dur / (n - 1))) : '—') + '</td>' +
+    return '<tr><td>' + esc(l.n) + '</td><td>' + (n ? hm(t[0]) : '—') + '</td><td>' + (n ? hm(t[n - 1]) : '—') + '</td><td><b>' + (n ? fmtDurA(dur) : '—') + '</b></td><td>' + n + '</td><td>' + (n > 1 ? fmtDurA(Math.round(dur / (n - 1))) : '—') + '</td>' +
       horas.map(x => { const v = l.ph[x] || 0; return '<td class="hh" title="' + x + 'h: ' + v + ' tratativa(s)">' + (v ? '<i style="opacity:' + (0.25 + 0.75 * v / maxH).toFixed(2) + '">' + v + '</i>' : '') + '</td>'; }).join('') + '</tr>';
   }).join('');
   h += '</tbody></table><p class="obs" style="margin-top:6px">Baseado na coluna TRATADO EM do dia escolhido. Tempo de atuação: intervalo entre a primeira e a última tratativa do dia. Cada célula de hora mostra quantas tratativas o servidor registrou naquela hora.</p>';
@@ -3324,7 +3476,7 @@ window.__sessaoEncerrada = function () {
 window.__configMudou = function (c) {
   if (!S.user) return;
   if (c.minParado) S.minParado = c.minParado;
-  if (c.distribuicao) { S.distrib = c.distribuicao; if (S.view === 'grid') montarBotaoAtuar(); if ($('#distBox') && !S.distEdit) renderDistrib(); }
+  if (c.distribuicao) { S.distrib = c.distribuicao; if (!gestor()) montarBotaoAtuar(); if ($('#distBox') && !S.distSujo) { S.distEdit = null; renderDistrib(); } }
   if (c.nomeExtra !== undefined && c.nomeExtra !== S.nomeExtra) { S.nomeExtra = c.nomeExtra; montarAbas(); }
   S.servidoras = c.servidoras; S.contam = c.contam; if (S.user && !isAdmin() && !isApoio() && S.servidoras.indexOf(S.user.nome) < 0) S.servidoras.push(S.user.nome); S.limite = c.limite || 20;
   if (S.view === 'grid') renderProd(); else if ($('#prodBox')) renderProducao();
@@ -3391,7 +3543,7 @@ const REGRAS_PADRAO = [
   ['PREVENTIVO', 'Preventivo', '']
 ];
 const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
-  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR', 'ATRIB_EM', 'APOIO'];
+  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR', 'ATRIB_EM', 'APOIO', 'DIST', 'PULOS'];
 const EDITAVEIS = ['NSAC', 'CPF', 'RENACH', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
 const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA', 'LOTE_RESP'];
 const TIPOS_APOIO = [
@@ -3555,7 +3707,15 @@ function criarBackend(fb, op) {
     return l;
   };
   const minParado = () => { const n = parseInt(config.minParado, 10); return n >= 5 ? n : 30; };
-  const distribuicao = () => (Array.isArray(config.distribuicao) ? config.distribuicao : Object.values(config.distribuicao || {})).filter(x => x && x.f).map(x => ({ f: String(x.f), p: (Array.isArray(x.p) ? x.p : Object.values(x.p || {})).map(String) }));
+  const lista_ = v => (Array.isArray(v) ? v : Object.values(v || {}));
+  const distribuicao = () => {
+    const d2 = config.distrib2;
+    if (d2 && typeof d2 === 'object') return { sacPrimeiro: d2.sacPrimeiro !== false, serv: lista_(d2.serv).filter(x => x && x.n).map(x => ({ n: String(x.n), f: lista_(x.f).map(String) })) };
+    const antiga = lista_(config.distribuicao).filter(x => x && x.f).map(x => ({ f: String(x.f), p: lista_(x.p).map(String) }));
+    const porNome = {};
+    antiga.forEach(x => x.p.forEach(n => { (porNome[n] = porNome[n] || []).push(x.f); }));
+    return { sacPrimeiro: true, serv: Object.keys(porNome).map(n => ({ n: n, f: porNome[n] })) };
+  };
   const limite = () => { const n = parseInt(config.limiteAtrib, 10); return n > 0 ? n : 20; };
   const abertosDe = nome => Object.keys(cache).filter(id => { const r = cache[id]; return r.SERVIDOR === nome && !r.TRATATIVA && !r.EXCL && !r.ARQ && r.ABA !== LIXEIRA; }).length;
   const contam = () => (Array.isArray(config.contam) ? config.contam.slice() : TRAT_GERAL.concat(TRAT_PREV, TRAT_LEGADO));
@@ -3645,6 +3805,7 @@ function criarBackend(fb, op) {
     if (campo === 'ASSUNTO') return 'Somente o administrador altera o assunto.';
     if (r.SERVIDOR && r.SERVIDOR !== eu.nome) return 'Este atendimento está com ' + r.SERVIDOR + '. Somente o administrador pode alterá-lo.';
     if (campo === 'SERVIDOR' && valor && valor !== eu.nome) return 'Você só pode atribuir atendimentos a você mesma.';
+    if (campo !== 'TRATATIVA' && campo !== 'RETORNO' && campo !== 'SERVIDOR') return 'Você tem acesso apenas às colunas SERVIDOR e TRATATIVA.';
     if (campo === 'LOTE_RESP') return 'RESPONDIDO EM LOTE é exclusivo do administrador.';
     if ((campo === 'NSAC' || campo === 'CPF' || campo === 'RENACH') && r.ORIGEM !== 'MANUAL' && !(isApoio() && r.APOIO === eu.nome)) return 'Nº do SAC, CPF e RENACH importados só podem ser corrigidos pelo administrador.';
     return '';
@@ -3685,6 +3846,7 @@ function criarBackend(fb, op) {
   }
 
   const hojeISO = () => agora().slice(0, 10);
+  let atuacaoSaida = null;
   async function registrarHora(id, tratativa, soHistorico) {
     const v = { QUANDO: fb.serverTimestamp(), USUARIO: eu.nome, TRATATIVA: String(tratativa || '') };
     try {
@@ -4346,10 +4508,83 @@ function criarBackend(fb, op) {
       const validas = ABAS.map(a => a.id).filter(id => id !== 'PREV').concat(ASSUNTOS.map(a => 'PREV:' + a));
       const nomes = servidorasTodas();
       const vistos = {};
-      const lista = (d.lista || []).filter(x => x && validas.indexOf(String(x.f)) >= 0 && !vistos[x.f] && (vistos[x.f] = 1)).map(x => ({ f: String(x.f), p: (x.p || []).map(String).filter((n, i, a) => nomes.indexOf(n) >= 0 && a.indexOf(n) === i) }));
-      try { await fb.set(R('config/distribuicao'), lista.length ? lista : null); } catch (e) { throw erroFirebase(e); }
-      config.distribuicao = lista;
-      return { lista: distribuicao() };
+      const serv = (d.serv || []).filter(x => x && nomes.indexOf(String(x.n)) >= 0 && !vistos[x.n] && (vistos[x.n] = 1))
+        .map(x => ({ n: String(x.n), f: (x.f || []).map(String).filter((f, i, a) => validas.indexOf(f) >= 0 && a.indexOf(f) === i) }));
+      const v = { sacPrimeiro: d.sacPrimeiro !== false, serv: serv };
+      try { await fb.update(R('config'), { distrib2: v, distribuicao: null }); } catch (e) { throw erroFirebase(e); }
+      config.distrib2 = v; delete config.distribuicao;
+      return { distribuicao: distribuicao() };
+    },
+
+    async pegar(d) {
+      exigirLogin();
+      if (eu.perfil !== 'SERVIDORA') throw new Error('Somente servidores recebem processos pela distribuição.');
+      let ok = false;
+      try {
+        for (let vez = 0; vez < 2; vez++) {
+        if (vez) { try { await fb.get(R('registros/' + d.id)); } catch (e) {} }
+        const tx = await fb.runTransaction(R('registros/' + d.id), cur => {
+          if (cur === null) return null;
+          const pulos = String(cur.PULOS || '').split('|');
+          if (cur.SERVIDOR === eu.nome && !cur.TRATATIVA) { ok = true; return undefined; }
+          if (cur.SERVIDOR || cur.TRATATIVA || cur.EXCL || cur.ARQ || cur.ABA === LIXEIRA || pulos.indexOf(eu.nome) >= 0) { ok = false; return undefined; }
+          ok = true;
+          return Object.assign({}, cur, { SERVIDOR: eu.nome, DIST: eu.nome, ATRIB_EM: agora(), ATUALIZADO_EM: hojeISO(), ATUALIZADO_POR: eu.nome });
+        });
+        const v = tx.snapshot.val();
+        if (v) cache[d.id] = v;
+        if ((ok && v && v.SERVIDOR === eu.nome) || vez) return { pegou: ok && !!v && v.SERVIDOR === eu.nome, registro: v ? arr(d.id, v) : null };
+        }
+      } catch (e) { throw erroFirebase(e); }
+    },
+
+    async liberar(d) {
+      exigirLogin();
+      const ids = (d.ids || []).slice(0, 500), regs = [];
+      for (const id of ids) {
+        try {
+          const tx = await fb.runTransaction(R('registros/' + id), cur => {
+            if (cur === null) return null;
+            if (cur.SERVIDOR !== eu.nome || cur.TRATATIVA) return undefined;
+            const novo = Object.assign({}, cur, { SERVIDOR: '', DIST: '', ATRIB_EM: '', ATUALIZADO_EM: hojeISO(), ATUALIZADO_POR: eu.nome });
+            if (d.pular) { const p = String(cur.PULOS || '').split('|').filter(Boolean); if (p.indexOf(eu.nome) < 0) p.push(eu.nome); novo.PULOS = p.join('|').slice(0, 2000); }
+            return novo;
+          });
+          const v = tx.snapshot.val();
+          if (v) { cache[id] = v; regs.push(arr(id, v)); }
+        } catch (e) {}
+      }
+      return { registros: regs };
+    },
+
+    async registrarAtuacao(d) {
+      exigirLogin();
+      const tipo = d.tipo === 'INICIO' ? 'INICIO' : 'PAUSA';
+      const dia = hojeISO();
+      const base = 'atuacao/' + dia + '/' + eu.uid;
+      try {
+        if (atuacaoSaida) { try { await atuacaoSaida.cancel(); } catch (e) {} atuacaoSaida = null; }
+        await fb.set(fb.push(R(base)), { tipo: tipo, em: fb.serverTimestamp(), nome: eu.nome });
+        if (tipo === 'INICIO' && fb.onDisconnect) {
+          const k = fb.push(R(base));
+          atuacaoSaida = fb.onDisconnect(k);
+          await atuacaoSaida.set({ tipo: 'SAIU', em: fb.serverTimestamp(), nome: eu.nome });
+        }
+      } catch (e) { throw erroFirebase(e); }
+      return { tipo: tipo };
+    },
+
+    async atuacaoDia(d) {
+      exigirLogin(true);
+      const dia = /^\d{4}-\d{2}-\d{2}$/.test(String(d.dia || '')) ? d.dia : hojeISO();
+      let v = {};
+      try { v = (await fb.get(R('atuacao/' + dia))).val() || {}; } catch (e) { throw erroFirebase(e); }
+      const pessoas = Object.keys(usuarios).filter(uid => usuarios[uid] && usuarios[uid].perfil === 'SERVIDORA').map(uid => {
+        const u = usuarios[uid];
+        const ev = Object.values(v[uid] || {}).filter(x => x && x.em).sort((a, b) => a.em - b.em).map(x => [x.tipo, x.em]);
+        return { uid: uid, nome: u.nome, usuario: u.usuario, ativo: u.ativo !== false, eventos: ev };
+      });
+      return { dia: dia, agora: Date.now(), pessoas: pessoas };
     },
 
     async salvarMinParado(d) {
