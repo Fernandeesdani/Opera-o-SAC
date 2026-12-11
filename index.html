@@ -2451,7 +2451,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.0</span>';
+  h += '<span class="ver">versão 7.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3036,7 +3036,6 @@ function atuarCard(r) {
   const cel = (rot, v, extra) => '<div class="ac-cel' + (extra ? ' ' + extra : '') + '"><span>' + rot + '</span>' + (v ? '<b>' + cpHTML(v) + '</b>' : '<b class="sem">—</b>') + '</div>';
   const pego = r.ATRIB_EM ? String(r.ATRIB_EM).slice(11, 16) : '';
   const lin = (k, v) => v ? '<div><span>' + k + '</span><b>' + esc(v) + '</b></div>' : '';
-  const outros = (S.servidoras || []).filter(n => n !== S.user.nome);
   a.innerHTML = '<div class="at-card">' +
     '<div class="ac-topo"><span class="ac-fila">' + esc(filaNome(filaDe(r))) + '</span>' + (r.DATA ? '<span class="ac-dias">desde ' + esc(r.DATA) + '</span>' : '') + '<span class="ac-pego">' + (pego ? 'Pego às ' + pego : '') + '</span></div>' +
     '<div class="ac-oque"><b>' + acao[0].charAt(0) + acao[0].slice(1).toLowerCase() + ':</b> ' + texto + ' Se não for possível, escolha <b>RETORNO</b> e informe o motivo.</div>' +
@@ -3047,7 +3046,7 @@ function atuarCard(r) {
     '<div class="at-trat"><div class="at-tt">Registrar tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
     ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
     '<div class="at-ret" id="atRet" hidden><label for="atRetTxt">Descrição do retorno</label><textarea id="atRetTxt" rows="2" placeholder="Ex.: Aguardando emissão CNH digital"></textarea><div class="lin"><button class="btn btn-sm" id="atRetC">Cancelar</button><button class="btn-pri btn-sm" id="atRetS">Salvar retorno e ir para o próximo</button></div></div>' +
-    '<div class="at-rod"><div class="ac-transf" id="atTransf" hidden><select id="atPara"><option value="">Escolha o servidor…</option>' + outros.map(n => '<option>' + esc(n) + '</option>').join('') + '</select><button class="btn btn-sm" id="atTrC">Cancelar</button><button class="btn-pri btn-sm" id="atTrS">Atribuir</button></div><button class="at-pular" id="atPular" title="Passa este processo para o nome de outro servidor">⇄ Atribuir a outro servidor</button></div></div>' +
+    '</div>' +
     '</div>';
   const card = a.querySelector('.at-card');
   card.querySelectorAll('[data-trat]').forEach(b => b.onclick = () => atuarEscolher(r, b.dataset.trat));
@@ -3055,10 +3054,6 @@ function atuarCard(r) {
   card.querySelector('#atRetC').onclick = () => { rt.hidden = true; };
   card.querySelector('#atRetS').onclick = () => atuarGravar(r, 'RETORNO', card.querySelector('#atRetTxt').value.trim());
   card.querySelector('#atRetTxt').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); card.querySelector('#atRetS').click(); } });
-  const tf = card.querySelector('#atTransf'), bp = card.querySelector('#atPular');
-  bp.onclick = () => { tf.hidden = false; bp.hidden = true; card.querySelector('#atPara').focus(); };
-  card.querySelector('#atTrC').onclick = () => { tf.hidden = true; bp.hidden = false; };
-  card.querySelector('#atTrS').onclick = () => { const n = card.querySelector('#atPara').value; if (!n) { toast('Escolha o servidor que vai receber o processo.', 'aviso'); return; } atuarTransferir(r, n); };
   card.querySelectorAll('.ac-cel .cp-v').forEach(v => v.addEventListener('click', () => selecionarTexto(v)));
   const ob = card.querySelector('#atObs'); if (ob) ob.addEventListener('keydown', ev => ev.stopPropagation());
 }
