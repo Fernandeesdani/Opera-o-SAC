@@ -785,6 +785,14 @@ body{background:#F4F6FA}
 .adm-kpi .k-atu:hover>div{filter:brightness(.97)}
 .ptab td.pnome{cursor:pointer}
 #vCfg tr[data-u]{cursor:pointer}
+#vCfg tr.up-ADMIN td{background:#E3EEFB}
+#vCfg tr.up-APOIO td{background:#EEF5FD}
+#vCfg tr.up-SERVIDORA td{background:#F8FBFF}
+#vCfg tr.ugrp td{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;padding:7px 10px;color:#fff;cursor:default}
+#vCfg tr.ugrp td span{background:rgba(255,255,255,.22);border-radius:9px;padding:0 8px;margin-left:6px;font-weight:700}
+#vCfg tr.ug-ADMIN td{background:#1F4E86}
+#vCfg tr.ug-APOIO td{background:#3E73B3}
+#vCfg tr.ug-SERVIDORA td{background:#6C9AD3}
 #vCfg tr[data-u]:hover td{background:#F4F8FD}
 #vCfg tr.udest td{background:#FFF4CC !important}
 #vCfg tr.udest td:first-child{box-shadow:inset 4px 0 0 #F2A516}
@@ -2655,7 +2663,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.8</span>';
+  h += '<span class="ver">versão 8.9</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3415,10 +3423,10 @@ function renderConfig() {
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
-      A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"' + (S.usrDest === u[0] ? ' class="udest"' : '') + '><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos desse servidor ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
+      (() => { const ordP = { ADMIN: 0, APOIO: 1, SERVIDORA: 2 }, rot = { ADMIN: 'Administradores', APOIO: 'Apoio', SERVIDORA: 'Servidores' }; const l = A.usuarios.slice().sort((x, y) => (ordP[x[2]] ?? 3) - (ordP[y[2]] ?? 3) || String(x[1]).localeCompare(String(y[1]))); let ant = null; return l.map(u => { let g = ''; if (u[2] !== ant) { ant = u[2]; g = '<tr class="ugrp ug-' + esc(u[2]) + '"><td colspan="6">' + (rot[u[2]] || u[2]) + ' <span>' + l.filter(x => x[2] === u[2]).length + '</span></td></tr>'; } return g + '<tr data-u="' + esc(u[0]) + '" class="up-' + esc(u[2]) + (S.usrDest === u[0] ? ' udest' : '') + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos desse servidor ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
         '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidor</option><option value="APOIO"' + (u[2] === 'APOIO' ? ' selected' : '') + '>Apoio</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
         '<td><select data-k="ativo"><option value="SIM"' + (u[3] === 'SIM' ? ' selected' : '') + '>Sim</option><option value="NAO"' + (u[3] !== 'SIM' ? ' selected' : '') + '>Não</option></select></td>' +
-        '<td>' + esc(String(u[5] || '—').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td class="acoes"><button class="btn btn-sm" data-acao="salvarU">Salvar</button> <button class="btn btn-sm" data-acao="resetU">Redefinir senha</button>' + (u[0] === S.user.usuario ? '' : ' <button class="btn btn-sm btn-perigo" data-acao="excluirU" title="Excluir este perfil de vez">Excluir</button>') + '</td></tr>').join('') +
+        '<td>' + esc(String(u[5] || '—').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td class="acoes"><button class="btn btn-sm" data-acao="salvarU">Salvar</button> <button class="btn btn-sm" data-acao="resetU">Redefinir senha</button>' + (u[0] === S.user.usuario ? '' : ' <button class="btn btn-sm btn-perigo" data-acao="excluirU" title="Excluir este perfil de vez">Excluir</button>') + '</td></tr>'; }).join(''); })() +
       '</table><div class="lin"><b style="color:#14365C">Novo usuário:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:160px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:170px">' +
       '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:150px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidor</option><option value="APOIO">Apoio</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" data-acao="novoU">Adicionar</button></div></div></div>';
     h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login do servidor deve ser igual ao nome desta lista.</p>' +
