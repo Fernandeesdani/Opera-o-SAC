@@ -1425,6 +1425,7 @@ function refiltrar() {
   const so = S.ordenacao[chaveVista()];
   if (so) rows.sort((a, b) => cmpCampo(a, b, so.col) * so.dir);
   else if (S.aba === 'PARADOS') rows.sort((a, b) => ((S.paradosMin || {})[b.ID] || 0) - ((S.paradosMin || {})[a.ID] || 0));
+  else if (S.aba === 'PREV' && isAdmin()) rows.sort((a, b) => ((a.TRATATIVA ? 0 : 1) - (b.TRATATIVA ? 0 : 1)) || chaveOrdem(a).localeCompare(chaveOrdem(b)) || String(a.ID).localeCompare(String(b.ID)));
   else if (S.aba === 'MEUS') rows.sort((a, b) => ((!!a.TRATATIVA) - (!!b.TRATATIVA)) || chaveOrdem(a).localeCompare(chaveOrdem(b)) || String(a.ID).localeCompare(String(b.ID)));
   else rows.sort((a, b) => chaveOrdem(a).localeCompare(chaveOrdem(b)) || String(a.ID).localeCompare(String(b.ID)));
   S.ordem = rows;
@@ -2654,7 +2655,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.7</span>';
+  h += '<span class="ver">versão 8.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
