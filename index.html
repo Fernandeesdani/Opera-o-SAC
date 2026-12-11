@@ -780,6 +780,15 @@ body{background:#F4F6FA}
 .adm-kpi .ka-pa{background:#FFF5E1;border-color:#F0CF8A;color:#8A5A00}
 .adm-kpi .ka-no{background:#FDECEC;border-color:#EBA9A9;color:#A11D1D}
 .adm-kpi .k-atu:hover>div{filter:brightness(.97)}
+.ar-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ar-g{border:1px solid;border-radius:10px;padding:10px 12px;min-height:80px}
+.ar-g h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between}
+.ar-g div{display:flex;flex-direction:column;padding:4px 0;border-top:1px dashed rgba(0,0,0,.1)}
+.ar-g div span{font-weight:600;color:var(--txt);font-size:13px}
+.ar-g div small{color:var(--sub);font-size:11.5px}
+.ar-g.ka-ok{background:#F1FAF4;border-color:#9FD3B3;color:#14642F}
+.ar-g.ka-pa{background:#FFF9EC;border-color:#F0CF8A;color:#8A5A00}
+.ar-g.ka-no{background:#FFF5F5;border-color:#EBA9A9;color:#A11D1D}
 #barraAbas .tit-abas{color:var(--marinho);font-weight:700}
 #abas .aba.aba-t{background:#fff;border:1px solid #DCE4EE;border-bottom:1px solid #DCE4EE;border-radius:10px;height:68px;box-shadow:0 1px 3px rgba(20,54,92,.06);position:relative;overflow:hidden}
 #abas .aba.aba-t::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
@@ -1455,7 +1464,20 @@ function renderAdmKpi() {
     '<div class="k-esp"></div>' +
     '<div class="k-click k-atu" id="kAtu" title="Abrir Atuação do dia">' + (at == null ? '<span>Carregando atuação…</span>' : '<div class="ka-ok"><b>' + at[0] + '</b>atuando agora</div><div class="ka-pa"><b>' + at[1] + '</b>em pausa</div><div class="ka-no"><b>' + at[2] + '</b>não iniciaram</div>') + '</div>';
   box.hidden = false;
-  box.querySelector('#kAtu').onclick = () => { S.cfgAba = 'atuacao'; abrirConfig(); };
+  box.querySelector('#kAtu').onclick = () => mostrarAtuacaoResumo();
+}
+function mostrarAtuacaoResumo() {
+  const ps = S.atuPessoas || [];
+  const hm = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const g = { ok: [], pa: [], no: [] };
+  ps.forEach(p => {
+    const e = p.eventos, u = e[e.length - 1];
+    if (!e.length) g.no.push([p.nome, '']);
+    else if (u[0] === 'INICIO') g.ok.push([p.nome, 'desde ' + hm(u[1])]);
+    else g.pa.push([p.nome, (u[0] === 'SAIU' ? 'saiu do sistema às ' : 'pausou às ') + hm(u[1])]);
+  });
+  const bloco = (cls, tit, l) => '<div class="ar-g ' + cls + '"><h4>' + tit + ' <b>' + l.length + '</b></h4>' + (l.length ? l.sort((a, b) => a[0].localeCompare(b[0])).map(x => '<div><span>' + esc(x[0]) + '</span><small>' + esc(x[1]) + '</small></div>').join('') : '<p class="obs" style="margin:4px 0">ninguém</p>') + '</div>';
+  modal('Atuação agora', '<div class="ar-grade">' + bloco('ka-ok', 'Atuando agora', g.ok) + bloco('ka-pa', 'Em pausa', g.pa) + bloco('ka-no', 'Não iniciaram hoje', g.no) + '</div>', [{ t: 'Atualizar', f: async () => { await atualizarAtuandoAgora(); setTimeout(mostrarAtuacaoResumo, 0); } }, { t: 'Fechar', pri: true }], 720);
 }
 async function atualizarAtuandoAgora() {
   if (!S.user || !isAdmin()) return;
@@ -1465,6 +1487,7 @@ async function atualizarAtuandoAgora() {
     const ag = ps.filter(p => { const e = p.eventos; return e.length && e[e.length - 1][0] === 'INICIO'; }).length;
     const nao = ps.filter(p => !p.eventos.length).length;
     S.atuandoAgora = [ag, ps.length - ag - nao, nao];
+    S.atuPessoas = ps;
   } catch (e) { }
   renderAdmKpi();
   clearTimeout(S.atuAgT); S.atuAgT = setTimeout(atualizarAtuandoAgora, 60000);
@@ -2594,7 +2617,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.3</span>';
+  h += '<span class="ver">versão 8.4</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3015,6 +3038,7 @@ $('#bExportar').onclick = async () => {
 
 async function abrirConfig() {
   if (!isAdmin()) return;
+  if (S.cfgAba === 'atuacao') S.cfgAba = 'usuarios';
   fecharFlutuantes();
   S.view = 'cfg';
   $('#vGrid').hidden = true; $('#vFila').hidden = true; $('#vCfg').hidden = false; $('#views').classList.add('livre');
@@ -3349,7 +3373,7 @@ async function renderAtuacao(dia) {
 function renderConfig() {
   const A = S.admin;
   let h = '<div class="pagina"><div class="topo-pag"><button class="btn" data-acao="voltar">‹ Voltar à planilha</button><h2>Configurações</h2>' +
-    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="distrib" class="' + (S.cfgAba === 'distrib' ? 'on' : '') + '">Distribuição</button><button data-cfg="atuacao" class="' + (S.cfgAba === 'atuacao' ? 'on' : '') + '">Atuação do dia</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button><button data-cfg="parados" class="' + (S.cfgAba === 'parados' ? 'on' : '') + '">Parados' + (S.paradosN ? ' <span class="tag tag-nc">' + S.paradosN + '</span>' : '') + '</button></div></div>';
+    '<div class="seg" style="margin-left:12px"><button data-cfg="usuarios" class="' + (S.cfgAba === 'usuarios' ? 'on' : '') + '">Usuários e permissões</button><button data-cfg="distrib" class="' + (S.cfgAba === 'distrib' ? 'on' : '') + '">Distribuição</button><button data-cfg="producao" class="' + (S.cfgAba === 'producao' ? 'on' : '') + '">Produção geral</button><button data-cfg="excluidos" class="' + (S.cfgAba === 'excluidos' ? 'on' : '') + '">Excluídos</button><button data-cfg="parados" class="' + (S.cfgAba === 'parados' ? 'on' : '') + '">Parados' + (S.paradosN ? ' <span class="tag tag-nc">' + S.paradosN + '</span>' : '') + '</button></div></div>';
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
