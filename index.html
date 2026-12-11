@@ -695,6 +695,11 @@ body{background:#F4F6FA}
 .ac-fila{background:var(--claro);color:var(--medio);font-weight:700;border-radius:16px;padding:4px 13px;font-size:12.5px}
 .ac-dias{background:#EEF2F7;color:var(--sub);border-radius:16px;padding:3px 11px;font-size:12px}
 .ac-pego{margin-left:auto;font-size:12px;color:var(--sub)}
+.ac-acao{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--marinho);color:#fff;border-radius:10px;padding:16px 18px;font-size:30px;font-weight:800;letter-spacing:2px;margin-bottom:16px;box-shadow:0 3px 10px rgba(20,54,92,.22)}
+.ac-acao .ac-ic{font-size:28px;letter-spacing:0}
+.ac-acao.ac-emi{background:linear-gradient(90deg,#14365C,#1F5FBF)}
+.ac-acao.ac-desb{background:linear-gradient(90deg,#14365C,#2C5E9E)}
+.ac-acao.ac-atu{background:linear-gradient(90deg,#14365C,#2B6FD6)}
 .ac-oque{background:var(--claro);border-radius:8px;padding:11px 14px;font-size:14px;color:var(--txt);margin-bottom:14px}
 .ac-oque b{color:var(--marinho)}
 .ac-tit{font-size:20px;font-weight:800;color:var(--txt);margin-bottom:10px}
@@ -2567,7 +2572,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.8</span>';
+  h += '<span class="ver">versão 7.9</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3155,7 +3160,7 @@ function atuarCard(r) {
   const lin = (k, v) => v ? '<div><span>' + k + '</span><b>' + esc(v) + '</b></div>' : '';
   a.innerHTML = '<div class="at-card">' +
     '<div class="ac-topo"><span class="ac-fila">' + esc(filaNome(filaDe(r))) + '</span>' + '<span class="ac-pego">' + (pego ? 'Pego às ' + pego : '') + '</span></div>' +
-    '<div class="ac-oque"><b>' + acao[0].charAt(0) + acao[0].slice(1).toLowerCase() + ':</b> ' + texto + ' Se não for possível, escolha <b>RETORNO</b> e informe o motivo.</div>' +
+    '<div class="ac-acao ac-' + acao[1] + '"><span class="ac-ic">' + (acao[1] === 'emi' ? '🪪' : acao[1] === 'desb' ? '🔓' : '🔄') + '</span>' + acao[0] + '</div>' +
     '<div class="ac-tit">' + (r.NSAC ? esc(r.NSAC) : 'Sem nº de protocolo') + '</div>' +
     '<div class="ac-grade">' + cel('Nº do SAC', r.NSAC) + cel('CPF', cpf) + (ren || prev ? cel('RENACH', ren) + cel('CPF + RENACH', cpf && ren ? cpf + ' ' + ren : '', 'alt') : '') + '</div>' +
     '<div class="ac-proc"><h4>PROCESSO</h4>' + (acao[1] === 'emi' ? lin('Tipo de processo', filaNome(filaDe(r))) : '') + lin('O que fazer', oqf) + lin('Data', r.DATA) + lin('Incluído por (Apoio)', r.APOIO) + lin('Respondido em lote', r.LOTE_RESP) + '</div>' +
