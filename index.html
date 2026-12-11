@@ -1264,7 +1264,7 @@ async function iniciar() {
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
     S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30; S.distrib = d.distribuicao || {}; S.atuando = false;
     if (!gestor()) { setTimeout(() => liberarDistribuidos(), 2500); abrirFila(); }
-    if (isAdmin()) { S.atuandoAgora = null; setTimeout(atualizarAtuandoAgora, 1500); }
+    if (isAdmin()) { S.atuandoAgora = null; setTimeout(atualizarAtuandoAgora, 1500); setTimeout(rolarDatas, 3000); }
     S.inicioSessao = Date.now(); S.ultTrat = lsLer(chaveLS('ut'), 0); S.ocioso = null;
     montarBotaoAvisos(); montarSino();
     setTimeout(verificarMeusParados, 4000);
@@ -1416,21 +1416,33 @@ function aplicarNomeExtra() {
   if (a) { a.nome = S.nomeExtra || 'Aba extra'; a.curto = S.nomeExtra || 'Extra'; a.cor = '#8A95A3'; }
 }
 function abaVisivel(a) { if (isApoio()) return EMISSAO.indexOf(a.id) >= 0 || a.id === 'PREV'; return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
+async function rolarDatas() {
+  if (!S.user || !isAdmin()) return;
+  const dia = hojeBR();
+  if (S.rolouEm !== dia) {
+    try {
+      const r = await chamar('rolarDatas');
+      S.rolouEm = r.dia;
+      if (r.atualizados) toast(r.atualizados + ' processo(s) sem tratativa passaram para a data de hoje (' + r.dia + ').', 'ok', 6000);
+    } catch (e) { }
+  }
+  clearTimeout(S.rolarT); S.rolarT = setTimeout(rolarDatas, 10 * 60000);
+}
 function renderAdmKpi() {
   const box = $('#admKpi'); if (!box) return;
   if (!isAdmin() || S.view !== 'grid') { box.hidden = true; return; }
   let pend = 0, semServ = 0, comServ = 0, ret = 0, hoje = 0;
   const h = periodo('hoje');
   S.reg.forEach(r => {
-    if (r.ARQ || r.EXCL || r.ABA === 'LIXEIRA') return;
-    if (r.TRATATIVA) { if (r.TRATATIVA === 'RETORNO' && !concluido(r)) ret++; const k = chaveBR(r.DATA); if (r.SERVIDOR && S.contam.indexOf(r.TRATATIVA) >= 0 && k >= h[0] && k <= h[1]) hoje++; return; }
-    if (concluido(r) || r.ABA === 'NC') return;
+    if (r.ABA === 'LIXEIRA') return;
+    if (r.TRATATIVA) { const k = chaveBR(r.DATA); const doDia = k >= h[0] && k <= h[1]; if (r.TRATATIVA === 'RETORNO' && doDia) ret++; if (r.SERVIDOR && S.contam.indexOf(r.TRATATIVA) >= 0 && doDia) hoje++; return; }
+    if (r.ARQ || r.EXCL || concluido(r) || r.ABA === 'NC') return;
     pend++; if (r.SERVIDOR) comServ++; else semServ++;
   });
   const at = S.atuandoAgora;
   box.innerHTML = '<div class="k-pri"><b>' + pend + '</b><span>processos<br>sem tratativa</span></div>' +
     '<div><b>' + semServ + '</b><span>Sem servidor</span></div><div><b>' + comServ + '</b><span>Com servidor</span></div>' +
-    '<div class="k-al"><b>' + ret + '</b><span>Retornos em aberto</span></div><div class="k-ok"><b>' + hoje + '</b><span>Tratados hoje pela equipe</span></div>' +
+    '<div class="k-al"><b>' + ret + '</b><span>Retornos hoje</span></div><div class="k-ok"><b>' + hoje + '</b><span>Tratados hoje pela equipe</span></div>' +
     '<div class="k-esp"></div>' +
     '<div class="k-click k-ok" id="kAtu" title="Abrir Atuação do dia"><b>' + (at == null ? '…' : at[0]) + (at == null ? '' : '<small style="font-size:13px;color:#C9DAEE;font-weight:400"> / ' + at[1] + '</small>') + '</b><span>Servidores atuando agora</span></div>';
   box.hidden = false;
@@ -2572,7 +2584,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.0</span>';
+  h += '<span class="ver">versão 8.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -4801,6 +4813,27 @@ function criarBackend(fb, op) {
         } catch (e) {}
       }
       return { registros: regs };
+    },
+
+    async rolarDatas() {
+      exigirLogin(true);
+      const dia = hoje(), k = v => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v || '')); return m ? m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0') : ''; };
+      const kh = k(dia), q = hojeISO(), mud = {};
+      let n = 0;
+      Object.keys(cache).forEach(id => {
+        const r = cache[id];
+        if (!r || r.TRATATIVA || r.ARQ || r.EXCL || r.ABA === LIXEIRA || concluido(r)) return;
+        const kr = k(r.DATA);
+        if (!kr || kr >= kh) return;
+        mud['registros/' + id + '/DATA'] = dia;
+        mud['registros/' + id + '/ATUALIZADO_EM'] = q;
+        if (!r.DATA_ENTRADA) mud['registros/' + id + '/DATA_ENTRADA'] = r.DATA;
+        n++;
+      });
+      const ch = Object.keys(mud);
+      try { for (let i = 0; i < ch.length; i += 450) { const parte = {}; ch.slice(i, i + 450).forEach(c => parte[c] = mud[c]); await fb.update(R(''), parte); } }
+      catch (e) { throw erroFirebase(e); }
+      return { atualizados: n, dia: dia };
     },
 
     async transferir(d) {
