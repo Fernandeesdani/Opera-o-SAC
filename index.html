@@ -2400,7 +2400,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 6.7</span>';
+  h += '<span class="ver">versão 6.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3010,7 +3010,7 @@ document.addEventListener('keydown', e => {
 }, true);
 function renderDistrib() {
   const box = $('#distBox'); if (!box) return;
-  const servs = (S.admin && S.admin.servidoras) || S.servidoras;
+  const servs = ((S.admin && S.admin.usuarios) || []).filter(u => u[2] === 'SERVIDORA' && u[3] === 'SIM').map(u => u[1]).filter((n, i, l) => n && l.indexOf(n) === i).sort((x, y) => x.localeCompare(y));
   const todas = filasTodas();
   if (!S.distEdit) {
     const d = distAtual();
@@ -4589,7 +4589,7 @@ function criarBackend(fb, op) {
       const dia = /^\d{4}-\d{2}-\d{2}$/.test(String(d.dia || '')) ? d.dia : hojeISO();
       let v = {};
       try { v = (await fb.get(R('atuacao/' + dia))).val() || {}; } catch (e) { throw erroFirebase(e); }
-      const pessoas = Object.keys(usuarios).filter(uid => usuarios[uid] && usuarios[uid].perfil === 'SERVIDORA').map(uid => {
+      const pessoas = Object.keys(usuarios).filter(uid => usuarios[uid] && usuarios[uid].perfil === 'SERVIDORA' && usuarios[uid].ativo === true && !usuarios[uid].substituidoPor).map(uid => {
         const u = usuarios[uid];
         const ev = Object.values(v[uid] || {}).filter(x => x && x.em).sort((a, b) => a.em - b.em).map(x => [x.tipo, x.em]);
         return { uid: uid, nome: u.nome, usuario: u.usuario, ativo: u.ativo !== false, eventos: ev };
