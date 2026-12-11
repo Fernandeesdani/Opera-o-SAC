@@ -1653,7 +1653,17 @@ function ajustarLarguras() {
   });
   const disp = Math.floor(($('#gridWrap').clientWidth || 0) - 66);
   const soma = larg.reduce((a, b) => a + b, 0);
-  if (disp > soma) {
+  if (disp > 0 && soma > disp) {
+    const cab = cols.map((c, ci) => S.cabW && S.cabW.length === cols.length ? S.cabW[ci] : 80);
+    const piso = cab.map(x => Math.max(x, 120));
+    const total = L => larg.reduce((t, w, i) => t + (w > piso[i] ? Math.max(piso[i], Math.min(w, L)) : w), 0);
+    let lo = 120, hi = 640;
+    for (let k = 0; k < 20; k++) { const md = (lo + hi) / 2; if (total(md) > disp) hi = md; else lo = md; }
+    larg.forEach((w, i) => { if (w > piso[i]) larg[i] = Math.floor(Math.max(piso[i], Math.min(w, lo))); });
+  }
+  const soma2 = larg.reduce((a, b) => a + b, 0);
+  if (disp > soma2) {
+    const soma = soma2;
     const sobra = disp - soma;
     let dado = 0;
     larg.forEach((w, i) => { const x = i === larg.length - 1 ? sobra - dado : Math.floor(sobra * w / soma); larg[i] = w + x; dado += x; });
@@ -1666,6 +1676,11 @@ function ajustarLarguras() {
   larg.forEach((w, i) => { el[i + 1].style.width = w + 'px'; });
   $('#grid').style.width = (66 + larg.reduce((a, b) => a + b, 0)) + 'px';
 }
+document.querySelector('#grid').addEventListener('mouseover', e => {
+  const td = e.target.closest && e.target.closest('td.c');
+  if (!td) return;
+  if (td.scrollWidth > td.clientWidth + 1) td.title = td.innerText.trim(); else if (td.title) td.removeAttribute('title');
+});
 function celula(r, c) {
   const v = valorDe(r, c.k);
   if ((c.k === 'NSAC' || c.k === 'CPF') && v) return cpHTML(v, c.link ? 'sacn' : '');
@@ -2552,7 +2567,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.7</span>';
+  h += '<span class="ver">versão 7.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
