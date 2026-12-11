@@ -784,6 +784,14 @@ body{background:#F4F6FA}
 .adm-kpi .ka-no{background:#FDECEC;border-color:#EBA9A9;color:#A11D1D}
 .adm-kpi .k-atu:hover>div{filter:brightness(.97)}
 .ptab td.pnome{cursor:pointer}
+#vCfg tr[data-u]{cursor:pointer}
+#vCfg tr[data-u]:hover td{background:#F4F8FD}
+#vCfg tr.udest td{background:#FFF4CC !important}
+#vCfg tr.udest td:first-child{box-shadow:inset 4px 0 0 #F2A516}
+.ex-fil th{background:#EAF2FB !important;padding:4px 6px !important;position:sticky;top:31px;z-index:1}
+.ex-fil .exf{width:100%;height:26px;border:1px solid #C6DAF0;border-radius:4px;font-size:12px;padding:0 5px;background:#fff;color:var(--txt);font-weight:400}
+.ex-fil select.exf[data-fc]:not([value=""]){}
+.ex-limpf{border:1px solid #E7B8B8;background:#fff;color:#C62828;border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:11px}
 .ptab td.pnome:hover{text-decoration:underline}
 .ptab tr.pdest td{background:#FFF4CC !important;font-weight:700}
 .ptab tr.pdest td.pnome{box-shadow:inset 4px 0 0 #F2A516}
@@ -1276,7 +1284,7 @@ async function iniciar() {
     $('#olaTxt').textContent = 'Olá, ' + S.user.nome.split(' ')[0];
     $('#adminOps').hidden = !isAdmin() && !isApoio();
     ['#bExportar', '#bLimpar'].forEach(q => { $(q).hidden = !isAdmin(); });
-    $('#bMeus').hidden = isApoio();
+    $('#bMeus').hidden = true;
     $('#bAtuar').hidden = gestor();
     document.querySelectorAll('.soadm').forEach(el => el.hidden = !isAdmin());
     const dias = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
@@ -2644,7 +2652,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.5</span>';
+  h += '<span class="ver">versão 8.6</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3404,14 +3412,12 @@ function renderConfig() {
   if (S.cfgAba === 'usuarios') {
     h += '<div class="sec"><h3>Usuários do sistema</h3><div class="cnt"><p class="obs">Perfil <b>Administrador</b>: COLAR, importação, produção geral, configurações e histórico. Perfil <b>Servidor</b>: somente as planilhas, os filtros e a própria produtividade. As permissões também são verificadas no banco de dados.</p>' +
       '<table class="tb"><tr><th>Usuário</th><th>Nome</th><th>Perfil</th><th>Ativo</th><th>Último acesso</th><th></th></tr>' +
-      A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos desse servidor ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
+      A.usuarios.map(u => '<tr data-u="' + esc(u[0]) + '"' + (S.usrDest === u[0] ? ' class="udest"' : '') + '><td><b>' + esc(u[0]) + '</b>' + (u[4] === 'SIM' ? ' <span class="tag tag-dup">senha provisória</span>' : '') + (u[2] === 'SERVIDORA' && A.servidoras.indexOf(u[1]) < 0 ? ' <span class="tag tag-nc" title="O nome deste login não está igual na lista de nomes da coluna SERVIDOR. Os atendimentos desse servidor ficam com o nome do login.">nome fora da lista</span>' : '') + '</td><td><input type="text" data-k="nome" value="' + esc(u[1]) + '"></td>' +
         '<td><select data-k="perfil"><option value="SERVIDORA"' + (u[2] === 'SERVIDORA' ? ' selected' : '') + '>Servidor</option><option value="APOIO"' + (u[2] === 'APOIO' ? ' selected' : '') + '>Apoio</option><option value="ADMIN"' + (u[2] === 'ADMIN' ? ' selected' : '') + '>Administrador</option></select></td>' +
         '<td><select data-k="ativo"><option value="SIM"' + (u[3] === 'SIM' ? ' selected' : '') + '>Sim</option><option value="NAO"' + (u[3] !== 'SIM' ? ' selected' : '') + '>Não</option></select></td>' +
         '<td>' + esc(String(u[5] || '—').replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + '</td><td class="acoes"><button class="btn btn-sm" data-acao="salvarU">Salvar</button> <button class="btn btn-sm" data-acao="resetU">Redefinir senha</button>' + (u[0] === S.user.usuario ? '' : ' <button class="btn btn-sm btn-perigo" data-acao="excluirU" title="Excluir este perfil de vez">Excluir</button>') + '</td></tr>').join('') +
       '</table><div class="lin"><b style="color:#14365C">Novo usuário:</b><input type="text" id="nuUsuario" placeholder="usuário (ex.: valeria)" style="width:160px"><input type="text" id="nuNome" placeholder="Nome (ex.: Valéria)" style="width:170px">' +
       '<input type="password" id="nuSenha" placeholder="senha provisória" style="width:150px" autocomplete="new-password"><select id="nuPerfil"><option value="SERVIDORA">Servidor</option><option value="APOIO">Apoio</option><option value="ADMIN">Administrador</option></select><button class="btn-pri" data-acao="novoU">Adicionar</button></div></div></div>';
-    h += '<div class="sec"><h3>Limite de atendimentos por servidor</h3><div class="cnt"><p class="obs">Quantos atendimentos <b>sem tratativa</b> cada servidor pode ter no próprio nome ao mesmo tempo. Quando ele coloca a tratativa, a vaga é liberada e ele pode pegar outro. O administrador pode atribuir sem limite.</p>' +
-      '<div class="lin"><input type="number" id="limAtrib" min="1" max="500" value="' + (A.limite || 20) + '" style="width:90px"><button class="btn-pri" data-acao="salvarLimite">Salvar limite</button></div></div></div>';
     h += '<div class="sec"><h3>Nomes disponíveis na coluna SERVIDOR</h3><div class="cnt"><p class="obs">Lista usada nas listas suspensas, nos filtros e na produtividade. É separada dos logins: um administrador não precisa aparecer aqui. Para a produtividade individual funcionar, o nome do login do servidor deve ser igual ao nome desta lista.</p>' +
       '<div class="chips">' + A.servidoras.map((n, i) => '<span class="chip">' + esc(n) + '<button data-acao="remServ" data-i="' + i + '" title="Remover">×</button></span>').join('') + '</div>' +
       '<div class="lin"><input type="text" id="novoServ" placeholder="Novo nome" style="width:200px"><button class="btn" data-acao="addServ">Adicionar nome</button></div></div></div>';
@@ -3519,7 +3525,18 @@ function renderExcluidos() {
   const f = S.exclFiltro || { t: '', aba: '' };
   const b = normTxt(f.t).replace(/[.\-\s]/g, '');
   const todos = S.reg.filter(r => r.EXCL).sort((x, y) => String(y.EXCL_EM).localeCompare(String(x.EXCL_EM)));
-  const lista = todos.filter(r => (!f.aba || r.ABA === f.aba) && (!b || normTxt([r.NSAC, r.CPF, r.SERVIDOR, r.EXCL_POR, r.TRATATIVA].join(' ')).replace(/[.\-\s]/g, '').indexOf(b) >= 0));
+  const fc = S.exclCol || (S.exclCol = {});
+  const fmtD = v => String(v || '').replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, '$3/$2/$1');
+  const colV = {
+    NSAC: r => r.NSAC || '', CPF: r => valorDe(r, 'CPF') || '', ABA: r => nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || '') : ''),
+    SERV: r => r.SERVIDOR || '', TRAT: r => r.TRATATIVA || '', DATA: r => r.DATA || '', EM: r => fmtD(r.EXCL_EM), POR: r => r.EXCL_POR || ''
+  };
+  const passaCol = (r, ign) => Object.keys(colV).every(k => k === ign || !fc[k] || (k === 'NSAC' || k === 'CPF' ? normTxt(colV[k](r)).replace(/[.\-\s]/g, '').indexOf(normTxt(fc[k]).replace(/[.\-\s]/g, '')) >= 0 : colV[k](r) === fc[k]));
+  const lista = todos.filter(r => (!f.aba || r.ABA === f.aba) && (!b || normTxt([r.NSAC, r.CPF, r.SERVIDOR, r.EXCL_POR, r.TRATATIVA].join(' ')).replace(/[.\-\s]/g, '').indexOf(b) >= 0) && passaCol(r));
+  const opc = k => { const base = todos.filter(r => (!f.aba || r.ABA === f.aba) && passaCol(r, k)); const v = [...new Set(base.map(colV[k]))].sort((x, y) => k === 'DATA' || k === 'EM' ? chaveBR(y).localeCompare(chaveBR(x)) : String(x).localeCompare(String(y))); if (fc[k] && v.indexOf(fc[k]) < 0) v.unshift(fc[k]); return v; };
+  const selF = k => '<select class="exf" data-fc="' + k + '"><option value="">Todos</option>' + opc(k).map(v => '<option value="' + esc(v) + '"' + (fc[k] === v ? ' selected' : '') + '>' + esc(v || '(vazio)') + '</option>').join('') + '</select>';
+  const txtF = (k, ph) => '<input class="exf" data-fc="' + k + '" placeholder="' + ph + '" value="' + esc(fc[k] || '') + '">';
+  const filtroLinha = '<tr class="ex-fil"><th>' + (Object.values(fc).some(Boolean) ? '<button class="ex-limpf" id="exLimpF" title="Limpar filtros das colunas">✕</button>' : '') + '</th><th>' + txtF('NSAC', 'filtrar…') + '</th><th>' + txtF('CPF', 'filtrar…') + '</th><th>' + selF('ABA') + '</th><th>' + selF('SERV') + '</th><th>' + selF('TRAT') + '</th><th>' + selF('DATA') + '</th><th></th><th>' + selF('EM') + '</th><th>' + selF('POR') + '</th></tr>';
   [...S.exclSel].forEach(id => { if (!S.porId[id] || !S.porId[id].EXCL) S.exclSel.delete(id); });
   const contam = lista.filter(r => r.TRATATIVA && r.SERVIDOR && S.contam.indexOf(r.TRATATIVA) >= 0).length;
   const fmt = v => esc(String(v || '').replace(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}).*$/, '$3/$2/$1 $4'));
@@ -3536,11 +3553,16 @@ function renderExcluidos() {
     '<div class="zona-perigo"><div><b>Apagar de vez</b><span>Remove do banco de dados, sem possibilidade de restaurar. Os registros apagados <b>saem também da produção</b>.</span></div>' +
     '<button class="btn btn-perigo" id="exApagar"' + (todos.length ? '' : ' disabled') + '>Apagar os ' + todos.length + ' excluídos de vez</button>' +
     '<button class="btn btn-perigo forte" id="exZerar">Zerar o sistema (todos os processos)</button></div>';
-  h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidor</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' +
+  h += lista.length ? '<div class="rolar" style="max-height:62vh"><table class="tb"><tr><th style="width:28px"><input type="checkbox" id="exTodos"' + (lista.every(r => S.exclSel.has(r.ID)) ? ' checked' : '') + '></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidor</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' + filtroLinha +
     lista.slice(0, 2000).map((r, k) => '<tr class="ex-l' + (S.exclSel.has(r.ID) ? ' sel' : '') + '" data-k="' + k + '"><td><input type="checkbox" data-ex="' + esc(r.ID) + '"' + (S.exclSel.has(r.ID) ? ' checked' : '') + '></td><td><b>' + (r.NSAC ? cpHTML(r.NSAC) : '—') + '</b></td><td>' + cpHTML(valorDe(r, 'CPF')) + '</td><td>' + esc(nomeAba(r.ABA) + (r.ABA === 'PREV' ? ' › ' + (assuntoDe(r) || 'sem assunto') : '')) + '</td><td>' + esc(r.SERVIDOR || '—') + '</td><td>' + esc(r.TRATATIVA || '—') + '</td><td>' + esc(r.TRATATIVA ? r.DATA : '—') + '</td><td>' + esc(valorDe(r, 'HORA_TRAT') || '—') + '</td><td>' + fmt(r.EXCL_EM || r.EXCL) + '</td><td>' + esc(r.EXCL_POR || '—') + '</td></tr>').join('') + '</table></div>'
-    : '<p class="obs">Nenhum registro excluído' + (todos.length ? ' com esse filtro.' : '.') + '</p>';
+    : (todos.length && Object.values(fc).some(Boolean) ? '<div class="rolar"><table class="tb"><tr><th style="width:28px"></th><th>Nº do SAC</th><th>CPF</th><th>Aba</th><th>Servidor</th><th>Tratativa</th><th>Data da tratativa</th><th>Tratado em</th><th>Excluído em</th><th>Excluído por</th></tr>' + filtroLinha + '</table></div>' : '') + '<p class="obs">Nenhum registro excluído' + (todos.length ? ' com esse filtro.' : '.') + '</p>';
   const rolAntes = box.querySelector('.rolar') ? box.querySelector('.rolar').scrollTop : 0;
+  const foco = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('exf') && document.activeElement.tagName === 'INPUT' ? [document.activeElement.dataset.fc, document.activeElement.selectionStart] : null;
   box.innerHTML = h;
+  box.querySelectorAll('select.exf').forEach(el => el.onchange = () => { fc[el.dataset.fc] = el.value; renderExcluidos(); });
+  box.querySelectorAll('input.exf').forEach(el => { el.oninput = () => { fc[el.dataset.fc] = el.value; clearTimeout(S.exfT); S.exfT = setTimeout(renderExcluidos, 300); }; el.addEventListener('mousedown', ev => ev.stopPropagation()); });
+  if (foco) { const el = box.querySelector('input.exf[data-fc="' + foco[0] + '"]'); if (el) { el.focus(); try { el.setSelectionRange(foco[1], foco[1]); } catch (e) {} } }
+  const lf = box.querySelector('#exLimpF'); if (lf) lf.onclick = () => { S.exclCol = {}; renderExcluidos(); };
   if (box.querySelector('.rolar')) box.querySelector('.rolar').scrollTop = rolAntes;
   const bu = box.querySelector('#exBusca');
   let t; bu.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { S.exclFiltro = { t: bu.value, aba: f.aba }; renderExcluidos(); const n = $('#exBusca'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
@@ -3655,6 +3677,12 @@ $('#vCfg').addEventListener('change', e => {
   if (e.target.id === 'pDiaAtu') { S.diaAtu = e.target.value || ''; renderProducao(); }
 });
 $('#vCfg').addEventListener('click', async e => {
+  const ul = e.target.closest('tr[data-u]');
+  if (ul) {
+    const u = ul.dataset.u, campo = e.target.closest('input,select,button');
+    S.usrDest = campo ? u : (S.usrDest === u ? '' : u);
+    document.querySelectorAll('#vCfg tr[data-u]').forEach(tr => tr.classList.toggle('udest', tr.dataset.u === S.usrDest));
+  }
   const cf = e.target.closest('[data-cfg]');
   if (cf) { S.cfgAba = cf.dataset.cfg; renderConfig(); return; }
   if (e.target.closest('#prodBox')) {
