@@ -730,6 +730,54 @@ body{background:#F4F6FA}
 #exclBox tr.ex-l.sel td{background:#DCEBFA}
 #exclBox tr.ex-l .cp-v{user-select:text}
 .ap-aviso{color:#C62828;font-weight:600;min-height:16px;margin:8px 0 0}
+
+.topo-app{background:#0F2A47;border-bottom:0;box-shadow:0 2px 6px rgba(10,25,45,.25)}
+.topo-app .marca b{color:#fff;font-size:15.5px}
+.topo-app .marca span{color:#9FB9D6}
+.topo-app .marca .ico9 i{background:#fff}
+.topo-app .marca .ico9 i:nth-child(-n+3){background:#6FA8DC}
+.topo-app .sep{background:rgba(255,255,255,.18)}
+.topo-app .btn-colar{background:#2B6FD6;border-color:#2B6FD6;border-radius:6px;height:32px}
+.topo-app .btn-colar:hover{background:#3B7FE6}
+.topo-app .admin-ops .btn{background:transparent;color:#DCE8F6;border-color:rgba(255,255,255,.28);border-radius:6px;height:32px}
+.topo-app .admin-ops .btn:hover{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.5)}
+.topo-app .salvo{color:#7FD6A2}
+.topo-app .salvo.off{color:#9FB9D6}
+.topo-app .usr .nm b{color:#fff}
+.topo-app .usr .nm small{color:#9FB9D6}
+.topo-app .usr>button:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.topo-app .usr .av{background:#2B6FD6;color:#fff}
+.atuar-b.topo-fila{background:#2B6FD6}
+.atuar-b.topo-fila:hover{background:#3B7FE6}
+.adm-kpi{display:flex;align-items:stretch;gap:0;background:var(--marinho);color:#fff;border-radius:10px;margin:0 20px 14px;box-shadow:0 2px 8px rgba(20,54,92,.18);overflow:hidden}
+.adm-kpi>div{padding:12px 22px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;border-right:1px solid rgba(255,255,255,.12);cursor:default}
+.adm-kpi>div:last-child{border-right:0}
+.adm-kpi>div b{font-size:22px}
+.adm-kpi>div span{font-size:12px;color:#C9DAEE}
+.adm-kpi .k-pri{flex-direction:row;align-items:center;gap:12px;background:rgba(255,255,255,.06)}
+.adm-kpi .k-pri b{font-size:34px}
+.adm-kpi .k-pri span{color:#fff;font-size:13px}
+.adm-kpi .k-click{cursor:pointer}
+.adm-kpi .k-click:hover{background:rgba(255,255,255,.08)}
+.adm-kpi .k-ok b{color:#7FD6A2}
+.adm-kpi .k-al b{color:#FFC861}
+.adm-kpi .k-esp{flex:1}
+#barraAbas .tit-abas{color:var(--marinho);font-weight:700}
+#abas .aba.aba-t{background:#fff;border:1px solid #DCE4EE;border-bottom:1px solid #DCE4EE;border-radius:10px;height:68px;box-shadow:0 1px 3px rgba(20,54,92,.06);position:relative;overflow:hidden}
+#abas .aba.aba-t::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+#abas .aba.aba-t:hover{background:#F7FAFE;border-color:#B9CDE4;box-shadow:0 4px 12px rgba(20,54,92,.1)}
+#abas .aba.aba-t.ativa{background:#EAF2FB;border-color:var(--marinho);color:var(--txt);box-shadow:0 0 0 1px var(--marinho),0 4px 12px rgba(20,54,92,.12)}
+#abas .aba.aba-t.ativa::before{background:var(--marinho)}
+#abas .at-ico{border-radius:50%;background:color-mix(in srgb,var(--c) 12%,#fff);box-shadow:none}
+#abas .ativa .at-ico{background:var(--marinho)}
+#abas .at-nome{color:var(--marinho)}
+#abas .ativa .at-sub,#abas .ativa .at-sub b{color:var(--sub)}
+#abas .ativa .at-sub b{color:var(--marinho)}
+#abas .at-sub b{color:var(--marinho);font-size:15px}
+.ola h1{color:var(--marinho);font-weight:700}
+#grid thead tr.cab th,#grid thead tr.cab th.rn{background:var(--marinho);border-color:#24496F}
+#grid thead tr.cab th{border-right-color:#24496F}
+#views{border-color:#CFDDEE}
 </style>
 </head>
 <body>
@@ -819,6 +867,7 @@ body{background:#F4F6FA}
       </div>
     </div>
     <div class="pw" id="prod" hidden></div>
+    <div class="adm-kpi" id="admKpi" hidden></div>
   </div>
 
   <div class="barra-abas" id="barraAbas">
@@ -1204,6 +1253,7 @@ async function iniciar() {
     abrirAba(S.aba && S.abas.some(a => a.id === S.aba && abaVisivel(a)) ? S.aba : S.abas[0].id);
     S.iniciado = false; S.novosPend = {}; S.minParado = d.minParado || 30; S.distrib = d.distribuicao || {}; S.atuando = false;
     if (!gestor()) { setTimeout(() => liberarDistribuidos(), 2500); abrirFila(); }
+    if (isAdmin()) { S.atuandoAgora = null; setTimeout(atualizarAtuandoAgora, 1500); }
     S.inicioSessao = Date.now(); S.ultTrat = lsLer(chaveLS('ut'), 0); S.ocioso = null;
     montarBotaoAvisos(); montarSino();
     setTimeout(verificarMeusParados, 4000);
@@ -1355,6 +1405,37 @@ function aplicarNomeExtra() {
   if (a) { a.nome = S.nomeExtra || 'Aba extra'; a.curto = S.nomeExtra || 'Extra'; a.cor = '#8A95A3'; }
 }
 function abaVisivel(a) { if (isApoio()) return EMISSAO.indexOf(a.id) >= 0 || a.id === 'PREV'; return a.id !== 'DSIM' || !!S.nomeExtra || isAdmin(); }
+function renderAdmKpi() {
+  const box = $('#admKpi'); if (!box) return;
+  if (!isAdmin() || S.view !== 'grid') { box.hidden = true; return; }
+  let pend = 0, semServ = 0, comServ = 0, ret = 0, hoje = 0;
+  const h = periodo('hoje');
+  S.reg.forEach(r => {
+    if (r.ARQ || r.EXCL || r.ABA === 'LIXEIRA') return;
+    if (r.TRATATIVA) { if (r.TRATATIVA === 'RETORNO' && !concluido(r)) ret++; const k = chaveBR(r.DATA); if (r.SERVIDOR && S.contam.indexOf(r.TRATATIVA) >= 0 && k >= h[0] && k <= h[1]) hoje++; return; }
+    if (concluido(r) || r.ABA === 'NC') return;
+    pend++; if (r.SERVIDOR) comServ++; else semServ++;
+  });
+  const at = S.atuandoAgora;
+  box.innerHTML = '<div class="k-pri"><b>' + pend + '</b><span>processos<br>sem tratativa</span></div>' +
+    '<div><b>' + semServ + '</b><span>Sem servidor</span></div><div><b>' + comServ + '</b><span>Com servidor</span></div>' +
+    '<div class="k-al"><b>' + ret + '</b><span>Retornos em aberto</span></div><div class="k-ok"><b>' + hoje + '</b><span>Tratados hoje pela equipe</span></div>' +
+    '<div class="k-esp"></div>' +
+    '<div class="k-click k-ok" id="kAtu" title="Abrir Atuação do dia"><b>' + (at == null ? '…' : at[0]) + (at == null ? '' : '<small style="font-size:13px;color:#C9DAEE;font-weight:400"> / ' + at[1] + '</small>') + '</b><span>Servidores atuando agora</span></div>';
+  box.hidden = false;
+  box.querySelector('#kAtu').onclick = () => { S.cfgAba = 'atuacao'; abrirConfig(); };
+}
+async function atualizarAtuandoAgora() {
+  if (!S.user || !isAdmin()) return;
+  try {
+    const d = await chamar('atuacaoDia', {});
+    const ps = d.pessoas.filter(p => p.ativo);
+    const ag = ps.filter(p => { const e = p.eventos; return e.length && e[e.length - 1][0] === 'INICIO'; }).length;
+    S.atuandoAgora = [ag, ps.length];
+  } catch (e) { }
+  renderAdmKpi();
+  clearTimeout(S.atuAgT); S.atuAgT = setTimeout(atualizarAtuandoAgora, 60000);
+}
 function montarAbas() {
   aplicarNomeExtra();
   const cont = {};
@@ -1392,6 +1473,7 @@ function abrirAba(id, assunto) {
   S.sel.clear();
   $('#vCfg').hidden = true; $('#vFila').hidden = true; $('#vGrid').hidden = false; $('#views').classList.remove('livre');
   $('#prodLinha').hidden = false; $('#barraAbas').hidden = false;
+  if (isAdmin()) renderAdmKpi(); else if ($('#admKpi')) $('#admKpi').hidden = true;
   $('#gridWrap').scrollTop = 0;
   S.ativo = null;
   refiltrar();
@@ -1410,6 +1492,7 @@ function atualizarTudo(cabecalho) {
     if (cabecalho) renderCab();
     renderCorpo();
     renderProd();
+    if (isAdmin()) { clearTimeout(S.kpiT); S.kpiT = setTimeout(renderAdmKpi, 120); }
   } else if ($('#prodBox')) renderProducao();
   if (!gestor()) { montarBotaoAtuar(); if ($('#atuarBg')) atuarConferir(); if (S.view === 'fila') { clearTimeout(S.filaT); S.filaT = setTimeout(renderFila, 150); } }
   else if ($('#exclBox') && !(document.activeElement && document.activeElement.id === 'exBusca')) renderExcluidos();
@@ -2463,7 +2546,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.2</span>';
+  h += '<span class="ver">versão 7.3</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
