@@ -2552,7 +2552,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 7.6</span>';
+  h += '<span class="ver">versão 7.7</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3143,7 +3143,7 @@ function atuarCard(r) {
     '<div class="ac-oque"><b>' + acao[0].charAt(0) + acao[0].slice(1).toLowerCase() + ':</b> ' + texto + ' Se não for possível, escolha <b>RETORNO</b> e informe o motivo.</div>' +
     '<div class="ac-tit">' + (r.NSAC ? esc(r.NSAC) : 'Sem nº de protocolo') + '</div>' +
     '<div class="ac-grade">' + cel('Nº do SAC', r.NSAC) + cel('CPF', cpf) + (ren || prev ? cel('RENACH', ren) + cel('CPF + RENACH', cpf && ren ? cpf + ' ' + ren : '', 'alt') : '') + '</div>' +
-    '<div class="ac-proc"><h4>PROCESSO</h4>' + (acao[1] === 'emi' ? lin('Tipo de processo', filaNome(filaDe(r))) : '') + lin('O que fazer', oqf) + lin('Data', r.DATA) + (prev ? '' : lin('Status', r.STATUS)) + lin('Incluído por (Apoio)', r.APOIO) + lin('Respondido em lote', r.LOTE_RESP) + '</div>' +
+    '<div class="ac-proc"><h4>PROCESSO</h4>' + (acao[1] === 'emi' ? lin('Tipo de processo', filaNome(filaDe(r))) : '') + lin('O que fazer', oqf) + lin('Data', r.DATA) + lin('Incluído por (Apoio)', r.APOIO) + lin('Respondido em lote', r.LOTE_RESP) + '</div>' +
 
     '<div class="at-trat"><div class="at-tt">Registrar tratativa <small>escolha uma opção (ou tecle o número) e o próximo processo abre sozinho</small></div><div class="at-ops">' +
     ops.map((o, i) => '<button data-trat="' + esc(o) + '"' + (o === 'RETORNO' ? ' class="ret"' : '') + '>' + (i < 9 ? '<i>' + (i + 1) + '</i>' : '') + esc(o) + '</button>').join('') + '</div>' +
