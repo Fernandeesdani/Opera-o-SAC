@@ -690,9 +690,31 @@ body{background:#F4F6FA}
 .fl-ult{display:flex;justify-content:center;margin-top:8px}
 .fl-ult button{background:none;border:1px solid var(--linha);border-radius:18px;padding:6px 16px;color:var(--medio);font-weight:600;font-size:13px;cursor:pointer}
 .fl-ult button:hover{background:var(--claro);border-color:#B9CDE4}
-.fl-cal{position:relative;display:inline-flex !important;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.12);cursor:pointer;font-size:17px;margin-left:6px;flex-direction:row !important}
-.fl-cal:hover{background:rgba(255,255,255,.22)}
-.fl-cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.fl-cal{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;margin-left:8px}
+.fl-cal:hover{background:rgba(255,255,255,.2)}
+.fl-ult button{display:inline-flex;align-items:center;gap:7px}
+.cal-pop{position:absolute;z-index:60;width:300px;background:#fff;border:1px solid var(--linha);border-radius:10px;box-shadow:0 12px 32px rgba(15,37,64,.22);overflow:hidden;font-size:13px}
+.cal-cab{display:flex;align-items:center;justify-content:space-between;background:var(--marinho);color:#fff;padding:8px 10px}
+.cal-cab b{font-size:14px;font-weight:600}
+.cal-cab button{width:28px;height:28px;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.cal-cab button:hover:not(:disabled){background:rgba(255,255,255,.25)}
+.cal-cab button:disabled{opacity:.3;cursor:default}
+.cal-sem,.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 10px}
+.cal-sem{padding-top:8px;padding-bottom:4px}
+.cal-sem span{text-align:center;font-size:11px;font-weight:700;color:var(--sub)}
+.cal-dias{padding-bottom:8px}
+.cal-dias button{height:36px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--txt)}
+.cal-dias button b{font-size:13px;font-weight:600;line-height:1.1}
+.cal-dias button small{font-size:10px;line-height:1.1;color:var(--medio);font-weight:700;min-height:11px}
+.cal-dias button.tem{background:#EEF4FB}
+.cal-dias button:hover:not(:disabled){border-color:#B9CDE4}
+.cal-dias button.hoje{border-color:var(--marinho)}
+.cal-dias button.sel{background:var(--marinho);color:#fff}
+.cal-dias button.sel small{color:#CFE0F5}
+.cal-dias button:disabled{color:#C3CCD8;cursor:default}
+.cal-rod{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--linha);padding:7px 10px;color:var(--sub);font-size:11.5px}
+.cal-rod button{border:1px solid var(--linha);background:#fff;border-radius:6px;padding:4px 12px;font-weight:600;color:var(--marinho);cursor:pointer}
+.cal-rod button:hover{background:var(--claro)}
 .fl-hojeb{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:14px;padding:4px 12px;font-size:12px;cursor:pointer}
 .fl-hojeb:hover{background:rgba(255,255,255,.12)}
 .ul-topo{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -2468,7 +2490,7 @@ function renderProd() {
   mini.hidden = false;
   mini.innerHTML = '<span class="mp-t">Minha produção</span><button class="mp-per" id="bPerMini" title="Escolher o período">' + esc(rot) + ' ▾</button><b>' + tot + '</b>' +
     '<div class="pw-menu" id="perMenuMini" hidden>' + PERIODOS_BAR.map(x => '<button data-pm="' + x[0] + '" class="' + (S.periodoBar === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') +
-    '<div class="pm-dia"><span>📅 Escolher um dia</span><input type="date" id="pmDia" max="' + hojeIso + '" value="' + (dia || hojeIso) + '"></div></div>';
+    '<div class="pm-dia"><span style="display:inline-flex;align-items:center;gap:6px">' + ICO_CAL + 'Escolher um dia</span><input type="date" id="pmDia" max="' + hojeIso + '" value="' + (dia || hojeIso) + '"></div></div>';
   $('#prod').hidden = true;
   return;
   const c = contar(de, ate, admin ? null : S.user.nome);
@@ -2693,7 +2715,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 9.0</span>';
+  h += '<span class="ver">versão 9.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3157,6 +3179,37 @@ function meusTratados() {
   return S.reg.filter(r => r.SERVIDOR === eu && r.TRATATIVA && r.ABA !== 'LIXEIRA' && !r.EXCL)
     .sort((a, b) => String(b.TRAT_EM || '').localeCompare(String(a.TRAT_EM || '')) || chaveBR(b.DATA).localeCompare(chaveBR(a.DATA)) || (Number(b.ORD) || 0) - (Number(a.ORD) || 0));
 }
+const ICO_CAL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>';
+const ICO_HIST = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>';
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+function abrirCalProd(ancora) {
+  const velho = document.getElementById('calPop'); if (velho) { velho.remove(); return; }
+  const hk = periodo('hoje')[0];
+  let mes = (S.filaDia || hk).slice(0, 6);
+  const pop = document.createElement('div'); pop.id = 'calPop'; pop.className = 'cal-pop';
+  document.body.appendChild(pop);
+  const r0 = ancora.getBoundingClientRect();
+  pop.style.top = (r0.bottom + window.scrollY + 8) + 'px'; pop.style.left = Math.max(8, r0.left + window.scrollX - 120) + 'px';
+  const eu = S.user.nome, cont = {};
+  S.reg.forEach(r => { if (r.SERVIDOR === eu && r.TRATATIVA && S.contam.indexOf(r.TRATATIVA) >= 0) { const k = chaveBR(r.DATA); if (k) cont[k] = (cont[k] || 0) + 1; } });
+  const desenha = () => {
+    const a = +mes.slice(0, 4), m = +mes.slice(4, 6), ini = new Date(a, m - 1, 1).getDay(), nd = new Date(a, m, 0).getDate();
+    const sel = S.filaDia || hk;
+    let h = '<div class="cal-cab"><button data-n="-1" aria-label="Mês anterior">‹</button><b>' + MESES[m - 1] + ' ' + a + '</b><button data-n="1" aria-label="Próximo mês"' + (mes >= hk.slice(0, 6) ? ' disabled' : '') + '>›</button></div><div class="cal-sem">' + ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="cal-dias">';
+    for (let i = 0; i < ini; i++) h += '<span></span>';
+    for (let d = 1; d <= nd; d++) {
+      const k = mes + String(d).padStart(2, '0'), fut = k > hk, n = cont[k] || 0;
+      h += '<button data-k="' + k + '" class="' + (k === sel ? 'sel ' : '') + (k === hk ? 'hoje ' : '') + (n ? 'tem' : '') + '"' + (fut ? ' disabled' : '') + '><b>' + d + '</b><small>' + (n || '') + '</small></button>';
+    }
+    h += '</div><div class="cal-rod"><span>Número = processos tratados no dia</span><button data-hoje>Hoje</button></div>';
+    pop.innerHTML = h;
+    pop.querySelectorAll('[data-n]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const dt = new Date(+mes.slice(0, 4), +mes.slice(4, 6) - 1 + (+b.dataset.n), 1); mes = dt.getFullYear() + String(dt.getMonth() + 1).padStart(2, '0'); desenha(); });
+    pop.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { S.filaDia = b.dataset.k === hk ? null : b.dataset.k; pop.remove(); renderFila(); });
+    pop.querySelector('[data-hoje]').onclick = () => { S.filaDia = null; pop.remove(); renderFila(); };
+  };
+  desenha();
+  setTimeout(() => { const fora = ev => { if (!pop.contains(ev.target) && !ancora.contains(ev.target)) { pop.remove(); document.removeEventListener('mousedown', fora); } }; document.addEventListener('mousedown', fora); }, 0);
+}
 function abrirUltimos() {
   const m = modal('Meus últimos tratados', '<div class="ul-topo"><input type="text" id="ulBusca" placeholder="Buscar por Nº do SAC ou CPF"><span class="obs" id="ulInfo" style="margin:0"></span></div><div class="ul-grade"><div class="ul-lista" id="ulLista"></div><div class="ul-ed" id="ulEd"><p class="obs">Selecione um caso na lista para conferir ou corrigir a tratativa.</p></div></div>', [{ t: 'Fechar', pri: true }], 980);
   let sel = null;
@@ -3220,18 +3273,17 @@ function renderFila() {
   const clsF = f => f === 'DSIM' || /^PREV:.*DESBLOQUEIO/i.test(f) ? 'desb' : /^PREV:/.test(f) ? 'atu' : 'emi';
   const extras = fs.length - vis.length;
   const chips = vis.map(f => '<span class="fl-chip c-' + clsF(f) + '">' + esc(curto(f)) + '</span>').join('') + (extras ? '<span class="fl-chip c-mais" title="' + esc(fs.filter(f => !filaVisivelNaHome(f)).map(filaNome).join('\n')) + '">+ ' + extras + ' assunto' + (extras > 1 ? 's' : '') + ' do Preventivo</span>' : '');
-  box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><div class="fl-ola-t"><h1>Minha fila</h1><span class="fl-oi">Olá, <b>' + esc(S.user.nome) + '</b> 👋</span></div>' +
+  box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><div class="fl-ola-t"><h1>Minha fila</h1><span class="fl-oi">Olá, <b>' + esc(S.user.nome) + '</b></span></div>' +
     (fs.length ? '' : '<p>O administrador ainda não definiu os tipos de processo que você atua.</p>') + '</div>' +
     (() => { const hk = periodo('hoje')[0], dk = S.filaDia || hk, ehHoje = dk === hk; const iso = isoDeChave(dk); return '<div class="fl-prod"><div class="fl-hoje"><span>' + (ehHoje ? 'Hoje' : 'Em ' + iso.split('-').reverse().join('/')) + '</span><b>' + (ehHoje ? p.hoje : prodDoDia(dk)) + '</b><span>processos<br>tratados</span></div>' +
-      '<label class="fl-cal" title="Ver a produção de outro dia">📅<input type="date" id="flDia" max="' + isoDeChave(hk) + '" value="' + iso + '"></label>' + (ehHoje ? '' : '<button class="fl-hojeb" id="flHoje">voltar para hoje</button>') + '</div>'; })() +
+      '<button class="fl-cal" id="flCal" title="Ver a produção de outro dia" aria-label="Ver a produção de outro dia">' + ICO_CAL + '</button>' + (ehHoje ? '' : '<button class="fl-hojeb" id="flHoje">voltar para hoje</button>') + '</div>'; })() +
     '<div class="fl-painel">' +
     (vis.length ? '<div class="fl-filas">' + vis.map(f => '<div class="fl-f"><span>' + esc(curto(f)) + '</span><b>' + contaFila(f) + '</b><small>' + acaoF(f) + '</small></div>').join('') + '</div>' : (fs.length ? '<p class="obs" style="text-align:center">Seus tipos são do Preventivo; os processos aparecem ao iniciar.</p>' : '<p class="obs" style="text-align:center">Peça ao administrador para configurar seus tipos em <b>Configurações › Distribuição</b>. Enquanto isso, use as planilhas normalmente.</p>')) +
     '<div class="fl-acao"><button class="fl-iniciar" id="flIniciar"' + (fs.length || filaAtuar().meus.length ? '' : ' disabled') + '>▶ Iniciar</button></div>' +
-    '<div class="fl-ult"><button id="flUlt">↺ Meus últimos tratados</button></div>' +
+    '<div class="fl-ult"><button id="flUlt">' + ICO_HIST + 'Meus últimos tratados</button></div>' +
     '</div></div>';
   box.querySelector('#flIniciar').onclick = () => abrirAtuar();
-  const fd = box.querySelector('#flDia'); fd.onchange = () => { if (fd.value) { S.filaDia = fd.value.replace(/-/g, ''); renderFila(); } };
-  box.querySelector('.fl-cal').onclick = ev => { if (ev.target === fd) return; try { fd.showPicker(); } catch (e) { fd.focus(); } };
+  const fc = box.querySelector('#flCal'); fc.onclick = () => abrirCalProd(fc);
   const fh = box.querySelector('#flHoje'); if (fh) fh.onclick = () => { S.filaDia = null; renderFila(); };
   box.querySelector('#flUlt').onclick = () => abrirUltimos();
 }
