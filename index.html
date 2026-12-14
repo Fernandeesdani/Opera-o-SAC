@@ -687,6 +687,36 @@ body{background:#F4F6FA}
 .fl-f b{font-size:30px;color:var(--marinho);line-height:1.1}
 .fl-f small{font-size:11px;color:var(--medio);font-weight:600}
 .fl-acao{display:flex;justify-content:center;margin-bottom:6px}
+.fl-ult{display:flex;justify-content:center;margin-top:8px}
+.fl-ult button{background:none;border:1px solid var(--linha);border-radius:18px;padding:6px 16px;color:var(--medio);font-weight:600;font-size:13px;cursor:pointer}
+.fl-ult button:hover{background:var(--claro);border-color:#B9CDE4}
+.fl-cal{position:relative;display:inline-flex !important;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.12);cursor:pointer;font-size:17px;margin-left:6px;flex-direction:row !important}
+.fl-cal:hover{background:rgba(255,255,255,.22)}
+.fl-cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.fl-hojeb{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:14px;padding:4px 12px;font-size:12px;cursor:pointer}
+.fl-hojeb:hover{background:rgba(255,255,255,.12)}
+.ul-topo{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ul-topo input{width:320px;height:32px}
+.ul-grade{display:grid;grid-template-columns:380px 1fr;gap:14px;min-height:380px}
+.ul-lista{border:1px solid var(--linha);border-radius:8px;overflow:auto;max-height:60vh;background:#fff}
+.ul-it{display:grid;grid-template-columns:1fr auto;gap:1px 8px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--linha);padding:8px 12px;cursor:pointer}
+.ul-it:hover{background:#F4F8FD}
+.ul-it.on{background:#E3EEFB;box-shadow:inset 4px 0 0 var(--marinho)}
+.ul-it b{color:var(--marinho);font-size:13.5px}
+.ul-it span{grid-column:1;font-size:11.5px;color:var(--sub)}
+.ul-it em{grid-column:1/3;font-style:normal;font-size:12px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ul-it em.ret{color:#B26A00}
+.ul-it small{grid-row:1;grid-column:2;font-size:11.5px;color:var(--sub)}
+.ul-ed{border:1px solid var(--linha);border-radius:8px;padding:14px 16px;background:#fff}
+.ul-cab{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ul-cab b{font-size:18px;color:var(--txt)}
+.ul-cab span{color:var(--sub);font-size:12.5px}
+.ul-dados{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ul-dados div{border:1px solid var(--linha);border-radius:8px;padding:8px 12px}
+.ul-dados span{display:block;font-size:11.5px;color:var(--sub)}
+.ul-dados b{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.ul-ops{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.ul-ops button.on{border-color:var(--marinho);background:#E3EEFB;box-shadow:inset 0 0 0 1px var(--marinho)}
 .fl-iniciar{min-width:230px;height:50px;border:0;border-radius:8px;background:#1F5FBF;color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(31,95,191,.3)}
 .fl-iniciar:hover{background:#1A50A3}
 .fl-iniciar:disabled{background:#9AAEC8;cursor:default;box-shadow:none}
@@ -2663,7 +2693,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 8.9</span>';
+  h += '<span class="ver">versão 9.0</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3122,6 +3152,57 @@ function producaoServ() {
   });
   return c;
 }
+function meusTratados() {
+  const eu = S.user.nome;
+  return S.reg.filter(r => r.SERVIDOR === eu && r.TRATATIVA && r.ABA !== 'LIXEIRA' && !r.EXCL)
+    .sort((a, b) => String(b.TRAT_EM || '').localeCompare(String(a.TRAT_EM || '')) || chaveBR(b.DATA).localeCompare(chaveBR(a.DATA)) || (Number(b.ORD) || 0) - (Number(a.ORD) || 0));
+}
+function abrirUltimos() {
+  const m = modal('Meus últimos tratados', '<div class="ul-topo"><input type="text" id="ulBusca" placeholder="Buscar por Nº do SAC ou CPF"><span class="obs" id="ulInfo" style="margin:0"></span></div><div class="ul-grade"><div class="ul-lista" id="ulLista"></div><div class="ul-ed" id="ulEd"><p class="obs">Selecione um caso na lista para conferir ou corrigir a tratativa.</p></div></div>', [{ t: 'Fechar', pri: true }], 980);
+  let sel = null;
+  const lista = () => {
+    const b = normTxt(m.querySelector('#ulBusca').value).replace(/[.\-\s]/g, '');
+    const todos = meusTratados();
+    const l = (b ? todos.filter(r => normTxt((r.NSAC || '') + ' ' + (r.CPF || '')).replace(/[.\-\s]/g, '').indexOf(b) >= 0) : todos).slice(0, 50);
+    m.querySelector('#ulInfo').textContent = b ? l.length + ' encontrado(s)' : 'Mostrando os ' + l.length + ' mais recentes';
+    m.querySelector('#ulLista').innerHTML = l.length ? l.map(r => '<button class="ul-it' + (sel === r.ID ? ' on' : '') + '" data-id="' + esc(r.ID) + '"><b>' + esc(r.NSAC || 'Sem nº de SAC') + '</b><span>' + esc(valorDe(r, 'CPF') || '') + ' · ' + esc(filaNome(filaDe(r))) + '</span><em class="' + (r.TRATATIVA === 'RETORNO' ? 'ret' : '') + '">' + esc(r.TRATATIVA) + (r.TRATATIVA === 'RETORNO' && r.RETORNO ? ' · ' + esc(r.RETORNO) : '') + '</em><small>' + esc(r.DATA || '') + '</small></button>').join('') : '<p class="obs" style="padding:10px">Nenhum caso tratado encontrado.</p>';
+    m.querySelectorAll('.ul-it').forEach(bt => bt.onclick = () => { sel = bt.dataset.id; lista(); editar(); });
+  };
+  const editar = () => {
+    const r = S.porId[sel], ed = m.querySelector('#ulEd');
+    if (!r) { ed.innerHTML = '<p class="obs">Selecione um caso na lista.</p>'; return; }
+    const prev = r.ABA === 'PREV';
+    let escolhida = r.TRATATIVA;
+    const ops = opcoesDe(r, 'TRATATIVA').filter(Boolean);
+    ed.innerHTML = '<div class="ul-cab"><b>' + esc(r.NSAC || 'Sem nº de SAC') + '</b><span>' + esc(filaNome(filaDe(r))) + ' · ' + esc(r.DATA || '') + '</span></div>' +
+      '<div class="ul-dados"><div><span>Nº do SAC</span><b>' + (r.NSAC ? cpHTML(r.NSAC) : '—') + '</b></div><div><span>CPF</span><b>' + (valorDe(r, 'CPF') ? cpHTML(valorDe(r, 'CPF')) : '—') + '</b></div></div>' +
+      '<div class="at-tt" style="margin-top:12px">Tratativa</div><div class="at-ops ul-ops">' + ops.map(o => '<button data-o="' + esc(o) + '" class="' + (o === escolhida ? 'on' : '') + (o === 'RETORNO' ? ' ret' : '') + '">' + esc(o) + '</button>').join('') + '</div>' +
+      '<div class="at-ret" id="ulRet"' + (escolhida === 'RETORNO' ? '' : ' hidden') + '><label for="ulRetTxt">Motivo do retorno</label><textarea id="ulRetTxt" rows="2">' + esc(r.RETORNO || '') + '</textarea></div>' +
+      (prev ? '' : '<div class="at-obs2"><label for="ulObs">Observação <small>(opcional)</small></label><textarea id="ulObs" rows="2">' + esc(r.OBSERVACOES || '') + '</textarea></div>') +
+      '<div class="lin" style="justify-content:flex-end;margin-top:12px"><span class="obs" id="ulMsg" style="margin:0 auto 0 0"></span><button class="btn-pri" id="ulSalvar">Salvar correção</button></div>';
+    ed.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { escolhida = b.dataset.o; ed.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x === b)); ed.querySelector('#ulRet').hidden = escolhida !== 'RETORNO'; if (escolhida === 'RETORNO') ed.querySelector('#ulRetTxt').focus(); });
+    ed.querySelectorAll('textarea').forEach(t => t.addEventListener('keydown', ev => ev.stopPropagation()));
+    ed.querySelector('#ulSalvar').onclick = async () => {
+      const ret = ed.querySelector('#ulRetTxt').value.trim(), ob = ed.querySelector('#ulObs');
+      const mudouT = escolhida !== r.TRATATIVA || (escolhida === 'RETORNO' && ret !== String(r.RETORNO || '').trim());
+      const mudouO = ob && ob.value.trim() !== String(r.OBSERVACOES || '').trim();
+      if (!mudouT && !mudouO) { ed.querySelector('#ulMsg').textContent = 'Nada foi alterado.'; return; }
+      ed.querySelector('#ulSalvar').disabled = true;
+      if (mudouO) await salvar(r, 'OBSERVACOES', ob.value.trim(), undefined, true);
+      if (mudouT) await salvar(r, 'TRATATIVA', escolhida, escolhida === 'RETORNO' ? ret : undefined);
+      const atual = S.porId[sel];
+      if (atual && atual.TRATATIVA === escolhida) { toast('Correção salva' + (r.NSAC ? ' · ' + r.NSAC : '') + '.', 'ok', 2500); lista(); editar(); }
+      else ed.querySelector('#ulSalvar').disabled = false;
+    };
+  };
+  m.querySelector('#ulBusca').addEventListener('input', lista);
+  m.querySelector('#ulBusca').addEventListener('keydown', ev => ev.stopPropagation());
+  lista();
+}
+function prodDoDia(chave) {
+  const eu = S.user.nome;
+  return S.reg.filter(r => r.SERVIDOR === eu && r.TRATATIVA && S.contam.indexOf(r.TRATATIVA) >= 0 && chaveBR(r.DATA) === chave).length;
+}
 function abrirFila() {
   if (!S.user || gestor()) return;
   fecharFlutuantes();
@@ -3141,12 +3222,18 @@ function renderFila() {
   const chips = vis.map(f => '<span class="fl-chip c-' + clsF(f) + '">' + esc(curto(f)) + '</span>').join('') + (extras ? '<span class="fl-chip c-mais" title="' + esc(fs.filter(f => !filaVisivelNaHome(f)).map(filaNome).join('\n')) + '">+ ' + extras + ' assunto' + (extras > 1 ? 's' : '') + ' do Preventivo</span>' : '');
   box.innerHTML = '<div class="pagina fila-pag"><div class="fl-ola"><div class="fl-ola-t"><h1>Minha fila</h1><span class="fl-oi">Olá, <b>' + esc(S.user.nome) + '</b> 👋</span></div>' +
     (fs.length ? '' : '<p>O administrador ainda não definiu os tipos de processo que você atua.</p>') + '</div>' +
-    '<div class="fl-prod"><div class="fl-hoje"><span>Hoje</span><b>' + p.hoje + '</b><span>processos<br>tratados</span></div></div>' +
+    (() => { const hk = periodo('hoje')[0], dk = S.filaDia || hk, ehHoje = dk === hk; const iso = isoDeChave(dk); return '<div class="fl-prod"><div class="fl-hoje"><span>' + (ehHoje ? 'Hoje' : 'Em ' + iso.split('-').reverse().join('/')) + '</span><b>' + (ehHoje ? p.hoje : prodDoDia(dk)) + '</b><span>processos<br>tratados</span></div>' +
+      '<label class="fl-cal" title="Ver a produção de outro dia">📅<input type="date" id="flDia" max="' + isoDeChave(hk) + '" value="' + iso + '"></label>' + (ehHoje ? '' : '<button class="fl-hojeb" id="flHoje">voltar para hoje</button>') + '</div>'; })() +
     '<div class="fl-painel">' +
     (vis.length ? '<div class="fl-filas">' + vis.map(f => '<div class="fl-f"><span>' + esc(curto(f)) + '</span><b>' + contaFila(f) + '</b><small>' + acaoF(f) + '</small></div>').join('') + '</div>' : (fs.length ? '<p class="obs" style="text-align:center">Seus tipos são do Preventivo; os processos aparecem ao iniciar.</p>' : '<p class="obs" style="text-align:center">Peça ao administrador para configurar seus tipos em <b>Configurações › Distribuição</b>. Enquanto isso, use as planilhas normalmente.</p>')) +
     '<div class="fl-acao"><button class="fl-iniciar" id="flIniciar"' + (fs.length || filaAtuar().meus.length ? '' : ' disabled') + '>▶ Iniciar</button></div>' +
+    '<div class="fl-ult"><button id="flUlt">↺ Meus últimos tratados</button></div>' +
     '</div></div>';
   box.querySelector('#flIniciar').onclick = () => abrirAtuar();
+  const fd = box.querySelector('#flDia'); fd.onchange = () => { if (fd.value) { S.filaDia = fd.value.replace(/-/g, ''); renderFila(); } };
+  box.querySelector('.fl-cal').onclick = ev => { if (ev.target === fd) return; try { fd.showPicker(); } catch (e) { fd.focus(); } };
+  const fh = box.querySelector('#flHoje'); if (fh) fh.onclick = () => { S.filaDia = null; renderFila(); };
+  box.querySelector('#flUlt').onclick = () => abrirUltimos();
 }
 function filaAtuar() {
   const eu = S.user.nome, fs = minhasFilas(), sacPri = distAtual().sacPrimeiro;
@@ -3903,7 +3990,7 @@ const REGRAS_PADRAO = [
   ['PREVENTIVO', 'Preventivo', '']
 ];
 const CAMPOS = ['ID', 'ABA', 'ASSUNTO', 'NSAC', 'CPF', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'ORIGEM', 'LOTE',
-  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR', 'ATRIB_EM', 'APOIO', 'DIST', 'PULOS'];
+  'ATUALIZADO_EM', 'ATUALIZADO_POR', 'TEXTO_ORIGEM', 'STATUS', 'LOTE_RESP', 'OQF', 'CRIADO_EM', 'RENACH', 'HORA_TRAT', 'HORA_POR', 'HORA_TS', 'ORD', 'ARQ', 'EXCL', 'EXCL_EM', 'EXCL_POR', 'ATRIB_EM', 'APOIO', 'DIST', 'PULOS', 'TRAT_EM'];
 const EDITAVEIS = ['NSAC', 'CPF', 'RENACH', 'ASSUNTO', 'SERVIDOR', 'TRATATIVA', 'RETORNO', 'DATA', 'OBSERVACOES', 'STATUS', 'LOTE_RESP'];
 const SO_ADMIN = ['STATUS', 'ASSUNTO', 'DATA', 'LOTE_RESP'];
 const TIPOS_APOIO = [
@@ -4433,6 +4520,7 @@ function criarBackend(fb, op) {
           antes = Object.assign({}, cur);
           if (campo === 'STATUS' && !antes.STATUS) antes.STATUS = 'PENDENTE';
           mud = {}; mud[campo] = valor;
+          if (campo === 'TRATATIVA' && valor !== (cur.TRATATIVA || '')) mud.TRAT_EM = agora();
           if (campo === 'TRATATIVA' && valor && !cur.TRATATIVA) { if (!cur.SERVIDOR && eu.perfil === 'SERVIDORA') mud.SERVIDOR = eu.nome; mud.DATA = hoje(); }
           if (campo === 'TRATATIVA' && valor === 'RETORNO' && d.retorno != null) mud.RETORNO = String(d.retorno).trim().slice(0, 2000);
           if (campo === 'ASSUNTO') mud.OQF = OQF[valor] || '';
