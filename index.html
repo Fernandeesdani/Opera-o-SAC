@@ -1553,6 +1553,7 @@ function renderAdmKpi() {
     if (r.ARQ || r.EXCL || concluido(r) || r.ABA === 'NC') return;
     pend++; if (r.SERVIDOR) comServ++; else semServ++;
   });
+  contarAtuacao();
   const at = S.atuandoAgora;
   box.innerHTML = '<div class="k-pri"><b>' + pend + '</b><span>processos<br>sem tratativa</span></div>' +
     '<div><b>' + semServ + '</b><span>Sem servidor</span></div><div><b>' + comServ + '</b><span>Com servidor</span></div>' +
@@ -1564,28 +1565,45 @@ function renderAdmKpi() {
   box.querySelector('#kAtu').onclick = () => mostrarAtuacaoResumo();
   box.querySelector('#kColarA').onclick = () => abrirColarApoio();
 }
-function mostrarAtuacaoResumo() {
-  const ps = S.atuPessoas || [];
-  const hm = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const g = { ok: [], pa: [], no: [] };
-  ps.forEach(p => {
-    const e = p.eventos, u = e[e.length - 1];
-    if (!e.length) g.no.push([p.nome, '']);
-    else if (u[0] === 'INICIO') g.ok.push([p.nome, 'desde ' + hm(u[1])]);
-    else g.pa.push([p.nome, (u[0] === 'SAIU' ? 'saiu do sistema às ' : 'pausou às ') + hm(u[1])]);
+const msDeAgora = v => { const t = v ? Date.parse(String(v).replace(' ', 'T') + '-03:00') : NaN; return isNaN(t) ? 0 : t; };
+function ultimaAtividade() {
+  const m = {}, h0 = msDeAgora(isoDeChave(periodo('hoje')[0]) + ' 00:00:00');
+  S.reg.forEach(r => {
+    if (!r.SERVIDOR) return;
+    const t = Math.max(msDeAgora(r.TRAT_EM), msDeAgora(r.ATRIB_EM));
+    if (t >= h0 && t > (m[r.SERVIDOR] || 0)) m[r.SERVIDOR] = t;
   });
+  return m;
+}
+function estadoAtu(p, ativ, agoraMs) {
+  const hm = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const e = p.eventos, u = e[e.length - 1], a = ativ[p.nome] || 0, recente = a && agoraMs - a <= 20 * 60000;
+  if (u && u[0] === 'INICIO') return ['ok', 'desde ' + hm(u[1]) + (a > u[1] ? ' · última atividade às ' + hm(a) : '')];
+  if (recente && (!u || a > u[1])) return ['ok', 'última atividade às ' + hm(a)];
+  if (u) return ['pa', (u[0] === 'SAIU' ? 'saiu do sistema às ' : 'pausou às ') + hm(u[1]) + (a > u[1] ? ' · última atividade às ' + hm(a) : '')];
+  if (a) return ['pa', 'última atividade às ' + hm(a)];
+  return ['no', ''];
+}
+function mostrarAtuacaoResumo() {
+  const ps = S.atuPessoas || [], ativ = ultimaAtividade(), ag = Date.now();
+  const g = { ok: [], pa: [], no: [] };
+  ps.forEach(p => { const st = estadoAtu(p, ativ, ag); g[st[0]].push([p.nome, st[1]]); });
   const bloco = (cls, tit, l) => '<div class="ar-g ' + cls + '"><h4>' + tit + ' <b>' + l.length + '</b></h4>' + (l.length ? l.sort((a, b) => a[0].localeCompare(b[0])).map(x => '<div><span>' + esc(x[0]) + '</span><small>' + esc(x[1]) + '</small></div>').join('') : '<p class="obs" style="margin:4px 0">ninguém</p>') + '</div>';
   modal('Atuação agora', '<div class="ar-grade">' + bloco('ka-ok', 'Atuando agora', g.ok) + bloco('ka-pa', 'Em pausa', g.pa) + bloco('ka-no', 'Não iniciaram hoje', g.no) + '</div>', [{ t: 'Atualizar', f: async () => { await atualizarAtuandoAgora(); setTimeout(mostrarAtuacaoResumo, 0); } }, { t: 'Fechar', pri: true }], 720);
+}
+function contarAtuacao() {
+  const ps = S.atuPessoas; if (!ps) return;
+  const ativ = ultimaAtividade(), ag = Date.now(), c = { ok: 0, pa: 0, no: 0 };
+  ps.forEach(p => c[estadoAtu(p, ativ, ag)[0]]++);
+  S.atuandoAgora = [c.ok, c.pa, c.no];
 }
 async function atualizarAtuandoAgora() {
   if (!S.user || !isAdmin()) return;
   try {
     const d = await chamar('atuacaoDia', {});
     const ps = d.pessoas.filter(p => p.ativo);
-    const ag = ps.filter(p => { const e = p.eventos; return e.length && e[e.length - 1][0] === 'INICIO'; }).length;
-    const nao = ps.filter(p => !p.eventos.length).length;
-    S.atuandoAgora = [ag, ps.length - ag - nao, nao];
     S.atuPessoas = ps;
+    contarAtuacao();
   } catch (e) { }
   renderAdmKpi();
   clearTimeout(S.atuAgT); S.atuAgT = setTimeout(atualizarAtuandoAgora, 60000);
@@ -2715,7 +2733,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 9.1</span>';
+  h += '<span class="ver">versão 9.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3963,7 +3981,7 @@ function lembrarBackup() {
 }
 
 window.__iniciarUI = async function () {
-  window.BACK.aoConexao(on => { S.conectado = on; if (S.user && !S.pendentes) marcarSalvo(''); });
+  window.BACK.aoConexao(on => { if (on && S.caiuConexao && S.atuando && S.user) chamar('registrarAtuacao', { tipo: 'INICIO' }).catch(() => {}); if (!on && S.user) S.caiuConexao = true; else if (on) S.caiuConexao = false; S.conectado = on; if (S.user && !S.pendentes) marcarSalvo(''); });
   const r = await window.BACK.aoIniciar();
   if (r) { S.token = 'firebase'; S.user = r.usuario; if (r.trocarSenha) abrirTrocaSenha(true); else iniciar(); return; }
   telaInicial();
