@@ -696,6 +696,27 @@ body{background:#F4F6FA}
 .ex-ac button small{font-size:11px;color:var(--sub)}
 .ex-ac button:hover{border-color:#B9CDE4}
 .ex-ac button.on{border-color:var(--marinho);background:#E3EEFB;box-shadow:inset 0 0 0 1px var(--marinho)}
+.aba-nova{border:1.5px dashed #9AB3CF !important;background:#F5F9FD !important;color:var(--marinho) !important}
+.aba-nova .at-ico{background:#E3EEFB !important;color:var(--marinho)}
+.aba-nova:hover{background:#EAF2FB !important;border-color:var(--marinho) !important}
+.nv-tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.nv-tipos button{border:1px solid var(--linha);border-radius:8px;background:#fff;padding:10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.nv-tipos button b{color:var(--marinho);font-size:13.5px}
+.nv-tipos button small{color:var(--sub);font-size:11.5px;line-height:1.35}
+.nv-tipos button.on{border-color:var(--marinho);background:#E3EEFB;box-shadow:inset 0 0 0 1px var(--marinho)}
+.nv-tipos button:disabled{opacity:.5;cursor:default}
+.nv-lista{margin-top:14px;border-top:1px solid var(--linha);padding-top:10px}
+.nv-lt{font-weight:700;font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+.nv-it{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--linha)}
+.nv-it div{flex:1;display:flex;flex-direction:column}
+.nv-it b{font-size:13px}
+.nv-it span{font-size:11.5px;color:var(--sub)}
+.ex-prev{margin-top:14px;padding:10px 12px;border:1px solid #C9DAEE;background:#EEF4FB;border-radius:8px;font-size:12.5px}
+.ex-pt{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.ex-pt b{color:var(--marinho)}
+.ex-pt span{color:var(--sub)}
+.ex-pl{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px}
+.ex-pl input{border:1px solid #C9D5E3;border-radius:6px;padding:7px 9px;font:inherit;font-size:13px;min-width:0}
 .ap-dica{background:#EEF4FB;border:1px solid #C9DAEE;border-radius:6px;padding:8px 10px;margin:8px 0 0}
 .ap-obsx{margin-top:10px}
 .ap-obsx label{display:block;font-weight:600;font-size:12.5px;color:var(--txt);margin-bottom:4px}
@@ -1346,7 +1367,7 @@ async function iniciar() {
   try {
     const d = await chamar('carregar');
     Object.assign(S, {
-      user: d.usuario, abas: d.abas.map(a => Object.assign({}, a)), nomeExtra: d.nomeExtra || '', extras: d.extras || {}, tratGeral: d.tratGeral, tratPrev: d.tratPrev, tratPrevDesb: d.tratPrevDesb || ['DESBLOQUEADO', 'RETORNO'], status: d.status, loteResp: d.loteResp,
+      user: d.usuario, abas: d.abas.map(a => Object.assign({}, a)), nomeExtra: d.nomeExtra || '', extras: d.extras || {}, assuntosNovos: d.assuntosNovos || [], tratGeral: d.tratGeral, tratPrev: d.tratPrev, tratPrevDesb: d.tratPrevDesb || ['DESBLOQUEADO', 'RETORNO'], status: d.status, loteResp: d.loteResp,
       assuntos: d.assuntos, tiposApoio: d.tiposApoio || [], assuntoAntigo: d.assuntoAntigo || [], oqf: d.oqf, a164com: d.a164com, servidoras: d.servidoras, contam: d.contam, limite: d.limite || 20, campos: d.campos,
       ultimoLote: d.ultimoLote, ultimaImportacao: d.ultimaImportacao, ultimoBackup: d.ultimoBackup
     });
@@ -1415,6 +1436,7 @@ function colunasDe(aba, assunto) {
   if (aba === 'PREV') {
     const c = [/A164/.test(assunto || '') ? COLS.CPFA : COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
     if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE, COLS.APOIO);
+    else if (ehAssuntoNovo(assunto)) c.push(COLS.NSACP, COLS.OBS, COLS.APOIO);
     return c;
   }
   if (ehExtra(aba)) return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, ext(aba).oqf ? [COLS.OQF] : [], [COLS.OBS, COLS.STATUS]);
@@ -1519,14 +1541,15 @@ function irParaRegistro(r) {
   if (i < 0) { S.filtros[chaveVista()] = {}; refiltrar(); atualizarTudo(true); i = S.ordem.indexOf(r); }
   if (i >= 0) selecionar(i, colAtual()[0].k);
 }
-const EXTRAS = ['DSIM', 'EXT2'];
+const EXTRAS = ['DSIM', 'EXT2', 'EXT3', 'EXT4'];
+function ehAssuntoNovo(a) { return (S.assuntosNovos || []).some(x => x.nome === a); }
 function ehExtra(id) { return EXTRAS.indexOf(id) >= 0; }
 function ext(id) { return (S.extras || {})[id] || { nome: id === 'DSIM' ? S.nomeExtra || '' : '', oqf: '', acao: 'emi' }; }
-function padraoExtra(id) { return id === 'DSIM' ? 'Aba extra 1' : 'Aba extra 2'; }
+function padraoExtra(id) { return 'Planilha extra ' + (EXTRAS.indexOf(id) + 1); }
 function aplicarNomeExtra() {
   EXTRAS.forEach(id => { const a = S.abas.find(x => x.id === id); if (a) { const n = ext(id).nome; a.nome = n || padraoExtra(id); a.curto = n || padraoExtra(id); a.cor = '#8A95A3'; } });
 }
-function abaVisivel(a) { if (isApoio()) return EMISSAO.indexOf(a.id) >= 0 || a.id === 'PREV'; return !ehExtra(a.id) || !!ext(a.id).nome || isAdmin(); }
+function abaVisivel(a) { if (isApoio()) return EMISSAO.indexOf(a.id) >= 0 || a.id === 'PREV'; return !ehExtra(a.id) || !!ext(a.id).nome; }
 const ACOES = { atu: ['PARA ATUALIZAR', 'atu', 'Para atualizar'], desb: ['PARA DESBLOQUEAR', 'desb', 'Para desbloquear'], emi: ['PARA EMITIR', 'emi', 'Para emitir'] };
 function clsFila(f) { return ehExtra(f) ? ext(f).acao : /^PREV:.*DESBLOQUEIO/i.test(f) ? 'desb' : /^PREV:/.test(f) ? 'atu' : 'emi'; }
 async function rolarDatas() {
@@ -1639,13 +1662,75 @@ function montarAbas() {
       '<span class="at-ico">' + ico(a.id, ativa ? '#fff' : a.cor) + '</span>' +
       '<span class="at-txt"><span class="at-nome">' + (vazia ? '<i>' + esc(padraoExtra(a.id)) + ' (sem nome)</i>' : esc(a.nome)) + '</span>' +
       '<span class="at-sub">' + (adm ? (n ? '<b>' + n + '</b> sem tratativa' : 'tudo tratado') : (n ? '<b>' + n + '</b> ' + (n === 1 ? 'vazio' : 'vazios') : 'nenhum vazio')) + '</span></span>' +
-      (extra && isAdmin() ? '<span class="aba-ed" data-renomear="' + a.id + '" title="Configurar esta aba extra"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>' : '') + '</button>';
-  }).join('');
+      (extra && isAdmin() ? '<span class="aba-ed" data-renomear="' + a.id + '" title="Configurar esta planilha"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>' : '') + '</button>';
+  }).join('') + (isAdmin() ? '<button class="aba aba-t aba-nova" data-nova="1" title="Incluir uma planilha de atendimento ou um assunto do Preventivo"><span class="at-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="at-txt"><span class="at-nome">Nova planilha</span><span class="at-sub">ou assunto</span></span></button>' : '');
 }
 $('#abas').addEventListener('click', e => {
   const re = e.target.closest('[data-renomear]'); if (re) { e.stopPropagation(); renomearExtra(re.dataset.renomear); return; }
+  if (e.target.closest('[data-nova]')) { abrirNovo(); return; }
   const b = e.target.closest('[data-aba]'); if (b) abrirAba(b.dataset.aba);
 });
+function aplicarAssuntos(r) {
+  if (r.assuntos) S.assuntos = r.assuntos; if (r.oqf) S.oqf = r.oqf; if (r.assuntosNovos) S.assuntosNovos = r.assuntosNovos;
+  if (r.extras) { S.extras = r.extras; S.nomeExtra = (r.extras.DSIM || {}).nome || ''; }
+}
+function abrirNovo(tipoIni) {
+  if (!isAdmin()) return;
+  const livre = EXTRAS.find(id => !ext(id).nome);
+  const opA = [['atu', 'Para atualizar', 'ATUALIZADO e RETORNO'], ['desb', 'Para desbloquear', 'DESBLOQUEADO e RETORNO'], ['emi', 'Para emitir', 'tratativas de emissão']];
+  const lista = () => (S.assuntosNovos || []).length ? '<div class="nv-lista"><div class="nv-lt">Assuntos do Preventivo criados</div>' + S.assuntosNovos.map(a => '<div class="nv-it"><div><b>' + esc(a.nome) + '</b><span>O que fazer: ' + esc(a.oqf || '—') + '</span></div><button class="btn" data-ed="' + esc(a.nome) + '">Editar</button><button class="btn" data-rm="' + esc(a.nome) + '">Remover</button></div>').join('') + '</div>' : '';
+  let tipo = tipoIni || 'assunto', editando = null;
+  const m = modal('Nova planilha ou assunto',
+    '<div class="nv-tipos"><button type="button" data-t="assunto"><b>Assunto do Preventivo</b><small>Entra como uma nova aba dentro do Preventivo, no mesmo formato dos demais (modelo Para atualizar).</small></button>' +
+    '<button type="button" data-t="planilha"' + (livre ? '' : ' disabled') + '><b>Planilha de atendimento</b><small>' + (livre ? 'Entra ao lado das planilhas de atendimento, com modelo à sua escolha.' : 'Limite de ' + EXTRAS.length + ' planilhas extras atingido.') + '</small></button></div>' +
+    '<div class="ex-cfg"><label for="nvNome" id="nvNomeL">Nome</label><input type="text" id="nvNome" maxlength="60">' +
+    '<label for="nvOqf">O que fazer <small>(aparece para o servidor em cada caso)</small></label><input type="text" id="nvOqf" maxlength="300" placeholder="Ex.: TEVE">' +
+    '<div id="nvModelo"><label>Modelo na tela do servidor</label><div class="ex-ac">' + opA.map(o => '<button type="button" data-a="' + o[0] + '" class="' + (o[0] === 'atu' ? 'on' : '') + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>').join('') + '</div></div></div>' +
+    '<div id="nvLista">' + lista() + '</div>',
+    [{ t: 'Fechar' }, { t: 'Salvar', pri: true, f: async () => {
+      const nome = m.querySelector('#nvNome').value.trim(), oqf = m.querySelector('#nvOqf').value.trim();
+      if (!nome) throw new Error('Informe o nome.');
+      if (tipo === 'assunto') {
+        const r = await chamar('salvarAssunto', { nome: nome, oqf: oqf, novo: !editando });
+        aplicarAssuntos(r); montarAbas(); abrirAba('PREV', r.nome);
+        toast((editando ? 'Assunto atualizado: ' : 'Assunto criado no Preventivo: ') + r.nome + '.', 'ok', 3500);
+      } else {
+        const acao = m.querySelector('#nvModelo .on').dataset.a;
+        const r = await chamar('salvarExtra', { id: livre, nome: nome, oqf: oqf, acao: acao });
+        S.extras = r; if (livre === 'DSIM') S.nomeExtra = r.DSIM.nome;
+        montarAbas(); abrirAba(livre);
+        toast('Planilha "' + nome + '" criada.', 'ok', 3500);
+      }
+    } }], 640);
+  const ajustar = () => {
+    m.querySelectorAll('.nv-tipos button').forEach(b => b.classList.toggle('on', b.dataset.t === tipo));
+    m.querySelector('#nvModelo').hidden = tipo !== 'planilha';
+    m.querySelector('#nvNomeL').textContent = tipo === 'assunto' ? 'Nome do assunto' : 'Nome da planilha';
+    m.querySelector('#nvNome').placeholder = tipo === 'assunto' ? 'Ex.: ATUALIZAÇÃO TEÓRICO' : 'Ex.: Mutirão de dezembro';
+    m.querySelector('#nvNome').disabled = !!editando;
+    m.querySelector('#nvLista').hidden = tipo !== 'assunto';
+  };
+  const ligarLista = () => {
+    m.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const a = S.assuntosNovos.find(x => x.nome === b.dataset.ed); tipo = 'assunto'; editando = a.nome; m.querySelector('#nvNome').value = a.nome; m.querySelector('#nvOqf').value = a.oqf; ajustar(); m.querySelector('#nvOqf').focus(); });
+    m.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+      try { const r = await chamar('removerAssunto', { nome: b.dataset.rm }); aplicarAssuntos(r); montarAbas(); if (S.aba === 'PREV' && S.assunto === b.dataset.rm) abrirAba('PREV', S.a164com); m.querySelector('#nvLista').innerHTML = lista(); ligarLista(); toast('Assunto removido.', 'ok'); }
+      catch (e) { toast(e.message, 'erro', 5000); }
+    });
+  };
+  m.querySelectorAll('.nv-tipos button').forEach(b => b.onclick = () => { if (b.disabled) return; tipo = b.dataset.t; editando = null; m.querySelector('#nvNome').value = ''; ajustar(); m.querySelector('#nvNome').focus(); });
+  m.querySelectorAll('.ex-ac button').forEach(b => b.onclick = () => m.querySelectorAll('.ex-ac button').forEach(x => x.classList.toggle('on', x === b)));
+  m.querySelectorAll('input').forEach(x => { x.addEventListener('keydown', ev => ev.stopPropagation()); x.addEventListener('paste', ev => ev.stopPropagation()); });
+  ligarLista(); ajustar();
+  setTimeout(() => m.querySelector('#nvNome').focus(), 50);
+}
+async function extraParaPreventivo(id, m, nome, oqf) {
+  if (!nome) throw new Error('Informe o nome do assunto.');
+  const r = await chamar('extraParaPreventivo', { id: id, nome: nome, oqf: oqf });
+  aplicarAssuntos(r); (r.registros || []).forEach(mesclar);
+  if (m) m.remove();
+  montarAbas(); abrirAba('PREV', r.assunto);
+  toast(r.movidos + ' caso(s) movido(s) para Preventivo › ' + r.assunto + '.', 'ok', 4000);
+}
 function renomearExtra(id) {
   if (!isAdmin()) return;
   id = ehExtra(id) ? id : 'DSIM';
@@ -1665,6 +1750,12 @@ function renomearExtra(id) {
     } }], 560);
   m.querySelectorAll('.ex-ac button').forEach(b => b.onclick = () => m.querySelectorAll('.ex-ac button').forEach(x => x.classList.toggle('on', x === b)));
   m.querySelectorAll('input,textarea').forEach(x => { x.addEventListener('keydown', ev => ev.stopPropagation()); x.addEventListener('paste', ev => ev.stopPropagation()); });
+  const bx = document.createElement('div'); bx.className = 'ex-prev';
+  bx.innerHTML = '<div class="ex-pt"><b>Transformar em assunto do Preventivo</b><span>A planilha sai das planilhas de atendimento e os casos dela vão junto para o Preventivo.</span></div>' +
+    '<div class="ex-pl"><input type="text" id="exPNome" maxlength="60" value="' + esc((e.nome || '').toUpperCase()) + '" placeholder="Nome do assunto"><input type="text" id="exPOqf" maxlength="300" value="TEVE" placeholder="O que fazer"><button class="btn" type="button">Mover para o Preventivo</button></div>';
+  m.querySelector('.ex-cfg').after(bx);
+  bx.querySelectorAll('input').forEach(x => { x.addEventListener('keydown', ev => ev.stopPropagation()); x.addEventListener('paste', ev => ev.stopPropagation()); });
+  bx.querySelector('button').onclick = async () => { const b = bx.querySelector('button'); b.disabled = true; try { await extraParaPreventivo(id, m, bx.querySelector('#exPNome').value.trim(), bx.querySelector('#exPOqf').value.trim()); } catch (er) { toast(er.message, 'erro', 5000); b.disabled = false; } };
   setTimeout(() => m.querySelector('#exNome').focus(), 50);
 }
 function abrirAba(id, assunto) {
@@ -2763,7 +2854,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 9.5</span>';
+  h += '<span class="ver">versão 9.6</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2840,12 +2931,14 @@ function abrirColar() {
   const ops = [
     { modo: 'EMISSAO', rotulo: 'EMISSÃO', cod: '1', cor: '#1F4E79', desc: 'Cada linha vai para a aba do seu Tipo de RENACH (1ª Hab., 2ª Via, Renovação, Adição, Nova Hab. | Reab.)' },
     { modo: 'PREV', rotulo: 'PREVENTIVO', cod: '2', cor: '#14A6D8', desc: 'Cada linha vai para o seu assunto (A164, CCAB, TRRC,S, Desbloqueio outro Estado, Desbloqueio via SIM) pelo texto da linha' },
-    { modo: 'A164COM', rotulo: 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)', cod: '3', cor: '#C62828', desc: 'Tudo vai para o assunto prioritário do Preventivo' }
+    { modo: 'A164COM', rotulo: 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)', cod: '3', cor: '#C62828', desc: 'Tudo vai para o assunto prioritário do Preventivo' },
+    { modo: 'NOVOS', rotulo: 'NOVOS ASSUNTOS E PLANILHAS', cod: '4', cor: '#5B6B7F', desc: 'Assuntos do Preventivo e planilhas criados em "Nova planilha". Você cola o Nº do SAC e o CPF manualmente' }
   ];
+  const ir = d => { if (d.modo !== 'NOVOS') return passoColagem(d); if (!(S.assuntosNovos || []).length && !EXTRAS.some(id => ext(id).nome)) { toast('Nenhum assunto ou planilha nova criada ainda. Use o botão "Nova planilha" ao lado das planilhas de atendimento.', 'aviso', 6000); return; } abrirColarApoio(true); };
   const sel = { i: S.aba === 'PREV' ? (S.assunto === S.a164com ? 2 : 1) : 0 };
   const m = modal('COLAR · o que será importado?', '<p class="obs">Escolha o tipo de conteúdo que você vai colar.</p>' + botoesDest(ops, sel.i),
-    [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => passoColagem(ops[sel.i]), 0); } }], 600);
-  opcoesDest(m, ops, sel, passoColagem);
+    [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => ir(ops[sel.i]), 0); } }], 600);
+  opcoesDest(m, ops, sel, ir);
 }
 function separarSacCpf(txt) {
   const sacs = [], cpfs = [];
@@ -2861,14 +2954,17 @@ function separarSacCpf(txt) {
 }
 function linhasDe(t) { const l = String(t || '').split(/\r?\n/).map(x => x.trim()); while (l.length && !l[l.length - 1]) l.pop(); return l; }
 function nomeTipoFixo(t) { if (/^PREV:/.test(t || '')) return 'Preventivo › ' + t.slice(5); if (/^EXT:/.test(t || '')) return nomeAba(t.slice(4)); return ((S.tiposApoio || []).find(x => x[0] === t) || ['', t])[1]; }
-function abrirColarApoio() {
+function abrirColarApoio(soNovos) {
+  soNovos = soNovos === true;
   if (S.view !== 'grid') abrirAba(S.aba);
   const tAp = S.tiposApoio || [];
   const opE = tAp.filter(t => t[0] !== 'A164COM').map(t => '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>').join('');
   const opP = tAp.filter(t => t[0] === 'A164COM').map(t => '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>').join('') +
     (isAdmin() ? S.assuntos.filter(a => a !== S.a164com).map(a => '<option value="PREV:' + esc(a) + '">' + esc(a) + '</option>').join('') : '');
   const opX = isAdmin() ? EXTRAS.filter(id => ext(id).nome).map(id => '<option value="EXT:' + id + '">' + esc(ext(id).nome) + '</option>').join('') : '';
-  const ops = '<optgroup label="Emissão">' + opE + '</optgroup>' + (opP ? '<optgroup label="Preventivo">' + opP + '</optgroup>' : '') + (opX ? '<optgroup label="Abas extras">' + opX + '</optgroup>' : '');
+  const opN = (S.assuntosNovos || []).map(a => '<option value="PREV:' + esc(a.nome) + '">' + esc(a.nome) + '</option>').join('');
+  const ops = soNovos ? (opN ? '<optgroup label="Preventivo · novos assuntos">' + opN + '</optgroup>' : '') + (opX ? '<optgroup label="Planilhas novas">' + opX + '</optgroup>' : '')
+    : '<optgroup label="Emissão">' + opE + '</optgroup>' + (opP ? '<optgroup label="Preventivo">' + opP + '</optgroup>' : '') + (opX ? '<optgroup label="Planilhas extras">' + opX + '</optgroup>' : '');
   const caixa = (id, rot, ph) => '<div class="ap-cx"><label for="' + id + '">' + rot + ' <span class="ap-n" id="' + id + 'N">0</span></label><textarea id="' + id + '" rows="10" placeholder="' + ph + '" spellcheck="false"></textarea></div>';
   const m = modal('COLAR CASOS',
     '<p class="obs" style="margin-top:0">Cole os <b>CPF</b> e, quando houver, os <b>Nº do SAC</b>, <b>um por linha</b>, na mesma ordem (a 1ª linha do SAC corresponde à 1ª linha do CPF). <b>O Nº do SAC não é obrigatório</b>: linhas sem SAC entram só com o CPF. Se você colar SAC e CPF juntos num só campo, o sistema separa sozinho. Casos com SAC ou CPF já cadastrados não serão incluídos.</p>' +
@@ -2897,7 +2993,7 @@ function abrirColarApoio() {
   const sT = m.querySelector('#apTipo');
   const contar = () => {
     const a = linhasDe(tS.value).length, b = linhasDe(tC.value).length;
-    const ls0 = linhasDe(tS.value), semSac = b - ls0.filter(Boolean).length, prevSo = /^PREV:/.test(sT.value);
+    const ls0 = linhasDe(tS.value), semSac = b - ls0.filter(Boolean).length, prevSo = /^PREV:/.test(sT.value) && !ehAssuntoNovo(sT.value.slice(5));
     const dc = m.querySelector('#apDica');
     dc.innerHTML = prevSo && ls0.some(Boolean) ? 'Em <b>Preventivo › ' + esc(sT.value.slice(5)) + '</b> o Nº do SAC não é gravado: os casos entram só com o CPF.'
       : b && semSac >= b ? 'Você colou <b>somente CPFs</b>: os casos entram na aba escolhida com o CPF na coluna CPF e o Nº do SAC vazio.'
@@ -2953,7 +3049,7 @@ function colagemPrevAuto(txt) {
   chamar('inserirPreventivo', { auto: true, linhas: regs, previa: true }).then(p => {
     carregando(false);
     const cores = ['#C62828', '#14365C', '#14365C', '#14365C', '#14365C', '#14365C'];
-    const tiles = S.assuntos.map((a, i) => '<div style="--c:' + cores[i] + '"><span>P' + (i + 1) + ' · ' + esc(a) + '</span><b>' + (p.porAssunto[a] || 0) + '</b></div>').join('') +
+    const tiles = S.assuntos.map((a, i) => '<div style="--c:' + (cores[i] || '#14365C') + '"><span>P' + (i + 1) + ' · ' + esc(a) + '</span><b>' + (p.porAssunto[a] || 0) + '</b></div>').join('') +
       '<div style="--c:#8A95A3"><span>Não identificados</span><b>' + (p.semAssunto || 0) + '</b></div>';
     const tagDe = t => t === 'Novo' ? 'tag-novo' : t === 'Já cadastrado' ? 'tag-dup' : t === 'Não identificado' ? 'tag-nc' : 'tag-rep';
     const h = '<div class="resumo resumo-abas" style="grid-template-columns:repeat(4,1fr)">' + tiles + '</div>' +
@@ -2970,7 +3066,7 @@ function colagemPrevAuto(txt) {
         res.registros.forEach(a => mesclar(a));
         const maior = S.assuntos.slice().sort((x, y) => (res.porAssunto[y] || 0) - (res.porAssunto[x] || 0))[0];
         abrirAba('PREV', (res.porAssunto[maior] ? maior : S.assunto) || S.a164com);
-        const h2 = '<div class="resumo resumo-abas" style="grid-template-columns:repeat(4,1fr)">' + S.assuntos.map((a, i) => '<div style="--c:' + cores[i] + '"><span>P' + (i + 1) + ' · ' + esc(a) + '</span><b>' + (res.porAssunto[a] || 0) + '</b></div>').join('') + '<div style="--c:#8A95A3"><span>Sem assunto</span><b>' + (res.semAssunto || 0) + '</b></div></div>' +
+        const h2 = '<div class="resumo resumo-abas" style="grid-template-columns:repeat(4,1fr)">' + S.assuntos.map((a, i) => '<div style="--c:' + (cores[i] || '#14365C') + '"><span>P' + (i + 1) + ' · ' + esc(a) + '</span><b>' + (res.porAssunto[a] || 0) + '</b></div>').join('') + '<div style="--c:#8A95A3"><span>Sem assunto</span><b>' + (res.semAssunto || 0) + '</b></div></div>' +
           '<p class="obs" style="margin:0"><b>' + res.inseridos + '</b> registro(s) inserido(s)' + (res.duplicados ? ', ' + res.duplicados + ' já existente(s)' : '') + '.</p>';
         modal('Importação concluída', h2, [{ t: 'OK', pri: true }], 760);
       } finally { carregando(false); }
@@ -3224,12 +3320,13 @@ const livre = r => !r.TRATATIVA && !r.ARQ && !r.EXCL && !concluido(r) && r.ABA !
 const pulouEu = r => String(r.PULOS || '').split('|').indexOf(S.user.nome) >= 0;
 function acaoDe(r) {
   if (ehExtra(r.ABA)) return ACOES[ext(r.ABA).acao].slice(0, 2);
-  const desb = (r.ABA === 'PREV' && ehDesbAss(assuntoDe(r))) || /DESBLOQUEIO VIA SIM/i.test(String(r.OBSERVACOES || '')) || /DESBLOQUEIO VIA SIM/i.test(String(r.TEXTO_ORIGEM || ''));
+  if (r.ABA === 'PREV') return ehDesbAss(assuntoDe(r)) ? ['PARA DESBLOQUEAR', 'desb'] : ['PARA ATUALIZAR', 'atu'];
+  const desb = /DESBLOQUEIO VIA SIM/i.test(String(r.OBSERVACOES || '')) || /DESBLOQUEIO VIA SIM/i.test(String(r.TEXTO_ORIGEM || ''));
   if (desb) return ['PARA DESBLOQUEAR', 'desb'];
   if (r.ABA === 'PREV') return ['PARA ATUALIZAR', 'atu'];
   return ['PARA EMITIR', 'emi'];
 }
-function filaVisivelNaHome(f) { return !/^PREV:/.test(f) || f === 'PREV:' + S.a164com; }
+function filaVisivelNaHome(f) { return !/^PREV:/.test(f) || f === 'PREV:' + S.a164com || ehAssuntoNovo(f.slice(5)); }
 function contaFila(f) { const eu = S.user.nome; return S.reg.filter(r => filaDe(r) === f && livre(r) && (r.SERVIDOR === eu || (!r.SERVIDOR && !pulouEu(r)))).length; }
 function producaoServ() {
   const eu = S.user.nome, h = periodo('hoje'), sem = periodo('semana'), mes = periodo('mes');
@@ -4047,6 +4144,7 @@ window.__configMudou = function (c) {
   if (!S.user) return;
   if (c.minParado) S.minParado = c.minParado;
   if (c.distribuicao) { S.distrib = c.distribuicao; if (!gestor()) montarBotaoAtuar(); if ($('#distBox') && !S.distSujo) { S.distEdit = null; renderDistrib(); } }
+  if (c.assuntos && JSON.stringify([c.assuntos, c.oqf]) !== JSON.stringify([S.assuntos, S.oqf])) { aplicarAssuntos({ assuntos: c.assuntos, oqf: c.oqf, assuntosNovos: c.assuntosNovos }); montarAbas(); if (S.view === 'grid' && S.aba === 'PREV') atualizarTudo(false); if (S.view === 'fila') renderFila(); }
   if (c.extras && JSON.stringify(c.extras) !== JSON.stringify(S.extras)) { S.extras = c.extras; S.nomeExtra = (c.extras.DSIM || {}).nome || ''; montarAbas(); if (ehExtra(S.aba) && S.view === 'grid') atualizarTudo(false); if (S.view === 'fila') renderFila(); }
   else if (c.nomeExtra !== undefined && c.nomeExtra !== S.nomeExtra) { S.nomeExtra = c.nomeExtra; montarAbas(); }
   S.servidoras = c.servidoras; S.contam = c.contam; if (S.user && !isAdmin() && !isApoio() && S.servidoras.indexOf(S.user.nome) < 0) S.servidoras.push(S.user.nome); S.limite = c.limite || 20;
@@ -4079,9 +4177,11 @@ const ABAS = [
   { id: 'REAB',  nome: 'Nova Habilitação | Reabilitação', curto: 'Nova',         cor: '#1FA35B' },
   { id: 'PREV',  nome: 'Preventivo',                      curto: 'Preventivo',   cor: '#14A6D8' },
   { id: 'DSIM',  nome: 'Desbloqueio via SIM',             curto: 'Desb. SIM',    cor: '#C62828' },
-  { id: 'EXT2',  nome: 'Aba extra 2',                     curto: 'Extra 2',      cor: '#8A95A3' }
+  { id: 'EXT2',  nome: 'Planilha extra 2',                curto: 'Extra 2',      cor: '#8A95A3' },
+  { id: 'EXT3',  nome: 'Planilha extra 3',                curto: 'Extra 3',      cor: '#8A95A3' },
+  { id: 'EXT4',  nome: 'Planilha extra 4',                curto: 'Extra 4',      cor: '#8A95A3' }
 ];
-const EXTRAS = ['DSIM', 'EXT2'];
+const EXTRAS = ['DSIM', 'EXT2', 'EXT3', 'EXT4'];
 const LIXEIRA = 'LIXEIRA';
 const SERVIDORAS_PADRAO = ['Clarita', 'Sabrina', 'Claudia'];
 const A164_COM = 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)';
@@ -4257,6 +4357,12 @@ function criarBackend(fb, op) {
   let cache = {};
   let usuarios = {};
   let config = {};
+  const assuntosNovos = () => (Array.isArray(config.assuntosNovos) ? config.assuntosNovos : Object.values(config.assuntosNovos || {})).filter(a => a && a.nome).map(a => ({ nome: String(a.nome), oqf: String(a.oqf || '') }));
+  const assuntosTodos = () => ASSUNTOS.concat(assuntosNovos().map(a => a.nome).filter(n => ASSUNTOS.indexOf(n) < 0));
+  const ehAssunto = a => assuntosTodos().indexOf(a) >= 0;
+  const ehAssuntoNovo = a => ASSUNTOS.indexOf(a) < 0 && ehAssunto(a);
+  const oqfDe = a => { if (OQF[a] != null) return OQF[a]; const n = assuntosNovos().find(x => x.nome === a); return n ? n.oqf : ''; };
+  const oqfMapa = () => { const o = Object.assign({}, OQF); assuntosNovos().forEach(a => { if (o[a.nome] == null) o[a.nome] = a.oqf; }); return o; };
   const extrasCfg = () => {
     const o = {}, ex = config.extras || {};
     EXTRAS.forEach(id => {
@@ -4362,7 +4468,7 @@ function criarBackend(fb, op) {
       if (eu && (!meu || meu.ativo !== true || meu.substituidoPor)) encerrar();
       else if (eu && meu && meu.perfil !== eu.perfil) encerrar();
     }, () => encerrar()));
-    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidorasTodas(), contam: contam(), limite: limite(), nomeExtra: String(config.nomeExtra || ''), extras: extrasCfg(), minParado: minParado(), distribuicao: distribuicao() }); }, () => {}));
+    desligar.push(fb.onValue(R('config'), s => { config = s.val() || {}; if (op.aoConfig) op.aoConfig({ servidoras: servidorasTodas(), contam: contam(), limite: limite(), nomeExtra: String(config.nomeExtra || ''), extras: extrasCfg(), assuntos: assuntosTodos(), oqf: oqfMapa(), assuntosNovos: assuntosNovos(), minParado: minParado(), distribuicao: distribuicao() }); }, () => {}));
     desligar.push(fb.onValue(R('meta'), s => { meta = s.val() || {}; }, () => {}));
     if (isAdmin()) {
       desligar.push(fb.onValue(R('tratHora'), s => {
@@ -4408,7 +4514,7 @@ function criarBackend(fb, op) {
         if (v && lista.indexOf(v) < 0 && !(r && r.ABA !== 'PREV' && TRAT_LEGADO.indexOf(v) >= 0)) throw new Error('Tratativa inválida para esta aba: ' + v);
         return v;
       }
-      case 'ASSUNTO': v = assuntoAtual(v); if (v && ASSUNTOS.indexOf(v) < 0) throw new Error('Assunto inválido: ' + v); return v;
+      case 'ASSUNTO': v = assuntoAtual(v); if (v && !ehAssunto(v)) throw new Error('Assunto inválido: ' + v); return v;
       case 'STATUS': if (STATUS_OPCOES.indexOf(v) < 0) throw new Error('Status inválido: ' + v); return v;
       case 'LOTE_RESP': if (v && v !== LOTE_RESP_OPCAO) throw new Error('Opção inválida.'); return v;
       case 'DATA': {
@@ -4446,6 +4552,42 @@ function criarBackend(fb, op) {
     Object.keys(cache).forEach(id => { const r = cache[id]; if (r.ABA === 'DSIM' && !r.ARQ && !r.EXCL) { upd['registros/' + id + '/ARQ'] = dia; cache[id] = Object.assign({}, r, { ARQ: dia }); } });
     upd['meta/dsimVazia'] = true;
     try { await fb.update(R(''), upd); meta.dsimVazia = true; } catch (e) { console.warn('aba extra', e); }
+  }
+  async function salvarAssuntosNovos(lista) {
+    try { await fb.set(R('config/assuntosNovos'), lista); } catch (e) { throw erroFirebase(e); }
+    config.assuntosNovos = lista;
+  }
+  async function extraParaPrev(id, nome, oqf) {
+    nome = String(nome || '').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 60);
+    if (EXTRAS.indexOf(id) < 0 || !nome) throw new Error('Dados inválidos.');
+    if (ASSUNTOS.indexOf(nome) >= 0) throw new Error('Já existe um assunto fixo com esse nome.');
+    const lista = assuntosNovos();
+    const ja = lista.find(a => a.nome === nome);
+    if (ja) { if (oqf != null) ja.oqf = String(oqf).trim(); } else lista.push({ nome: nome, oqf: String(oqf == null ? 'TEVE' : oqf).trim() });
+    await salvarAssuntosNovos(lista);
+    const q = agora(), upd = {}, ids = Object.keys(cache).filter(k => cache[k].ABA === id);
+    ids.forEach(k => {
+      const r = cache[k];
+      Object.assign(upd, { ['registros/' + k + '/ABA']: 'PREV', ['registros/' + k + '/ASSUNTO']: nome, ['registros/' + k + '/OQF']: oqfDe(nome), ['registros/' + k + '/CHAVE']: chaveDe(r.NSAC, r.CPF, nome), ['registros/' + k + '/ATUALIZADO_EM']: q, ['registros/' + k + '/ATUALIZADO_POR']: eu.nome });
+    });
+    upd['config/extras/' + id] = { nome: '', oqf: '', acao: 'emi' };
+    if (id === 'DSIM') upd['config/nomeExtra'] = '';
+    const dist = config.distrib2;
+    if (dist && Array.isArray(dist.serv)) upd['config/distrib2/serv'] = dist.serv.map(x => ({ n: x.n, f: (x.f || []).map(f => (f === id ? 'PREV:' + nome : f)).filter((f, i, a) => a.indexOf(f) === i) }));
+    try { await fb.update(R(''), upd); } catch (e) { throw erroFirebase(e); }
+    ids.forEach(k => { cache[k] = Object.assign({}, cache[k], { ABA: 'PREV', ASSUNTO: nome, OQF: oqfDe(nome), CHAVE: chaveDe(cache[k].NSAC, cache[k].CPF, nome), ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome }); });
+    config.extras = Object.assign({}, config.extras || {}); config.extras[id] = { nome: '', oqf: '', acao: 'emi' };
+    if (id === 'DSIM') config.nomeExtra = '';
+    if (upd['config/distrib2/serv']) config.distrib2 = Object.assign({}, dist, { serv: upd['config/distrib2/serv'] });
+    return { movidos: ids.length, assunto: nome };
+  }
+  async function teoricoParaPrev() {
+    if (meta.teoricoPrev) return;
+    const ex = extrasCfg(), id = EXTRAS.find(k => /ATUALIZ.*TE[OÓ]RIC/i.test(ex[k].nome));
+    try {
+      if (id) await extraParaPrev(id, ex[id].nome, 'TEVE');
+      await fb.set(R('meta/teoricoPrev'), true); meta.teoricoPrev = true;
+    } catch (e) { console.warn('atualização teórico', e); }
   }
   async function migrarLixeira() {
     if (!isAdmin() || meta.exclMigrado) return;
@@ -4606,11 +4748,11 @@ function criarBackend(fb, op) {
       config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; meta = mt.val() || {};
       horas = {};
       if (isAdmin()) { try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; } }
-      if (isAdmin()) { await migrarLixeira(); await esvaziarDsim(); await ocultarHorasAntigas(); }
+      if (isAdmin()) { await migrarLixeira(); await esvaziarDsim(); await ocultarHorasAntigas(); await teoricoParaPrev(); }
       ouvir();
       return {
         usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), extras: extrasCfg(), minParado: minParado(), distribuicao: distribuicao(), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, tratPrevDesb: TRAT_PREV_DESB, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
-        assuntos: ASSUNTOS, assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: OQF, a164com: A164_COM, tiposApoio: TIPOS_APOIO.map(t => [t.id, t.rotulo]), servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
+        assuntos: assuntosTodos(), assuntosNovos: assuntosNovos(), assuntoAntigo: [A164_SEM_ANTIGO, A164_SEM], oqf: oqfMapa(), a164com: A164_COM, tiposApoio: TIPOS_APOIO.map(t => [t.id, t.rotulo]), servidoras: servidorasTodas(), contam: contam(), limite: limite(), campos: CAMPOS,
         registros: Object.keys(cache).filter(id => cache[id].ABA !== LIXEIRA).map(id => arr(id, cache[id])),
         ultimoLote: meta.ultimoLote || '', ultimaImportacao: isAdmin() ? (meta.ultimaImportacao || null) : null,
         ultimoBackup: isAdmin() ? (meta.ultimoBackup || '') : '', agora: agora()
@@ -4659,7 +4801,7 @@ function criarBackend(fb, op) {
           if (campo === 'TRATATIVA' && valor !== (cur.TRATATIVA || '')) mud.TRAT_EM = agora();
           if (campo === 'TRATATIVA' && valor && !cur.TRATATIVA) { if (!cur.SERVIDOR && eu.perfil === 'SERVIDORA') mud.SERVIDOR = eu.nome; mud.DATA = hoje(); }
           if (campo === 'TRATATIVA' && valor === 'RETORNO' && d.retorno != null) mud.RETORNO = String(d.retorno).trim().slice(0, 2000);
-          if (campo === 'ASSUNTO') mud.OQF = OQF[valor] || '';
+          if (campo === 'ASSUNTO') mud.OQF = oqfDe(valor);
           if (novaChave) mud.CHAVE = novaChave;
           mud.ATUALIZADO_EM = hojeISO(); mud.ATUALIZADO_POR = eu.nome;
           if (mud.SERVIDOR !== undefined && mud.SERVIDOR !== cur.SERVIDOR) mud.ATRIB_EM = mud.SERVIDOR ? agora() : '';
@@ -4685,8 +4827,8 @@ function criarBackend(fb, op) {
       exigirLogin(true);
       const aba = abaId(d.aba), r = cache[d.id];
       if (!aba || !r) throw new Error('Registro ou aba inválida.');
-      const assunto = aba === 'PREV' ? (ASSUNTOS.indexOf(assuntoAtual(d.assunto)) >= 0 ? assuntoAtual(d.assunto) : (assuntoAtual(r.ASSUNTO) || ASSUNTOS[0])) : '';
-      const mud = { ABA: aba, ASSUNTO: assunto, OQF: OQF[assunto] || '', ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
+      const assunto = aba === 'PREV' ? (ehAssunto(assuntoAtual(d.assunto)) ? assuntoAtual(d.assunto) : (assuntoAtual(r.ASSUNTO) || ASSUNTOS[0])) : '';
+      const mud = { ABA: aba, ASSUNTO: assunto, OQF: oqfDe(assunto), ATUALIZADO_EM: agora(), ATUALIZADO_POR: eu.nome };
       if (aba !== 'PREV' && ['ATUALIZADO'].indexOf(r.TRATATIVA) >= 0) mud.TRATATIVA = '';
       if (aba === 'PREV' && r.TRATATIVA && tratativasDa('PREV', assuntoAtual(mud.ASSUNTO != null ? mud.ASSUNTO : r.ASSUNTO)).indexOf(r.TRATATIVA) < 0) mud.TRATATIVA = '';
       try { await fb.update(R('registros/' + d.id), mud); } catch (e) { throw erroFirebase(e); }
@@ -4813,8 +4955,8 @@ function criarBackend(fb, op) {
       }
       if (!fixo && !apoio && /^PREV:/.test(String(d.tipoFixo || ''))) {
         const asx = assuntoAtual(String(d.tipoFixo).slice(5));
-        if (ASSUNTOS.indexOf(asx) < 0 || asx === A164_COM) throw new Error('Assunto do Preventivo inválido.');
-        fixo = { id: d.tipoFixo, rotulo: asx, aba: 'PREV', assunto: asx, obs: '', soCpf: true };
+        if (!ehAssunto(asx) || asx === A164_COM) throw new Error('Assunto do Preventivo inválido.');
+        fixo = { id: d.tipoFixo, rotulo: asx, aba: 'PREV', assunto: asx, obs: '', soCpf: !ehAssuntoNovo(asx) };
       }
       const obsExtra = String(d.obs || '').replace(/\s+/g, ' ').trim().slice(0, 500);
       const formSimples = !!fixo;
@@ -4889,7 +5031,7 @@ function criarBackend(fb, op) {
         novos[id] = novoRegistro({
           ORD: ordem(q, Object.keys(novos).length + 1),
           ABA: aba, ASSUNTO: assunto, NSAC: nsac, CPF: cpf, DATA: dia, LOTE: L, IMPORTADO_EM: q, CRIADO_EM: q, ATUALIZADO_EM: q.slice(0, 10),
-          CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: OQF[assunto] || '', OBSERVACOES: obs || '', APOIO: formSimples ? eu.nome : ''
+          CHAVE: chave, TEXTO_ORIGEM: tipo, OQF: oqfDe(assunto), OBSERVACOES: obs || '', APOIO: formSimples ? eu.nome : ''
         });
         porAba[aba]++;
         previa.push([nsac, cpf, tipo, aba === 'NC' ? (dica ? 'Parece ' + dica : '') : nomeAba(aba) + (assunto ? ' › ' + assunto : ''), aba === 'NC' ? 'Não classificado' : 'Novo', obs]);
@@ -4917,7 +5059,7 @@ function criarBackend(fb, op) {
       exigirLogin(true);
       const auto = !!d.auto;
       const assuntoFixo = assuntoAtual(String(d.assunto || ''));
-      if (!auto && ASSUNTOS.indexOf(assuntoFixo) < 0) throw new Error('Assunto inválido.');
+      if (!auto && !ehAssunto(assuntoFixo)) throw new Error('Assunto inválido.');
       const linhas = (d.linhas || []).slice(0, 5000);
       const porAssunto = {}, previa = [];
       let semAssunto = 0;
@@ -4949,7 +5091,7 @@ function criarBackend(fb, op) {
           ORD: ordem(q, Object.keys(novos).length + 1),
           ABA: 'PREV', ASSUNTO: assunto, NSAC: nsac, CPF: cpf, SERVIDOR: serv, TRATATIVA: trat,
           RETORNO: trat === 'RETORNO' ? String(l.RETORNO || '').trim().slice(0, 2000) : '', DATA: data, ORIGEM: 'MANUAL', LOTE: L,
-          CHAVE: chave, OQF: OQF[assunto] || '', LOTE_RESP: assunto === A164_COM && norm(l.LOTE_RESP) === norm(LOTE_RESP_OPCAO) ? LOTE_RESP_OPCAO : '',
+          CHAVE: chave, OQF: oqfDe(assunto), LOTE_RESP: assunto === A164_COM && norm(l.LOTE_RESP) === norm(LOTE_RESP_OPCAO) ? LOTE_RESP_OPCAO : '',
           TEXTO_ORIGEM: auto ? String(l.TIPO || '').trim().slice(0, 300) : assunto, IMPORTADO_EM: q, RENACH: renach, ATRIB_EM: serv ? q : ''
         });
       }
@@ -4975,7 +5117,7 @@ function criarBackend(fb, op) {
           let assunto = '';
           if (aba === 'PREV') { const c = classificar({ texto: r.TEXTO_ORIGEM, aba: 'PREV' }, regras, r.NSAC); assunto = c && c.assunto ? c.assunto : (r.NSAC ? A164_COM : A164_SEM); }
           const chave = chaveDe(r.NSAC, r.CPF, assunto);
-          const mud = { ABA: aba, ASSUNTO: assunto, OQF: OQF[assunto] || '', CHAVE: chave, ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome };
+          const mud = { ABA: aba, ASSUNTO: assunto, OQF: oqfDe(assunto), CHAVE: chave, ATUALIZADO_EM: q, ATUALIZADO_POR: eu.nome };
           try { await fb.update(R('registros/' + id), mud); cache[id] = Object.assign({}, r, mud); movidos++; } catch (e) { throw erroFirebase(e); }
         }
         if (g.lembrar && alvo) { try { await fb.set(R('mapaRenach/' + chaveParaId(alvo)), aba); } catch (e) { } }
@@ -5102,7 +5244,7 @@ function criarBackend(fb, op) {
 
     async salvarDistribuicao(d) {
       exigirLogin(true);
-      const validas = ABAS.map(a => a.id).filter(id => id !== 'PREV').concat(ASSUNTOS.map(a => 'PREV:' + a));
+      const validas = ABAS.map(a => a.id).filter(id => id !== 'PREV').concat(assuntosTodos().map(a => 'PREV:' + a));
       const nomes = servidorasTodas();
       const vistos = {};
       const serv = (d.serv || []).filter(x => x && nomes.indexOf(String(x.n)) >= 0 && !vistos[x.n] && (vistos[x.n] = 1))
@@ -5234,6 +5376,37 @@ function criarBackend(fb, op) {
       try { await fb.set(R('config/minParado'), n); } catch (e) { throw erroFirebase(e); }
       config.minParado = n;
       return { minutos: n };
+    },
+
+    async salvarAssunto(d) {
+      exigirLogin(true);
+      const nome = String(d.nome || '').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 60);
+      if (!nome) throw new Error('Informe o nome do assunto.');
+      const lista = assuntosNovos(), ja = lista.find(a => a.nome === nome);
+      if (d.novo && (ja || ASSUNTOS.indexOf(nome) >= 0)) throw new Error('Já existe um assunto com esse nome no Preventivo.');
+      if (!d.novo && !ja) throw new Error('Assunto não encontrado.');
+      const oqf = String(d.oqf || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      if (ja) ja.oqf = oqf; else lista.push({ nome: nome, oqf: oqf });
+      await salvarAssuntosNovos(lista);
+      const upd = {};
+      Object.keys(cache).forEach(k => { if (cache[k].ABA === 'PREV' && cache[k].ASSUNTO === nome && cache[k].OQF !== oqf) { upd['registros/' + k + '/OQF'] = oqf; } });
+      if (Object.keys(upd).length) { try { await fb.update(R(''), upd); Object.keys(upd).forEach(p => { cache[p.split('/')[1]].OQF = oqf; }); } catch (e) { throw erroFirebase(e); } }
+      return { assuntos: assuntosTodos(), oqf: oqfMapa(), assuntosNovos: assuntosNovos(), nome: nome };
+    },
+    async removerAssunto(d) {
+      exigirLogin(true);
+      const nome = String(d.nome || '');
+      const lista = assuntosNovos();
+      if (!lista.some(a => a.nome === nome)) throw new Error('Só é possível remover assuntos criados por você.');
+      const n = Object.keys(cache).filter(k => cache[k].ABA === 'PREV' && cache[k].ASSUNTO === nome && !cache[k].EXCL).length;
+      if (n) throw new Error('Este assunto ainda tem ' + n + ' caso(s). Mova ou exclua os casos antes de remover o assunto.');
+      await salvarAssuntosNovos(lista.filter(a => a.nome !== nome));
+      return { assuntos: assuntosTodos(), oqf: oqfMapa(), assuntosNovos: assuntosNovos() };
+    },
+    async extraParaPreventivo(d) {
+      exigirLogin(true);
+      const r = await extraParaPrev(String(d.id || ''), d.nome, d.oqf);
+      return Object.assign(r, { assuntos: assuntosTodos(), oqf: oqfMapa(), assuntosNovos: assuntosNovos(), extras: extrasCfg(), registros: Object.keys(cache).filter(k => cache[k].ABA === 'PREV' && cache[k].ASSUNTO === r.assunto).map(k => arr(k, cache[k])) });
     },
 
     async salvarExtra(d) {
