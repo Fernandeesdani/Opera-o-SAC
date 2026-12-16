@@ -1441,7 +1441,7 @@ function colunasDe(aba, assunto) {
   if (aba === 'PREV') {
     const c = [/A164/.test(assunto || '') || comSacAss(assunto) ? COLS.CPFA : COLS.CPF, COLS.SERV, COLS.TRATP, COLS.DATA].concat(hora, [COLS.OQF]);
     if (assunto === S.a164com) c.push(COLS.NSACP, COLS.LOTE, COLS.APOIO);
-    else if (ehAssuntoNovo(assunto)) c.push(COLS.NSACP, COLS.LOTE, COLS.OBS, COLS.APOIO);
+    else if (ehAssuntoNovo(assunto)) c.push(COLS.NSACP, COLS.LOTE, COLS.APOIO);
     return c;
   }
   if (ehExtra(aba)) return [COLS.NSACD, COLS.CPF, COLS.SERV, COLS.TRAT, COLS.DATA].concat(hora, ext(aba).oqf ? [COLS.OQF] : [], [COLS.OBS, COLS.STATUS]);
@@ -2861,7 +2861,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 10.1</span>';
+  h += '<span class="ver">versão 10.2</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -3011,6 +3011,8 @@ function abrirColarApoio(soNovos) {
       : b && semSac >= b ? 'Você colou <b>somente CPFs</b>: os casos entram na aba escolhida com o CPF na coluna CPF e o Nº do SAC vazio.'
       : b && semSac > 0 ? '<b>' + semSac + '</b> CPF(s) sem Nº do SAC: esses entram só com o CPF.' : '';
     dc.hidden = !dc.innerHTML;
+    const ehPrev = /^PREV:/.test(sT.value) || sT.value === 'A164COM';
+    m.querySelector('.ap-obsx').hidden = ehPrev; if (ehPrev) m.querySelector('#apObs').value = '';
     m.querySelector('#apSacN').textContent = a; m.querySelector('#apCpfN').textContent = b;
     av.textContent = a > b ? 'Atenção: ' + a + ' SAC e ' + b + ' CPF. Há SAC sem CPF.' : '';
   };
@@ -5029,7 +5031,7 @@ function criarBackend(fb, op) {
         let cls = aprendida && ABAS.some(a => a.id === aprendida) ? { aba: aprendida, assunto: '' } : classificar({ texto: tipo }, regras, nsac);
         if (cls && cls.aba === 'PREV' && !cls.assunto) { const c2 = classificar({ texto: tipo, aba: 'PREV' }, regras, nsac); cls = c2 && c2.assunto ? c2 : { aba: 'PREV', assunto: nsac ? A164_COM : A164_SEM }; }
         let obs = '', dica = '';
-        if (fixo) { cls = { aba: fixo.aba, assunto: fixo.assunto || '' }; obs = [fixo.obs, obsExtra].filter(Boolean).join(' · '); }
+        if (fixo) { cls = { aba: fixo.aba, assunto: fixo.assunto || '' }; obs = fixo.aba === 'PREV' ? '' : [fixo.obs, obsExtra].filter(Boolean).join(' · '); }
         else if (emissao) {
           const tn = norm(tipo);
           if (/SEM RENACH/.test(tn)) { cls = { aba: 'VIA2', assunto: '' }; obs = 'Renach eletronico'; }
