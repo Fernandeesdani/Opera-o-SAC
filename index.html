@@ -2861,7 +2861,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 10.0</span>';
+  h += '<span class="ver">versão 10.1</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2939,10 +2939,12 @@ function abrirColar() {
     { modo: 'EMISSAO', rotulo: 'EMISSÃO', cod: '1', cor: '#1F4E79', desc: 'Cada linha vai para a aba do seu Tipo de RENACH (1ª Hab., 2ª Via, Renovação, Adição, Nova Hab. | Reab.)' },
     { modo: 'PREV', rotulo: 'PREVENTIVO', cod: '2', cor: '#14A6D8', desc: 'Cada linha vai para o seu assunto (A164, CCAB, TRRC,S, Desbloqueio outro Estado, Desbloqueio via SIM) pelo texto da linha' },
     { modo: 'A164COM', rotulo: 'A164 + MBCA + TEVE (COM NÚMERO DE SAC)', cod: '3', cor: '#C62828', desc: 'Tudo vai para o assunto prioritário do Preventivo' },
-    { modo: 'NOVOS', rotulo: 'NOVOS ASSUNTOS E PLANILHAS', cod: '4', cor: '#5B6B7F', desc: 'Assuntos do Preventivo e planilhas criados em "Nova planilha". Você cola o Nº do SAC e o CPF manualmente' }
   ];
+  (S.assuntosNovos || []).forEach(a => ops.push({ modo: 'ASS', assunto: a.nome, rotulo: a.nome, cod: String(ops.length + 1), cor: '#14A6D8', desc: 'Tudo vai para o assunto ' + a.nome + ' do Preventivo' + (a.oqf ? ' (O que fazer: ' + a.oqf + ')' : '') }));
+  ops.push({ modo: 'NOVOS', rotulo: 'NOVOS ASSUNTOS E PLANILHAS', cod: String(ops.length + 1), cor: '#5B6B7F', desc: 'Colar manual (Nº do SAC e CPF em campos separados) para assuntos e planilhas criados em "Nova planilha"' });
   const ir = d => { if (d.modo !== 'NOVOS') return passoColagem(d); if (!(S.assuntosNovos || []).length && !EXTRAS.some(id => ext(id).nome)) { toast('Nenhum assunto ou planilha nova criada ainda. Use o botão "Nova planilha" ao lado das planilhas de atendimento.', 'aviso', 6000); return; } abrirColarApoio(true); };
-  const sel = { i: S.aba === 'PREV' ? (S.assunto === S.a164com ? 2 : 1) : 0 };
+  const iAss = ops.findIndex(o => o.modo === 'ASS' && o.assunto === S.assunto);
+  const sel = { i: S.aba === 'PREV' ? (S.assunto === S.a164com ? 2 : iAss >= 0 ? iAss : 1) : 0 };
   const m = modal('COLAR · o que será importado?', '<p class="obs">Escolha o tipo de conteúdo que você vai colar.</p>' + botoesDest(ops, sel.i),
     [{ t: 'Cancelar' }, { t: 'Continuar', pri: true, f: async () => { setTimeout(() => ir(ops[sel.i]), 0); } }], 600);
   opcoesDest(m, ops, sel, ir);
@@ -3047,6 +3049,7 @@ function abrirColarApoio(soNovos) {
 function passoColagem(dest) {
   const txtObs = dest.modo === 'PREV' ? 'Cole as linhas com o <b>CPF</b> e o <b>tipo</b> (ex.: A164+MBCA+TEVE, CCAB+A164+MBCA+TEVE, TRRC,S, Desbloqueio Outro Estado, Desbloqueio via SIM). Cada linha vai para o seu assunto.'
     : dest.modo === 'A164COM' ? 'Colunas reconhecidas: CPF, RENACH, Nº do protocolo SAC, Servidor, Tratativa, Data e Respondido em lote. Tudo vai para A164 + MBCA + TEVE (COM NÚMERO DE SAC).'
+    : dest.modo === 'ASS' ? 'Colunas reconhecidas: CPF, RENACH, Nº do protocolo SAC, Servidor, Tratativa, Data e Respondido em lote. Tudo vai para Preventivo › ' + esc(dest.assunto) + '.'
     : dest.modo === 'DSIM' ? 'Colunas reconhecidas: Protocolo e CPF. Tudo vai para Desbloqueio via SIM.'
     : 'Colunas reconhecidas: Protocolo, CPF e <b>Tipo de RENACH</b> (ou <b>Ação</b>). Cada linha será enviada para a aba do seu tipo.';
   const m = modal('COLAR · ' + dest.rotulo,
@@ -3056,7 +3059,7 @@ function passoColagem(dest) {
     [{ t: 'Voltar', f: async () => { setTimeout(abrirColar, 0); } }, { t: 'Continuar', pri: true, f: async () => { const t = m.querySelector('#colTxt').value; if (!t.trim()) throw new Error('Cole as linhas na caixa antes de continuar.'); setTimeout(() => processar(t), 0); } }], 640);
   const ta = m.querySelector('#colTxt');
   ta.focus();
-  const processar = t => { if (dest.modo === 'PREV') colagemPrevAuto(t); else if (dest.modo === 'A164COM') colagemPreventivo(t, S.a164com); else previaColar(t, dest.modo); };
+  const processar = t => { if (dest.modo === 'PREV') colagemPrevAuto(t); else if (dest.modo === 'A164COM') colagemPreventivo(t, S.a164com); else if (dest.modo === 'ASS') colagemPreventivo(t, dest.assunto); else previaColar(t, dest.modo); };
   ta.addEventListener('paste', ev => { ev.stopPropagation(); const t = ev.clipboardData.getData('text'); if (!t) return; ev.preventDefault(); m.remove(); processar(t); });
   m.querySelector('#colLer').onclick = async () => {
     try { const t = await navigator.clipboard.readText(); if (!t || !t.trim()) { toast('A área de transferência está vazia.', 'aviso'); return; } m.remove(); processar(t); }
