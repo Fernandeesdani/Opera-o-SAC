@@ -717,6 +717,11 @@ body{background:#F4F6FA}
 .ex-pt span{color:var(--sub)}
 .ex-pl{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px}
 .ex-pl input{border:1px solid #C9D5E3;border-radius:6px;padding:7px 9px;font:inherit;font-size:13px;min-width:0}
+.ap-junto{margin:10px 0 4px}
+.ap-junto label{display:block;font-weight:600;font-size:12.5px;color:var(--txt);margin-bottom:4px}
+.ap-junto label small{font-weight:400;color:var(--sub)}
+.ap-junto textarea{width:100%;border:1.5px dashed #9AB3CF;background:#F5F9FD;border-radius:6px;padding:8px 10px;font:inherit;font-size:13px;resize:none}
+.ap-junto textarea:focus{outline:none;border-color:var(--marinho);background:#fff}
 .ap-dica{background:#EEF4FB;border:1px solid #C9DAEE;border-radius:6px;padding:8px 10px;margin:8px 0 0}
 .ap-obsx{margin-top:10px}
 .ap-obsx label{display:block;font-weight:600;font-size:12.5px;color:var(--txt);margin-bottom:4px}
@@ -2855,7 +2860,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 9.8</span>';
+  h += '<span class="ver">versão 9.9</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -2944,12 +2949,14 @@ function abrirColar() {
 function separarSacCpf(txt) {
   const sacs = [], cpfs = [];
   String(txt || '').split(/\r?\n/).forEach(l => {
-    const p = l.split(/[\t;,]|\s+/).map(x => x.trim()).filter(Boolean);
+    let p = l.split(/[\t;]/).map(x => x.trim()).filter(Boolean);
+    if (p.length < 2) p = l.split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
     if (!p.length) return;
-    const sac = p.find(x => /^[A-Za-z]{2,6}\d+$/.test(x)) || '';
-    const cpf = p.find(x => x !== sac && /^[\d.\-]+$/.test(x) && x.replace(/\D/g, '').length >= 3 && x.replace(/\D/g, '').length <= 11) || '';
-    if (/^(n.?\s*do\s*)?sac$|^protocolo$|^cpf$/i.test(p.join(' ')) || (!sac && !cpf)) return;
-    sacs.push(sac); cpfs.push(cpf);
+    const sacRaw = p.find(x => /^[A-Za-z]{2,6}\d+$/.test(x.replace(/\s+/g, ''))) || '';
+    const cpf = p.find(x => x !== sacRaw && /^[\d.\-\s]+$/.test(x) && x.replace(/\D/g, '').length >= 3 && x.replace(/\D/g, '').length <= 11) || '';
+    const sac = sacRaw.replace(/\s+/g, '').toUpperCase();
+    if (!sac && !cpf) return;
+    sacs.push(sac); cpfs.push(cpf.replace(/\s+/g, ''));
   });
   return { sacs, cpfs };
 }
@@ -2970,6 +2977,7 @@ function abrirColarApoio(soNovos) {
   const m = modal('COLAR CASOS',
     '<p class="obs" style="margin-top:0">Cole os <b>CPF</b> e, quando houver, os <b>Nº do SAC</b>, <b>um por linha</b>, na mesma ordem (a 1ª linha do SAC corresponde à 1ª linha do CPF). <b>O Nº do SAC não é obrigatório</b>: linhas sem SAC entram só com o CPF. Se você colar SAC e CPF juntos num só campo, o sistema separa sozinho. Casos com SAC ou CPF já cadastrados não serão incluídos.</p>' +
     '<div class="ap-tipo"><label for="apTipo">Enviar para (aba)</label><select id="apTipo"><option value="">Selecione…</option>' + ops + '</select></div>' +
+    '<div class="ap-junto"><label for="apJunto">Colar tudo de uma vez <small>copie as colunas Nº do SAC e CPF do Excel (quantas linhas quiser) e cole aqui; o sistema separa nos campos abaixo</small></label><textarea id="apJunto" rows="2" placeholder="Cole aqui as duas colunas juntas (Ctrl+V)"></textarea></div>' +
     '<div class="ap-grade">' + caixa('apSac', 'Nº do SAC <small>(opcional)</small>', 'SAC0000000') + caixa('apCpf', 'CPF', '00000000000') + '</div>' +
     '<p class="obs ap-dica" id="apDica" hidden></p>' +
     '<div class="ap-obsx"><label for="apObs">Observação <small>(opcional, vai para a coluna OBSERVAÇÕES de todos os casos colados)</small></label><textarea id="apObs" rows="2" maxlength="500" placeholder="Ex.: enviado pela Central em 15/12"></textarea></div>' +
@@ -3003,16 +3011,31 @@ function abrirColarApoio(soNovos) {
     m.querySelector('#apSacN').textContent = a; m.querySelector('#apCpfN').textContent = b;
     av.textContent = a > b ? 'Atenção: ' + a + ' SAC e ' + b + ' CPF. Há SAC sem CPF.' : '';
   };
+  const juntar = t => {
+    const r = separarSacCpf(t);
+    if (!r.sacs.length) { toast('Nenhum Nº do SAC ou CPF foi encontrado no que você colou.', 'aviso', 4000); return; }
+    const s0 = linhasDe(tS.value), c0 = linhasDe(tC.value), n = Math.max(s0.length, c0.length);
+    while (s0.length < n) s0.push('');
+    while (c0.length < n) c0.push('');
+    const S2 = s0.concat(r.sacs), C2 = c0.concat(r.cpfs);
+    tS.value = S2.some(Boolean) ? S2.join('\n') : ''; tC.value = C2.join('\n');
+    contar();
+    toast(r.sacs.length + ' linha(s) incluída(s): ' + r.sacs.filter(Boolean).length + ' com Nº do SAC e ' + r.cpfs.filter(Boolean).length + ' com CPF.', 'ok', 3500);
+  };
   const colarJunto = ev => {
     const t = ev.clipboardData && ev.clipboardData.getData('text');
     if (!t) return;
-    const temDois = t.split(/\r?\n/).some(l => /[A-Za-z]{2,6}\d+/.test(l) && /(^|[\s\t;,])[\d.\-]{3,}($|[\s\t;,])/.test(l.replace(/[A-Za-z]{2,6}\d+/g, ' ')));
+    const ls = t.split(/\r?\n/).filter(l => l.trim());
+    const temDois = ls.some(l => /[A-Za-z]{2,6}\d+/.test(l) && /(^|[\s\t;,])[\d.\-]{3,}($|[\s\t;,])/.test(l.replace(/[A-Za-z]{2,6}\d+/g, ' '))) || ls.some(l => l.split('\t').filter(x => x.trim()).length >= 2);
     if (!temDois) return;
     ev.preventDefault(); ev.stopPropagation();
-    const r = separarSacCpf(t);
-    tS.value = r.sacs.join('\n'); tC.value = r.cpfs.join('\n'); contar();
-    toast(r.sacs.length + ' linha(s) separadas em Nº do SAC e CPF.', 'ok', 2500);
+    tS.value = ''; tC.value = '';
+    juntar(t);
   };
+  const tJ = m.querySelector('#apJunto');
+  tJ.addEventListener('keydown', ev => ev.stopPropagation());
+  tJ.addEventListener('paste', ev => { ev.stopPropagation(); const t = ev.clipboardData && ev.clipboardData.getData('text'); if (!t) return; ev.preventDefault(); juntar(t); tJ.value = ''; });
+  tJ.addEventListener('input', () => { if (/\n/.test(tJ.value)) { const t = tJ.value; tJ.value = ''; juntar(t); } });
   sT.addEventListener('change', () => contar());
   m.querySelector('#apObs').addEventListener('keydown', ev => ev.stopPropagation());
   m.querySelector('#apObs').addEventListener('paste', ev => ev.stopPropagation());
