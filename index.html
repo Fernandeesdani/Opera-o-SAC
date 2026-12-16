@@ -2855,7 +2855,7 @@ function renderStatus() {
   }
   h += '<span class="esp"></span>';
   if (isAdmin() && S.ultimaImportacao) h += '<span>Última importação: ' + esc(String(S.ultimaImportacao.quando).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')) + ' · ' + esc(S.ultimaImportacao.usuario) + ' · ' + S.ultimaImportacao.n + ' registro(s)</span>';
-  h += '<span class="ver">versão 9.7</span>';
+  h += '<span class="ver">versão 9.8</span>';
   $('#status').innerHTML = h;
 }
 $('#status').addEventListener('click', e => {
@@ -4582,7 +4582,20 @@ function criarBackend(fb, op) {
     config.extras = Object.assign({}, config.extras || {}); config.extras[id] = { nome: '', oqf: '', acao: 'emi' };
     if (id === 'DSIM') config.nomeExtra = '';
     if (upd['config/distrib2/serv']) config.distrib2 = Object.assign({}, dist, { serv: upd['config/distrib2/serv'] });
+    await ajustarTratNovos();
     return { movidos: ids.length, assunto: nome };
+  }
+  async function ajustarTratNovos() {
+    const upd = {}, mud = {};
+    Object.keys(cache).forEach(k => {
+      const r = cache[k];
+      if (r.ABA !== 'PREV' || !ehAssuntoNovo(r.ASSUNTO) || !r.TRATATIVA) return;
+      const lista = tratativasDa('PREV', r.ASSUNTO);
+      if (lista.indexOf(r.TRATATIVA) >= 0) return;
+      upd['registros/' + k + '/TRATATIVA'] = lista[0]; mud[k] = lista[0];
+    });
+    if (!Object.keys(mud).length) return;
+    try { await fb.update(R(''), upd); Object.keys(mud).forEach(k => { cache[k].TRATATIVA = mud[k]; }); } catch (e) { console.warn('tratativas dos novos assuntos', e); }
   }
   async function teoricoParaPrev() {
     if (meta.teoricoPrev) return;
@@ -4751,7 +4764,7 @@ function criarBackend(fb, op) {
       config = c.val() || {}; usuarios = u.val() || {}; cache = rg.val() || {}; meta = mt.val() || {};
       horas = {};
       if (isAdmin()) { try { horas = (await fb.get(R('tratHora'))).val() || {}; } catch (e) { horas = {}; } }
-      if (isAdmin()) { await migrarLixeira(); await esvaziarDsim(); await ocultarHorasAntigas(); await teoricoParaPrev(); }
+      if (isAdmin()) { await migrarLixeira(); await esvaziarDsim(); await ocultarHorasAntigas(); await teoricoParaPrev(); await ajustarTratNovos(); }
       ouvir();
       return {
         usuario: pub(), abas: ABAS, nomeExtra: String(config.nomeExtra || ''), extras: extrasCfg(), minParado: minParado(), distribuicao: distribuicao(), tratGeral: TRAT_GERAL, tratPrev: TRAT_PREV, tratPrevDesb: TRAT_PREV_DESB, status: STATUS_OPCOES, loteResp: LOTE_RESP_OPCAO,
